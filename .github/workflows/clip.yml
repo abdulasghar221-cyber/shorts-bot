@@ -1,0 +1,44 @@
+name: Shorts bot
+
+on:
+  schedule:
+    - cron: "17 */4 * * *"   # every 4 hours
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shorts-bot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install ffmpeg and fonts
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - name: Install Python deps
+        run: pip install -r requirements.txt
+
+      - name: Run the bot
+        env:
+          CLIPPER_KEYS: ${{ secrets.CLIPPER_KEYS }}
+        run: python main.py
+
+      - name: Save state so nothing is posted twice
+        run: |
+          git config user.name "shorts-bot"
+          git config user.email "shorts-bot@users.noreply.github.com"
+          git pull --rebase --autostash || true
+          git add state/
+          git diff --staged --quiet || (git commit -m "Update bot state" && git push)

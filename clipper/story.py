@@ -1,0 +1,117 @@
+"""Write a Shorts story script with an LLM. Returns a dict the renderer can use."""
+import json
+import random
+import re
+
+from . import llm
+
+FORMATS = {
+    "what_if": (
+        "A 'What if...' hypothetical that escalates. Open with a bold hook question. "
+        "Each scene raises the stakes with a surprising, vivid consequence. End with a twist or a punchy final line."
+    ),
+    "horror": (
+        "A tight, creepy micro horror story told in first person or second person. "
+        "Build dread fast, end with a twist ending in the last scene. No gore."
+    ),
+    "weird_history": (
+        "A strange but TRUE moment from history. Only include facts you are certain are real and well documented. "
+        "Open with the most shocking detail, then explain it. No made up quotes or numbers."
+    ),
+    "cartoon_comedy": (
+        "A quick comedy bit starring the recurring cartoon characters. Funny, fast, with a clear setup, escalation "
+        "and a punchline in the final scene. Family friendly."
+    ),
+    "cartoon_moral": (
+        "A tiny cartoon fable starring the recurring cartoon characters with an unexpected twist and a clever lesson "
+        "in the last scene. Family friendly."
+    ),
+}
+
+SYSTEM = (
+    "You write viral YouTube Shorts scripts. You always reply with ONE JSON object and nothing else. "
+    "Never use dashes or hyphens in the narration text. Never use emojis."
+)
+
+
+def _prompt(fmt: str, lane_cfg: dict, recent: list) -> str:
+    chars = lane_cfg.get("characters") or []
+    char_txt = ("Recurring characters (reuse them, keep their look consistent):\n- " + "\n- ".join(chars)) if chars else ""
+    avoid = ("Do NOT repeat or closely resemble these recent titles:\n- " + "\n- ".join(recent)) if recent else ""
+    seed = random.randint(1000, 9999)
+    return f"""Write one YouTube Short.
+
+Format: {fmt}
+Format rules: {FORMATS.get(fmt, FORMATS['what_if'])}
+{char_txt}
+{avoid}
+Random seed for variety: {seed}
+
+Hard requirements:
+- Total narration between 100 and 125 words (it must fit under 55 seconds when spoken).
+- 7 to 9 scenes. Each scene is 1 or 2 short sentences, easy to speak aloud.
+- The first scene must hook the viewer in under 3 seconds.
+- The last scene must land the twist or punchline cleanly.
+- Each scene needs an image_prompt: a vivid description of one still image for that moment. Describe the subject,
+  setting, mood and camera angle. Describe characters fully every time (do not say "the same character").
+  Do not include any text or words inside the image.
+
+Reply with this JSON shape only:
+{{
+  "title": "under 60 characters, curiosity driven, no clickbait lies",
+  "hashtags": ["#Shorts", "#tag2", "#tag3"],
+  "scenes": [
+    {{"narration": "...", "image_prompt": "..."}}
+  ]
+}}"""
+
+
+def _extract_json(text: str) -> dict:
+    text = text.strip()
+    text = re.sub(r"^```(?:json)?|```$", "", text, flags=re.MULTILINE).strip()
+    start, end = text.find("{"), text.rfind("}")
+    if start == -1 or end == -1:
+        raise ValueError("no JSON object in LLM reply")
+    return json.loads(text[start : end + 1])
+
+
+def _clean(s: str) -> str:
+    s = re.sub(r"[‒-―]", " ", s)
+    s = s.replace(" - ", " ").replace("-", " ")
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def validate(data: dict) -> dict:
+    scenes = data.get("scenes") or []
+    if not 5 <= len(scenes) <= 12:
+        raise ValueError(f"bad scene count {len(scenes)}")
+    out = []
+    for sc in scenes:
+        narr = _clean(str(sc.get("narration", "")))
+        prompt = str(sc.get("image_prompt", "")).strip()
+        if not narr or not prompt:
+            raise ValueError("empty scene")
+        out.append({"narration": narr, "image_prompt": prompt})
+    words = sum(len(s["narration"].split()) for s in out)
+    if words > 150:
+        raise ValueError(f"too long: {words} words")
+    title = _clean(str(data.get("title", "")))[:60] or "You will not believe this"
+    tags = [t for t in data.get("hashtags", []) if isinstance(t, str) and t.startswith("#")][:4]
+    if "#Shorts" not in tags:
+        tags.insert(0, "#Shorts")
+    return {"title": title, "hashtags": tags, "scenes": out, "words": words}
+
+
+def generate(lane_cfg: dict, recent_titles: list) -> dict:
+    fmt = random.choice(lane_cfg["formats"])
+    last_err = None
+    for attempt in range(3):
+        try:
+            raw = llm.complete(_prompt(fmt, lane_cfg, recent_titles), system=SYSTEM, max_tokens=2000)
+            story = validate(_extract_json(raw))
+            story["format"] = fmt
+            return story
+        except Exception as e:
+            last_err = e
+            print(f"Story attempt {attempt + 1} failed: {e}")
+    raise RuntimeError(f"Could not generate a valid story: {last_err}")

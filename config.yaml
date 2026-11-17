@@ -1,0 +1,79 @@
+# Clipper settings. Edit this file and commit.
+# The bot runs several "lanes" each week, tracks views per lane, and writes a
+# weekly report showing which lane wins. See reports/ in the repo.
+
+upload:
+  privacy: public          # public, unlisted or private
+  max_per_run: 2           # uploads per scheduled run (runs every 4 hours)
+  max_per_day: 12          # target 12 a day. Needs a YouTube API quota increase, see README
+  max_seconds: 59
+
+video:
+  width: 1080
+  height: 1920
+  layout: fit              # fit = full clip over blurred background, zoom = crop sides
+  loudness_normalize: true
+
+experiment:
+  optimize: true           # after enough data, shift volume toward the winning lane
+  min_videos_per_lane: 5   # videos with 24h+ of age needed per lane before shifting
+  explore_floor: 0.15      # every lane keeps at least this share while optimizing
+
+# Streamers listed here are never clipped, in any lane.
+blocklist: []
+
+tags:
+  - gaming
+  - shorts
+  - highlights
+
+lanes:
+  # ---- Real footage lanes (Twitch clips, credited in every description) ----
+  gta6:
+    type: clips
+    enabled: true
+    mode: game             # top clips in the category, any streamer
+    game_names:
+      - Grand Theft Auto VI
+    lookback_hours: 24
+    min_views: 50
+
+  streamers:
+    type: clips
+    enabled: true
+    mode: allowlist        # only these streamers, any game they play
+    any_game: true
+    streamers:
+      - kaicenat
+      - xqc
+      - pokimane
+      - asmongold
+      - hasanabi
+      - ludwig
+      - shroud
+      - sodapoppin
+    lookback_hours: 24
+    min_views: 300
+
+  # ---- AI lanes (script, voice and visuals are generated; labeled as synthetic) ----
+  ai_story:
+    type: story
+    enabled: true
+    style: "cinematic digital art, dramatic lighting, vertical composition, highly detailed"
+    voice: en-US-AndrewNeural
+    formats:
+      - what_if            # "What if..." hypotheticals that escalate
+      - horror             # 60 second scary story with a twist
+      - weird_history      # true strange moments from history
+
+  cartoon:
+    type: story
+    enabled: true
+    style: "2D cartoon, bold outlines, flat bright colors, funny expressive characters, vertical composition"
+    voice: en-US-GuyNeural
+    formats:
+      - cartoon_comedy     # recurring characters in a quick comedy bit
+      - cartoon_moral      # tiny cartoon fable with a twist
+    characters:
+      - "Bolt, a small orange fox in a blue hoodie, always overconfident"
+      - "Moss, a grumpy green turtle with round glasses, always sarcastic"
