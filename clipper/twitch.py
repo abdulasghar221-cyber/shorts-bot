@@ -36,7 +36,8 @@ class Twitch:
             },
             timeout=30,
         )
-        r.raise_for_status()
+        if r.status_code != 200:
+            raise RuntimeError(f"Twitch login failed ({r.status_code}): {r.text[:200]}. Check TWITCH_CLIENT_ID and TWITCH_CLIENT_SECRET in CLIPPER_KEYS.")
         token = r.json()["access_token"]
         self.session.headers.update(
             {"Client-Id": self.client_id, "Authorization": f"Bearer {token}"}

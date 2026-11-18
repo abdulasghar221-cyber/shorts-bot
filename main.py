@@ -37,7 +37,12 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
     if "clips" not in ctx:
         ctx["clips"] = {}
     if lane_name not in ctx["clips"]:
-        found = ctx["twitch"]().find_clips(lane_cfg, cfg.get("blocklist", []))
+        try:
+            found = ctx["twitch"]().find_clips(lane_cfg, cfg.get("blocklist", []))
+        except Exception as e:
+            print(f"[{lane_name}] Twitch failed, skipping lane this run: {e}", file=sys.stderr)
+            ctx["clips"][lane_name] = []
+            return None
         ctx["clips"][lane_name] = [
             c for c in found
             if c["id"] not in state["seen"] and state["fails"].get(c["id"], 0) < MAX_FAILS
