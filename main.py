@@ -71,7 +71,7 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
             info = render_short(
                 src, ctx["out"] / f"{lane_name}_{clip['id']}.mp4", v["width"], v["height"],
                 cfg["upload"]["max_seconds"], v.get("min_seconds", 12), v["loudness_normalize"],
-                hint=f"{pretty_name(clip)}, {NAME_HINT}",
+                hint=f"{pretty_name(clip)}, {NAME_HINT}", extra_text=clip["title"],
             )
             meta = make_metadata(clip, cfg["tags"], info["transcript"], info["peak_line"])
             return info["path"], meta, False, clip, info

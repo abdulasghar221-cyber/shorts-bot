@@ -13,6 +13,8 @@ no dashes, not all caps, no vague bait.
 import json
 import re
 
+from . import safety
+
 NAMES = {
     "ishowspeed": "IShowSpeed", "kaicenat": "Kai Cenat", "jynxzi": "Jynxzi", "caseoh_": "CaseOh",
     "zackrawrr": "Asmongold", "asmongold": "Asmongold", "xqc": "xQc", "hasanabi": "Hasan",
@@ -107,7 +109,7 @@ def problems(title: str, name: str) -> list[str]:
     out = []
     if not _starts_with_name(text, name):
         out.append("does not start with the name")
-    if not 22 <= len(text) <= 62:
+    if not 16 <= len(text) <= 62:
         out.append(f"length {len(text)}")
     letters = [c for c in text if c.isalpha()]
     if letters and sum(c.isupper() for c in letters) > 0.7 * len(letters):
@@ -118,6 +120,8 @@ def problems(title: str, name: str) -> list[str]:
         out.append("hashtag or dash")
     if any(ch in "".join(EMOJIS) for ch in text):
         out.append("emoji in the middle")
+    if safety.has_swear(text):
+        out.append("swear word")
     return out
 
 
@@ -131,6 +135,9 @@ out his her their him them they with from about into over under giant huge big l
 screams screamed yells yelled panics panicked cries cried hilarious everyone everybody someone nobody
 the and for are was were has had have can will would could should not too very most more again
 while live himself herself instantly immediately completely totally literally hard fast
+shouts shouted calls called roasts roasted hits starts keeps refuses begs warns blames sings dances jumps
+runs drives steals kills dies fights meets plays wins beats breaks quits leaves reveals admits spots hears
+npc npcs game clip line time first random fan fans friend friends
 """.split())
 
 
@@ -192,7 +199,8 @@ def _prompt(clip: dict, transcript: str, peak_line: str) -> str:
         "- 30 to 60 characters, Title Case or sentence case, end with 1 or 2 of these emojis: "
         + " ".join(EMOJIS) + "\n"
         "- no hashtags, no dashes or hyphens, no quotes around the whole title, not all caps\n"
-        "- no vague bait like 'you won't believe' or 'insane moment'\n\n"
+        "- no vague bait like 'you won't believe' or 'insane moment'\n"
+        "- no swear words, even if the streamer swears (YouTube limits ads on titles with swearing)\n\n"
         'Reply with JSON only: {"titles": ["...", "...", "...", "...", "..."]}'
     )
 
@@ -266,7 +274,7 @@ def best_title(clip: dict, transcript: str = "", peak_line: str = "") -> tuple[s
         title = finish(cand)
         bad = problems(title, name)
         made_up = ungrounded(title, name, sources)
-        if made_up:
+        if len(made_up) > 1:  # one rephrased verb is fine, inventing the story is not
             bad.append(f"not in the clip: {' '.join(made_up)}")
         if not bad:
             return title, "ai"

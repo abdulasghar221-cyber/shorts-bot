@@ -13,7 +13,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from . import analyze, burned as burned_mod, captions, reframe
+from . import analyze, burned as burned_mod, captions, reframe, safety
 from .analyze import SkipClip
 
 FONT_CANDIDATES = [
@@ -63,6 +63,7 @@ def render_short(
     loudnorm: bool = True,
     hint: str = "",
     log=print,
+    extra_text: str = "",
 ) -> dict:
     """Render the Short. Raises SkipClip if the clip should never be posted.
     Returns facts about the edit (used for titles and the preview report)."""
@@ -78,6 +79,9 @@ def render_short(
             words, text = captions.transcribe(audio, hint)
         except Exception as e:  # captions are nice to have, the clip still works
             log(f"Transcription failed: {e}")
+    unsafe = safety.clip_problem(text, extra_text)
+    if unsafe:
+        raise SkipClip(unsafe)
 
     if env is not None:
         plan = analyze.plan_cut(info["duration"], env, words, min_len=min_seconds, max_len=max_seconds)
