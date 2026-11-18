@@ -1,1 +1,22 @@
-{"seen": {}, "uploads": []}
+{
+  "fails": {},
+  "seen": {},
+  "uploads": [
+    1794962336.0389113,
+    1794962409.7612042
+  ],
+  "videos": [
+    {
+      "id": "cNWG9FduBhQ",
+      "lane": "ai_story",
+      "title": "What If Your Shadow Finally Turns Itself Anew?",
+      "ts": 1794962336.0389113
+    },
+    {
+      "id": "YvUxrHr2L8s",
+      "lane": "cartoon",
+      "title": "Bolt Tries to Fly, Moss Says 'Wrong Way!",
+      "ts": 1794962409.7612042
+    }
+  ]
+}
