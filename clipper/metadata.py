@@ -16,6 +16,18 @@ def _clean(title: str) -> str:
     return title
 
 
+NAMES = {
+    "ishowspeed": "IShowSpeed", "kaicenat": "Kai Cenat", "jynxzi": "Jynxzi", "caseoh_": "CaseOh",
+    "zackrawrr": "Asmongold", "xqc": "xQc", "hasanabi": "HasanAbi", "stableronaldo": "Ronaldo",
+    "lacy": "Lacy", "sketch": "Sketch",
+}
+
+
+def pretty_name(clip: dict) -> str:
+    login = (clip.get("streamer_login") or "").lower()
+    return NAMES.get(login) or NAMES.get(clip.get("streamer", "").lower()) or clip.get("streamer", "").strip("_")
+
+
 def game_hashtags(game: str) -> list[str]:
     if not game:
         return []
@@ -53,12 +65,15 @@ def _fallback_title(clip: dict) -> str:
     words = t.split()
     junk = len(t) < 12 or len(set(w.lower() for w in words)) <= 2 or t.isupper()
     game = clip.get("game_name") or ""
+    if t.isupper() or sum(c.isupper() for c in t) > 0.6 * max(1, sum(c.isalpha() for c in t)):
+        t = t.capitalize()
     if junk:
         return f"{clip['streamer']} can't believe this happened" + (f" in {game}" if game and len(game) < 20 else "")
     return f"{clip['streamer']}: {t}"
 
 
 def make_metadata(clip: dict, base_tags: list[str]) -> dict:
+    clip = {**clip, "streamer": pretty_name(clip)}
     title = _ai_title(clip) or _fallback_title(clip)
     if len(title) > 60:
         title = title[:57].rstrip() + "..."

@@ -11,7 +11,7 @@ upload:
 video:
   width: 1080
   height: 1920
-  layout: fit              # fit = full clip over blurred background, zoom = crop sides
+  layout: auto             # facecam on top + gameplay below when a facecam is found, else full screen crop
   loudness_normalize: true
 
 experiment:

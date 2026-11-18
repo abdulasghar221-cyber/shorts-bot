@@ -92,6 +92,8 @@ def run(args, cfg) -> int:
     weights = st.load_weights()
     up = cfg["upload"]
     budget = min(up["max_per_run"], up["max_per_day"] - st.uploads_last_24h(state))
+    if args.dry_run:
+        budget = up["max_per_run"]
     if budget <= 0:
         print("Daily upload cap reached. Nothing to do.")
         return 0

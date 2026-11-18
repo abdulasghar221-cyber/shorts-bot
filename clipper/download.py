@@ -9,7 +9,7 @@ def download_clip(url: str, out_dir: Path, clip_id: str) -> Path:
     template = str(out_dir / f"{clip_id}.%(ext)s")
     opts = {
         "outtmpl": template,
-        "format": "best[ext=mp4]/best",
+        "format": "best[height<=1080][ext=mp4]/best[ext=mp4]/best",
         "quiet": True,
         "no_warnings": True,
         "noprogress": True,
