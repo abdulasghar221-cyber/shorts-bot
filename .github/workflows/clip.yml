@@ -33,6 +33,7 @@ jobs:
       - name: Run the bot
         env:
           CLIPPER_KEYS: ${{ secrets.CLIPPER_KEYS }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
         run: python main.py
 
       - name: Save state so nothing is posted twice
