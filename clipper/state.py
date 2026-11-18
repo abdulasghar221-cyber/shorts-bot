@@ -21,6 +21,7 @@ def load(path: Path = None) -> dict:
     data.setdefault("uploads", [])
     data.setdefault("videos", [])   # {id, lane, title, ts}
     data.setdefault("fails", {})
+    data.setdefault("ai_runs", [])  # {lane, ts}: every paid AI generation attempt, posted or not
     return data
 
 
@@ -33,6 +34,7 @@ def save(state: dict, path: Path = None) -> None:
     # keep 120 days of video records so reports can compare weeks
     vcut = time.time() - 120 * 86400
     state["videos"] = [v for v in state["videos"] if v["ts"] >= vcut]
+    state["ai_runs"] = [r for r in state.get("ai_runs", []) if r["ts"] >= cutoff]
     path.write_text(json.dumps(state, indent=2, sort_keys=True))
 
 
@@ -45,10 +47,27 @@ def mark_seen(state: dict, key: str) -> None:
     state["seen"][key] = time.time()
 
 
-def record_upload(state: dict, video_id: str, lane: str, title: str) -> None:
+def record_upload(state: dict, video_id: str, lane: str, title: str, streamer: str = "") -> None:
     now = time.time()
     state["uploads"].append(now)
-    state["videos"].append({"id": video_id, "lane": lane, "title": title, "ts": now})
+    v = {"id": video_id, "lane": lane, "title": title, "ts": now}
+    if streamer:
+        v["streamer"] = streamer
+    state["videos"].append(v)
+
+
+def recent_streamers(state: dict, hours: float = 24) -> set:
+    cutoff = time.time() - hours * 3600
+    return {v.get("streamer", "") for v in state["videos"] if v["ts"] >= cutoff and v.get("streamer")}
+
+
+def record_ai_run(state: dict, lane: str) -> None:
+    state.setdefault("ai_runs", []).append({"lane": lane, "ts": time.time()})
+
+
+def ai_runs_last_24h(state: dict, lane: str) -> int:
+    cutoff = time.time() - 86400
+    return sum(1 for r in state.get("ai_runs", []) if r["lane"] == lane and r["ts"] >= cutoff)
 
 
 def lane_counts_week(state: dict) -> dict:

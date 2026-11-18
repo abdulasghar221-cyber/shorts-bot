@@ -1,5 +1,6 @@
 """Multi lane Shorts bot. Runs clip lanes and AI story lanes, tracks which wins."""
 import argparse
+import json
 import shutil
 import sys
 import tempfile
@@ -8,29 +9,35 @@ from pathlib import Path
 import yaml
 
 from clipper import keys, lanes as lanes_mod, state as st
+from clipper.analyze import SkipClip
 from clipper.edit import render_short
-from clipper.metadata import make_metadata, make_story_metadata
+from clipper.metadata import NAMES, make_metadata, make_story_metadata, pretty_name
 
 ROOT = Path(__file__).resolve().parent
 MAX_FAILS = 3
+NAME_HINT = ", ".join(sorted(set(NAMES.values()))) + ", chat, stream"
 
 
 def load_config(path: Path) -> dict:
-    return yaml.safe_load(path.read_text())
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
 def edit_only(args, cfg) -> int:
     v = cfg["video"]
     out = Path(args.out_dir) / (Path(args.edit_only).stem + "_short.mp4")
-    render_short(
-        Path(args.edit_only), out, args.title, f"Clip by {args.streamer}",
-        v["width"], v["height"], v["layout"], cfg["upload"]["max_seconds"], v["loudness_normalize"],
-    )
-    print(f"Wrote {out}")
+    res = render_short(Path(args.edit_only), out, v["width"], v["height"], cfg["upload"]["max_seconds"],
+                       v.get("min_seconds", 12), v["loudness_normalize"], hint=NAME_HINT)
+    print(f"Wrote {out}: {res['duration']}s, layout {res['layout']}")
     return 0
 
 
-# one produce function per lane type. Each returns (short_path, meta, synthetic, key) or None.
+def _moment_seen(clip: dict, state: dict) -> bool:
+    from clipper.twitch import moment_keys
+
+    return any(k in state["seen"] for k in moment_keys(clip))
+
+
+# one produce function per lane type. Each returns (short_path, meta, synthetic, clip or None, info) or None.
 def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
     from clipper.download import download_clip
 
@@ -43,26 +50,34 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
             print(f"[{lane_name}] Twitch failed, skipping lane this run: {e}", file=sys.stderr)
             ctx["clips"][lane_name] = []
             return None
-        ctx["clips"][lane_name] = [
+        fresh = [
             c for c in found
-            if c["id"] not in state["seen"] and state["fails"].get(c["id"], 0) < MAX_FAILS
+            if c["id"] not in state["seen"] and not _moment_seen(c, state)
+            and state["fails"].get(c["id"], 0) < MAX_FAILS
         ]
-        print(f"[{lane_name}] {len(found)} candidate clips, {len(ctx['clips'][lane_name])} new")
+        # variety: streamers we posted in the last 24 h go to the back of the line
+        recent = st.recent_streamers(state)
+        fresh.sort(key=lambda c: (pretty_name(c) in recent, -c.get("score", c["views"])))
+        ctx["clips"][lane_name] = fresh
+        print(f"[{lane_name}] {len(found)} candidate clips, {len(fresh)} new")
     queue = ctx["clips"][lane_name]
+    v = cfg["video"]
     while queue:
         clip = queue.pop(0)
+        print(f"[{lane_name}] trying {clip['id']} {pretty_name(clip)} {clip['views']} views "
+              f"{clip['duration']:.0f}s: {clip['title']!r}")
         try:
-            v = cfg["video"]
-            from clipper import captions
-
             src = download_clip(clip["url"], ctx["work"], clip["id"])
-            short = render_short(
-                src, ctx["out"] / f"{lane_name}_{clip['id']}.mp4", "", "",
-                v["width"], v["height"], v["layout"],
-                cfg["upload"]["max_seconds"], v["loudness_normalize"],
+            info = render_short(
+                src, ctx["out"] / f"{lane_name}_{clip['id']}.mp4", v["width"], v["height"],
+                cfg["upload"]["max_seconds"], v.get("min_seconds", 12), v["loudness_normalize"],
+                hint=f"{pretty_name(clip)}, {NAME_HINT}",
             )
-            meta = make_metadata(clip, cfg["tags"], captions.LAST_TEXT)
-            return short, meta, False, clip["id"]
+            meta = make_metadata(clip, cfg["tags"], info["transcript"], info["peak_line"])
+            return info["path"], meta, False, clip, info
+        except SkipClip as e:
+            print(f"[{lane_name}] skipped {clip['id']} for good: {e}")
+            st.mark_seen(state, clip["id"])  # never look at it again
         except Exception as e:
             print(f"[{lane_name}] failed on {clip['id']}: {e}", file=sys.stderr)
             state["fails"][clip["id"]] = state["fails"].get(clip["id"], 0) + 1
@@ -76,22 +91,24 @@ def produce_story(lane_name, lane_cfg, cfg, state, ctx):
         print(f"[{lane_name}] no Higgsfield key, skipping")
         return None
     cap = lane_cfg.get("daily_cap", 1)
-    import time as _t
-    recent = [v for v in state["videos"] if v["lane"] == lane_name and _t.time() - v["ts"] < 86400]
-    if len(recent) >= cap and not ctx.get("dry_run"):
-        print(f"[{lane_name}] daily cap {cap} reached (keeps Higgsfield spend down)")
+    used = st.ai_runs_last_24h(state, lane_name)
+    if used >= cap:
+        print(f"[{lane_name}] daily cap reached ({used}/{cap} paid generations in 24h, previews count too)")
         return None
     try:
         s = story.generate(lane_cfg, st.recent_titles(state, lane_name))
         print(f"[{lane_name}] story: {s['title']} ({s['format']}, {s['words']} words)")
+        # count the spend before calling the paid API, so a crash can never skip the cap
+        st.record_ai_run(state, lane_name)
+        ctx["ai_spent"] = True
         short = render_story.render(
             s, lane_cfg, ctx["out"] / f"{lane_name}_{abs(hash(s['title'])) % 10**8}.mp4",
             cfg["upload"]["max_seconds"],
         )
         meta = make_story_metadata(s, cfg["tags"], lane_name)
-        return short, meta, True, None
+        return short, meta, True, None, {"layout": "ai", "duration": None}
     except Exception as e:
-        print(f"[{lane_name}] story failed: {e}", file=sys.stderr)
+        print(f"[{lane_name}] story failed, nothing posted: {e}", file=sys.stderr)
         return None
 
 
@@ -104,7 +121,7 @@ def run(args, cfg) -> int:
     up = cfg["upload"]
     budget = min(up["max_per_run"], up["max_per_day"] - st.uploads_last_24h(state))
     if args.dry_run:
-        budget = up["max_per_run"]
+        budget = args.count or up["max_per_run"]
     if budget <= 0:
         print("Daily upload cap reached. Nothing to do.")
         return 0
@@ -126,10 +143,13 @@ def run(args, cfg) -> int:
         yt = youtube_client()
 
     done = 0
+    report = []
     try:
         for _ in range(budget):
             produced = None
             order = lanes_mod.pick_order(cfg, state, weights)
+            if args.lane:
+                order = [l for l in order if l == args.lane]
             print(f"Lane order: {order}")
             for lane_name in order:
                 lane_cfg = cfg["lanes"][lane_name]
@@ -140,23 +160,44 @@ def run(args, cfg) -> int:
             if not produced:
                 print("No lane produced a video this round.")
                 break
-            short, meta, synthetic, key = produced
+            short, meta, synthetic, clip, info = produced
+            streamer = pretty_name(clip) if clip else ""
             if args.dry_run:
                 print(f"[dry run] [{lane_name}] {meta['title']} -> {short}")
+                report.append({
+                    "lane": lane_name, "file": Path(short).name, "title": meta["title"],
+                    "title_source": meta.get("title_source", ""), "description": meta["description"],
+                    "clip": clip["url"] if clip else None, "clip_title": clip["title"] if clip else None,
+                    "views": clip["views"] if clip else None,
+                    **{k: info.get(k) for k in ("duration", "layout", "captioned", "burned_captions",
+                                                "punch_ins", "segments", "transcript")},
+                })
                 # count it so the next pick rotates lanes in the dry run too
-                st.record_upload(state, f"dry_{done}", lane_name, meta["short_title"])
+                st.record_upload(state, f"dry_{done}", lane_name, meta["short_title"], streamer)
             else:
                 category = "24" if synthetic else "20"
                 res = upload_video(yt, short, meta, up["privacy"], synthetic=synthetic, category=category)
                 print(f"[{lane_name}] uploaded {res['url']} ({res['privacy']})")
-                st.record_upload(state, res["id"], lane_name, meta["short_title"])
-                if key:
-                    st.mark_seen(state, key)
+                st.record_upload(state, res["id"], lane_name, meta["short_title"], streamer)
+                if clip:
+                    st.mark_seen(state, clip["id"])
+                    from clipper.twitch import moment_keys
+                    for k in moment_keys(clip):
+                        st.mark_seen(state, k)
                 st.save(state)  # save after every upload so a crash never double posts
             done += 1
     finally:
         shutil.rmtree(ctx["work"], ignore_errors=True)
-        if not args.dry_run:
+        if args.dry_run:
+            Path(args.out_dir).mkdir(parents=True, exist_ok=True)
+            (Path(args.out_dir) / "preview.json").write_text(json.dumps(report, indent=2, ensure_ascii=False),
+                                                              encoding="utf-8")
+            if ctx.get("ai_spent"):
+                # previews spend real AI money: keep that in the cap, nothing else from a dry run
+                fresh = st.load()
+                fresh["ai_runs"] = state["ai_runs"]
+                st.save(fresh)
+        else:
             st.save(state)
     print(f"Done. {done} processed.")
     return 0
@@ -167,10 +208,10 @@ def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--config", default=str(ROOT / "config.yaml"))
     p.add_argument("--dry-run", action="store_true", help="render but do not upload")
+    p.add_argument("--count", type=int, default=0, help="dry run only: how many Shorts to render")
+    p.add_argument("--lane", default="", help="only use this lane")
     p.add_argument("--out-dir", default=str(ROOT / "out"))
     p.add_argument("--edit-only", help="path to a local video, just render a Short")
-    p.add_argument("--title", default="Insane gaming moment")
-    p.add_argument("--streamer", default="Streamer")
     args = p.parse_args()
     cfg = load_config(Path(args.config))
     if args.edit_only:

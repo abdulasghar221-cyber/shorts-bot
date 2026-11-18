@@ -4,14 +4,15 @@
 
 upload:
   privacy: public          # public, unlisted or private
-  max_per_run: 2           # uploads per scheduled run (runs every 4 hours)
-  max_per_day: 12          # target 12 a day. Needs a YouTube API quota increase, see README
-  max_seconds: 59
+  max_per_run: 1           # uploads per scheduled run (runs every 4 hours, so 6 evenly spread)
+  max_per_day: 6           # default YouTube API quota allows about 6 uploads a day. Raise only after a quota increase
+  max_seconds: 45          # longest Short we make (style guide: one moment, 15 to 45 s)
 
 video:
   width: 1080
   height: 1920
-  layout: auto             # facecam on top + gameplay below when a facecam is found, else full screen crop
+  layout: auto             # webcam box on top + gameplay below when found, else full 9:16 crop (see docs/style_guide.md)
+  min_seconds: 12          # skip clips with less real content than this after trimming dead air
   loudness_normalize: true
 
 experiment:
@@ -23,9 +24,9 @@ experiment:
 blocklist: []
 
 tags:
-  - gaming
-  - shorts
-  - highlights
+  - twitch
+  - streamer clips
+  - funny moments
 
 lanes:
   # ---- Real footage lanes (Twitch clips, credited in every description) ----
@@ -35,8 +36,11 @@ lanes:
     mode: game             # top clips in the category, any streamer
     game_names:
       - Grand Theft Auto VI
+    active_from: 2026-11-19  # launch day. Before that the category is junk
     lookback_hours: 24
-    min_views: 300         # big moments only (category is full of junk before launch)
+    min_views: 300         # big moments only
+    min_clip_seconds: 12
+    max_clip_seconds: 60
     language: en
 
   streamers:
@@ -57,6 +61,8 @@ lanes:
       - sketch
     lookback_hours: 48
     min_views: 500
+    min_clip_seconds: 12
+    max_clip_seconds: 60
     language: en
 
   # ---- AI lanes (script, voice and visuals are generated; labeled as synthetic) ----
@@ -65,7 +71,7 @@ lanes:
     enabled: true          # runs only when the Higgsfield key is set
     model: bytedance/seedance-2.5/text-to-video   # Higgsfield model path
     clip_seconds: 5
-    daily_cap: 1           # about 30s of AI video per day for this lane
+    daily_cap: 1           # paid generations per 24h for this lane, counted even if the video is never posted
     style: "cinematic, photorealistic, dramatic lighting, film grain, shallow depth of field"
     voice: en-US-AndrewNeural
     formats:

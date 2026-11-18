@@ -1,14 +1,24 @@
-"""Turn a landscape Twitch clip into a vertical 9:16 Short with ffmpeg."""
+"""Turn a landscape Twitch clip into a vertical Short, following docs/style_guide.md.
+
+Pipeline:
+  1. transcribe + loudness envelope        (analyze.py, captions.py)
+  2. pick the window, trim dead air         (analyze.plan_cut)
+  3. find the facecam box / layout          (reframe.py)
+  4. reject static or black screens, too short results
+  5. detect captions the streamer burned in (burned.py) -> skip ours if found
+  6. one ffmpeg pass: cut, layout, punch ins, captions, loudness
+"""
 import json
 import subprocess
 import tempfile
-import textwrap
 from pathlib import Path
 
+from . import analyze, burned as burned_mod, captions, reframe
+from .analyze import SkipClip
+
 FONT_CANDIDATES = [
+    str(Path(__file__).resolve().parent.parent / "assets" / "Anton-Regular.ttf"),
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-    "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
-    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
     "C:/Windows/Fonts/arialbd.ttf",
 ]
 
@@ -22,78 +32,138 @@ def _font() -> str:
 
 def probe(path: Path) -> dict:
     out = subprocess.run(
-        [
-            "ffprobe", "-v", "error", "-print_format", "json",
-            "-show_streams", "-show_format", str(path),
-        ],
+        ["ffprobe", "-v", "error", "-print_format", "json", "-show_streams", "-show_format", str(path)],
         capture_output=True, text=True, check=True,
     ).stdout
     data = json.loads(out)
     streams = data.get("streams", [])
+    v = next((s for s in streams if s["codec_type"] == "video"), {})
+    fps = 30.0
+    try:
+        n, d = (v.get("avg_frame_rate") or v.get("r_frame_rate") or "30/1").split("/")
+        fps = float(n) / float(d) if float(d) else 30.0
+    except (ValueError, ZeroDivisionError):
+        pass
     return {
         "duration": float(data["format"].get("duration", 0)),
         "has_audio": any(s["codec_type"] == "audio" for s in streams),
+        "fps": 60.0 if fps > 45 else 30.0,
+        "W": int(v.get("width", 0)),
+        "H": int(v.get("height", 0)),
     }
-
-
-def _drawtext(textfile: Path, font: str, size: int, y: str, border: int) -> str:
-    parts = [
-        f"textfile='{textfile}'",
-        "expansion=none",
-        f"fontsize={size}",
-        "fontcolor=white",
-        f"borderw={border}",
-        "bordercolor=black",
-        "line_spacing=14",
-        "x=(w-text_w)/2",
-        f"y={y}",
-    ]
-    if font:
-        parts.insert(0, f"fontfile='{font}'")
-    return "drawtext=" + ":".join(parts)
 
 
 def render_short(
     src: Path,
     dst: Path,
-    title: str = "",
-    credit: str = "",
     width: int = 1080,
     height: int = 1920,
-    layout: str = "auto",
-    max_seconds: int = 59,
+    max_seconds: float = 45,
+    min_seconds: float = 12,
     loudnorm: bool = True,
-) -> Path:
-    """Clip channel style edit: facecam on top + gameplay below (or face follow crop),
-    word by word captions, no title text burned into the video."""
-    from . import captions, reframe
-
+    hint: str = "",
+    log=print,
+) -> dict:
+    """Render the Short. Raises SkipClip if the clip should never be posted.
+    Returns facts about the edit (used for titles and the preview report)."""
     dst.parent.mkdir(parents=True, exist_ok=True)
     info = probe(src)
-    a = reframe.analyze(src)
-    print(f"Layout: {a.get('mode')}")
-    graph, cap_y = reframe.filter_graph(a, width, height)
+    fps = info["fps"]
+
+    words, text, env = [], "", None
+    if info["has_audio"]:
+        audio = analyze.decode_audio(src)
+        env = analyze.envelope(audio)
+        try:
+            words, text = captions.transcribe(audio, hint)
+        except Exception as e:  # captions are nice to have, the clip still works
+            log(f"Transcription failed: {e}")
+
+    if env is not None:
+        plan = analyze.plan_cut(info["duration"], env, words, min_len=min_seconds, max_len=max_seconds)
+    else:
+        plan = {"segments": [(0.0, min(info["duration"], max_seconds))], "peak": None}
+    segs = plan["segments"]
+    out_len = analyze.kept_length(segs)
+
+    vis = reframe.analyze(src)
+    if vis.get("static"):
+        raise SkipClip(f"static or black screen (change {vis.get('change')}, dark {vis.get('dark')})")
+
+    punches = []
+    if env is not None:
+        start, end = segs[0][0], segs[-1][1]
+        for p in analyze.peaks(env, start, end):
+            o = analyze.map_time(p, segs)
+            if o is not None and o > 0.6:
+                punches.append(round(o, 2))
+    if out_len < min_seconds and not (out_len >= 8 and punches):
+        raise SkipClip(f"only {out_len:.1f}s of real content")
+
+    burned = burned_mod.detect(src, words) if words else None
+    lay = reframe.build(vis, width, height, fps, punches, burned)
+    log(f"Layout {lay['mode']}, keep {len(segs)} part(s) {out_len:.1f}s of {info['duration']:.1f}s, "
+        f"punch ins at {punches}, burned captions: {bool(burned)}")
+
+    # words in output time, only the ones we keep
+    out_words = []
+    for w in words:
+        s, e = analyze.map_time(w["s"], segs), analyze.map_time(w["e"], segs)
+        if s is not None:
+            out_words.append({**w, "s": s, "e": e if e is not None else s + 0.25})
+    kept_text = " ".join(w["t"] for w in out_words).strip()
 
     with tempfile.TemporaryDirectory() as tmp:
         tdir = Path(tmp)
-        ass = captions.make(src, tdir / "caps.ass", width, height, cap_y, max_seconds) if info["has_audio"] else None
-        if ass:
-            fonts = str(Path(_font()).parent) if _font() else ""
-            sub = f"subtitles=filename='{ass}'" + (f":fontsdir='{fonts}'" if fonts else "")
-            graph += f";[v0]{sub}[v]"
-        else:
-            graph += ";[v0]null[v]"
-
-        cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(src), "-t", str(max_seconds),
-               "-filter_complex", graph, "-map", "[v]"]
+        ass = None
+        if out_words and not burned:
+            ass = captions.write_ass(out_words, tdir / "caps.ass", width, height, lay["caption_y"])
+        sel = analyze.select_expr(segs)
+        graph = (
+            f"[0:v]fps={fps:g},select='{sel}',setpts=N/{fps:g}/TB[base];"
+            + lay["graph"]
+            + (f";[v0]{captions.subtitles_filter(ass)},format=yuv420p[v]" if ass else ";[v0]format=yuv420p[v]")
+        )
+        cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(src)]
+        maps = ["-map", "[v]"]
         if info["has_audio"]:
-            cmd += ["-map", "0:a:0"]
+            a = f"[0:a]aselect='{sel}',asetpts=N/SR/TB"
             if loudnorm:
-                cmd += ["-af", "loudnorm=I=-14:TP=-1.5:LRA=11"]
-            cmd += ["-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
+                a += ",loudnorm=I=-14:TP=-1.5:LRA=11"
+            a += ",aresample=48000[a]"
+            graph += ";" + a
+            maps += ["-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2"]
         else:
-            cmd += ["-an"]
-        cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
-                "-fpsmax", "60", "-movflags", "+faststart", str(dst)]
-        subprocess.run(cmd, check=True)
-    return dst
+            maps += ["-an"]
+        (tdir / "graph.txt").write_text(graph)  # kept for debugging
+        cmd += ["-filter_complex", graph] + maps
+        cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "19", "-r", f"{fps:g}",
+                "-movflags", "+faststart", "-shortest", str(dst)]
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode != 0:
+            raise RuntimeError(f"ffmpeg failed: {r.stderr[-1500:]}")
+
+    final = probe(dst)["duration"]
+    if final < 8:
+        raise SkipClip(f"rendered only {final:.1f}s")
+    return {
+        "path": dst,
+        "transcript": kept_text or text,
+        "words": out_words,
+        "duration": round(final, 1),
+        "layout": lay["mode"],
+        "burned_captions": bool(burned),
+        "captioned": bool(ass),
+        "punch_ins": punches,
+        "segments": segs,
+        "peak_line": _peak_line(out_words, analyze.map_time(plan["peak"], segs) if plan["peak"] else None),
+    }
+
+
+def _peak_line(words: list[dict], peak: float | None) -> str:
+    """The sentence said around the biggest reaction (used for quote titles)."""
+    if not words:
+        return ""
+    t = peak if peak is not None else words[len(words) // 2]["s"]
+    near = [w for w in words if t - 3.0 <= w["s"] <= t + 1.5]
+    return " ".join(w["t"] for w in near).strip()

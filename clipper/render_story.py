@@ -4,7 +4,6 @@ import tempfile
 from pathlib import Path
 
 from . import captions, higgsfield, media
-from .edit import _font
 
 W, H, FPS = 1080, 1920, 30
 
@@ -60,10 +59,9 @@ def render(story: dict, lane_cfg: dict, out: Path, max_seconds: int = 59) -> Pat
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
                         "-c", "copy", str(joined)], check=True)
 
-        ass = captions.make(joined, tmp / "caps.ass", W, H, 0.70, max_seconds)
+        ass = captions.make(joined, tmp / "caps.ass", W, H, 0.62, max_seconds)
         if ass:
-            fonts = str(Path(_font()).parent) if _font() else ""
-            sub = f"subtitles=filename='{ass}'" + (f":fontsdir='{fonts}'" if fonts else "")
+            sub = captions.subtitles_filter(ass)
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(joined), "-vf", sub,
                             "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
                             "-c:a", "copy", "-movflags", "+faststart", str(out)], check=True)
