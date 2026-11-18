@@ -4,11 +4,23 @@ Week 1: equal share per lane (try everything).
 Later: weights.json (written by report.py) shifts volume toward the winner,
 while every lane keeps an exploration floor.
 """
+import datetime as dt
+
 from . import state as st
 
 
+def _active(lane: dict) -> bool:
+    """Lanes can start on a date (active_from: 2026-11-19), e.g. a game launch."""
+    start = lane.get("active_from")
+    if not start:
+        return True
+    if isinstance(start, str):
+        start = dt.date.fromisoformat(start)
+    return dt.datetime.now(dt.timezone.utc).date() >= start
+
+
 def enabled_lanes(cfg: dict) -> list:
-    return [name for name, lane in cfg["lanes"].items() if lane.get("enabled", True)]
+    return [name for name, lane in cfg["lanes"].items() if lane.get("enabled", True) and _active(lane)]
 
 
 def shares(cfg: dict, weights: dict) -> dict:
