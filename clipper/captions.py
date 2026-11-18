@@ -14,8 +14,29 @@ def _model():
     return _MODEL
 
 
+def _audio(src: Path, max_seconds: float):
+    """Decode with ffmpeg (avoids PyAV version problems), 16 kHz mono float32."""
+    import subprocess
+
+    import numpy as np
+
+    raw = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", str(src), "-t", str(max_seconds), "-vn", "-ac", "1", "-ar", "16000",
+         "-f", "f32le", "-"],
+        capture_output=True, check=True,
+    ).stdout
+    return np.frombuffer(raw, dtype=np.float32).copy()
+
+
+LAST_TEXT = ""
+
+
 def words(audio_or_video: Path, max_seconds: float) -> list[dict]:
-    segs, _ = _model().transcribe(str(audio_or_video), word_timestamps=True, vad_filter=True, language="en")
+    global LAST_TEXT
+    segs, _ = _model().transcribe(_audio(audio_or_video, max_seconds), word_timestamps=True, vad_filter=True,
+                                  language="en")
+    segs = list(segs)
+    LAST_TEXT = " ".join(s.text.strip() for s in segs)[:600]
     out = []
     for s in segs:
         for w in s.words or []:
@@ -81,6 +102,8 @@ def write_ass(groups: list[dict], path: Path, w: int, h: int, y_frac: float) -> 
 
 
 def make(src: Path, ass_path: Path, w: int, h: int, y_frac: float, max_seconds: float) -> Path | None:
+    global LAST_TEXT
+    LAST_TEXT = ""
     try:
         groups = _group(words(src, max_seconds))
         if len(groups) < 2:

@@ -36,7 +36,8 @@ lanes:
     game_names:
       - Grand Theft Auto VI
     lookback_hours: 24
-    min_views: 50
+    min_views: 300         # big moments only (category is full of junk before launch)
+    language: en
 
   streamers:
     type: clips
@@ -56,6 +57,7 @@ lanes:
       - sketch
     lookback_hours: 48
     min_views: 500
+    language: en
 
   # ---- AI lanes (script, voice and visuals are generated; labeled as synthetic) ----
   ai_story:

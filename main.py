@@ -53,13 +53,15 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
         clip = queue.pop(0)
         try:
             v = cfg["video"]
-            meta = make_metadata(clip, cfg["tags"])
+            from clipper import captions
+
             src = download_clip(clip["url"], ctx["work"], clip["id"])
             short = render_short(
-                src, ctx["out"] / f"{lane_name}_{clip['id']}.mp4", meta["short_title"],
-                f"Clip by {clip['streamer']}", v["width"], v["height"], v["layout"],
+                src, ctx["out"] / f"{lane_name}_{clip['id']}.mp4", "", "",
+                v["width"], v["height"], v["layout"],
                 cfg["upload"]["max_seconds"], v["loudness_normalize"],
             )
+            meta = make_metadata(clip, cfg["tags"], captions.LAST_TEXT)
             return short, meta, False, clip["id"]
         except Exception as e:
             print(f"[{lane_name}] failed on {clip['id']}: {e}", file=sys.stderr)

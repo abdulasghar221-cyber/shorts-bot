@@ -38,14 +38,17 @@ def game_hashtags(game: str) -> list[str]:
     return [f"#{slug}"] if slug else []
 
 
-def _ai_title(clip: dict) -> str | None:
+def _ai_title(clip: dict, transcript: str = "") -> str | None:
     try:
         from . import llm
 
         game = clip.get("game_name") or "a stream"
         raw = llm.complete(
             f"Write ONE viral YouTube Shorts title for a clip from {clip['streamer']}'s stream playing {game}.\n"
-            f"The streamer's own clip name was: {clip['title']!r} (use it as a hint about what happens).\n"
+            f"The clip's name on Twitch: {clip['title']!r}.\n"
+            f"What is said in the clip: {transcript or 'unknown'!r}.\n"
+            "Only describe what the clip name and the words actually show. Never invent events. "
+            "If unclear, title it around the reaction (for example: Kai Cenat could not stop laughing at this).\n"
             "Rules: start with the streamer's name, under 55 characters, describe the moment so a stranger "
             "wants to watch, honest, no emojis, no hashtags, no quotes, no dashes. Reply with the title only.",
             max_tokens=60,
@@ -72,9 +75,9 @@ def _fallback_title(clip: dict) -> str:
     return f"{clip['streamer']}: {t}"
 
 
-def make_metadata(clip: dict, base_tags: list[str]) -> dict:
+def make_metadata(clip: dict, base_tags: list[str], transcript: str = "") -> dict:
     clip = {**clip, "streamer": pretty_name(clip)}
-    title = _ai_title(clip) or _fallback_title(clip)
+    title = _ai_title(clip, transcript) or _fallback_title(clip)
     if len(title) > 60:
         title = title[:57].rstrip() + "..."
     game_tags = game_hashtags(clip.get("game_name", ""))

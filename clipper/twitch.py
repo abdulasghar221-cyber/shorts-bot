@@ -94,6 +94,7 @@ class Twitch:
             "creator": c.get("creator_name", ""),
             "created_at": c["created_at"],
             "permitted": permitted,
+            "language": c.get("language", ""),
         }
 
     def _finish(self, clips: list[dict]) -> list[dict]:
@@ -147,5 +148,10 @@ class Twitch:
     def find_clips(self, cfg: dict, blocklist=None) -> list[dict]:
         block = {b.lower() for b in (blocklist or [])}
         if cfg.get("mode", "allowlist") == "game":
-            return self.game_clips(cfg, block)
-        return self.allowlist_clips(cfg, block)
+            clips = self.game_clips(cfg, block)
+        else:
+            clips = self.allowlist_clips(cfg, block)
+        lang = cfg.get("language")
+        if lang:
+            clips = [c for c in clips if c.get("language", "").lower().startswith(lang)]
+        return clips
