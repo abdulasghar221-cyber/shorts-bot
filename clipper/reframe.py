@@ -254,11 +254,18 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
             x, y = fx - w / 2, fy + fw * 0.25 - h / 2
         cw, ch, cx, cy = _clamp_rect(x, y, w, h, W, H)
         bot_h = out_h - top_h
-        gw = H * out_w / bot_h
+        gw = min(W, H * out_w / bot_h)
         gx = (W - gw) / 2
-        if box and box[0] < W / 2 < box[2]:
-            # cam sits in the middle column: shift gameplay away from it
-            gx = 0 if (box[0] + box[2]) / 2 > W / 2 else W - gw
+        cam = box or (cx, cy, cx + cw, cy + ch)
+        if cam[0] < gx + gw and cam[2] > gx and (cam[3] - cam[1]) > 0.15 * H:
+            # the webcam would show up again in the gameplay panel: slide the crop off it
+            right_room, left_room = W - cam[2], cam[0]
+            if right_room >= gw:
+                gx = max(gx, cam[2])
+            elif left_room >= gw:
+                gx = min(gx, cam[0] - gw)
+            else:
+                gx = cam[2] if right_room > left_room else cam[0] - gw
         gw_, gh_, gx_, gy_ = _clamp_rect(gx, 0, gw, H, W, H)
         rel_fx = (fx - cx) / cw
         rel_fy = (fy - cy) / ch

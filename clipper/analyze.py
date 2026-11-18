@@ -124,6 +124,12 @@ def plan_cut(
                 if nxt - w["e"] > 0.5:
                     break
         stop = min(stop, end)
+        if stop - start < long_target:
+            # the big moment is early: keep going after it instead of shrinking the clip
+            stop = min(end, start + long_target)
+            after = [w["e"] + 0.5 for w in words if stop - 3 <= w["e"] <= stop + 3]
+            if after:
+                stop = min(end, after[-1])
         begin = max(start, stop - long_target)
         begin = _snap_start(begin, stop, words, max_len, start)
         start, end = begin, min(stop, begin + max_len)
@@ -164,7 +170,8 @@ def _squeeze(start: float, end: float, alive: np.ndarray, min_gap: float = 1.5, 
     # a flash of a fraction of a second before the first cut kills the hook: start after it
     while len(segs) > 1 and segs[0][1] - segs[0][0] < 1.0:
         segs.pop(0)
-    return [(round(a, 3), round(b, 3)) for a, b in segs if b - a > 0.2]
+    out = [(round(a, 3), round(b, 3)) for a, b in segs if b - a > 0.2]
+    return out or [(round(start, 3), round(max(end, start + 0.5), 3))]
 
 
 def _snap_start(begin: float, stop: float, words: list[dict], max_len: float, floor: float) -> float:
