@@ -8,7 +8,9 @@ SPECIAL_TAGS = {
 
 
 def _clean(title: str) -> str:
-    title = re.sub(r"[‒-―]", " ", title)  # no long dashes
+    title = title.replace("\u2019", "'").replace("\u2018", "'").replace("\u201c", "").replace("\u201d", "")
+    title = re.sub(r"[\u2012-\u2015]", " ", title)  # no long dashes
+    title = title.encode("ascii", "ignore").decode()
     title = title.replace(" - ", " ")
     title = re.sub(r"\s+", " ", title).strip().strip('"').strip("'")
     return title
@@ -25,40 +27,39 @@ def game_hashtags(game: str) -> list[str]:
 
 
 def _ai_title(clip: dict) -> str | None:
-    key = os.environ.get("ANTHROPIC_API_KEY")
-    if not key:
-        return None
     try:
-        import anthropic
+        from . import llm
 
-        client = anthropic.Anthropic(api_key=key)
-        model = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")
-        game = clip.get("game_name") or "a video game"
-        msg = client.messages.create(
-            model=model,
+        game = clip.get("game_name") or "a stream"
+        raw = llm.complete(
+            f"Write ONE viral YouTube Shorts title for a clip from {clip['streamer']}'s stream playing {game}.\n"
+            f"The streamer's own clip name was: {clip['title']!r} (use it as a hint about what happens).\n"
+            "Rules: start with the streamer's name, under 55 characters, describe the moment so a stranger "
+            "wants to watch, honest, no emojis, no hashtags, no quotes, no dashes. Reply with the title only.",
             max_tokens=60,
-            messages=[
-                {
-                    "role": "user",
-                    "content": (
-                        f"Write one YouTube Shorts title for a {game} gameplay clip.\n"
-                        f"Streamer: {clip['streamer']}\n"
-                        f"Original clip title: {clip['title']}\n"
-                        "Rules: under 60 characters, punchy, honest, no clickbait lies, "
-                        "no dashes or hyphens, no emojis, no hashtags, no quotes. "
-                        "Reply with the title only."
-                    ),
-                }
-            ],
         )
-        return _clean(msg.content[0].text)
+        title = _clean(raw.splitlines()[0]) if raw else ""
+        squash = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
+        if 10 <= len(title) <= 70 and squash(clip["streamer"])[:4] in squash(title):
+            return title
+        print(f"AI title rejected: {title!r}")
     except Exception as e:  # never let a title kill the upload
         print(f"AI title failed, using template: {e}")
-        return None
+    return None
+
+
+def _fallback_title(clip: dict) -> str:
+    t = _clean(clip["title"])
+    words = t.split()
+    junk = len(t) < 12 or len(set(w.lower() for w in words)) <= 2 or t.isupper()
+    game = clip.get("game_name") or ""
+    if junk:
+        return f"{clip['streamer']} can't believe this happened" + (f" in {game}" if game and len(game) < 20 else "")
+    return f"{clip['streamer']}: {t}"
 
 
 def make_metadata(clip: dict, base_tags: list[str]) -> dict:
-    title = _ai_title(clip) or _clean(clip["title"]) or "Wild gaming moment"
+    title = _ai_title(clip) or _fallback_title(clip)
     if len(title) > 60:
         title = title[:57].rstrip() + "..."
     game_tags = game_hashtags(clip.get("game_name", ""))

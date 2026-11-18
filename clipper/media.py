@@ -87,7 +87,6 @@ def image(prompt: str, style: str, out: Path, w: int = 1080, h: int = 1920, seed
     try:
         out.write_bytes(_pollinations(full, w, h, seed))
     except Exception as e:
-        print(f"Image fallback card ({e})")
-        out = out.with_suffix(".png")
-        _fallback_card(out, w, h, seed)
+        # A plain color card looks terrible. Refuse to make the video instead.
+        raise RuntimeError(f"Image generation failed, skipping this story: {e}")
     return out

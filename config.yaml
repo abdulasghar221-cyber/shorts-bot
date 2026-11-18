@@ -44,21 +44,23 @@ lanes:
     mode: allowlist        # only these streamers, any game they play
     any_game: true
     streamers:
+      - ishowspeed
       - kaicenat
+      - jynxzi
+      - caseoh_
+      - zackrawrr          # Asmongold
       - xqc
-      - pokimane
-      - asmongold
       - hasanabi
-      - ludwig
-      - shroud
-      - sodapoppin
-    lookback_hours: 24
-    min_views: 300
+      - stableronaldo
+      - lacy
+      - sketch
+    lookback_hours: 48
+    min_views: 500
 
   # ---- AI lanes (script, voice and visuals are generated; labeled as synthetic) ----
   ai_story:
     type: story
-    enabled: true
+    enabled: false         # off: quality too low without a paid image source
     style: "cinematic digital art, dramatic lighting, vertical composition, highly detailed"
     voice: en-US-AndrewNeural
     formats:
@@ -68,7 +70,7 @@ lanes:
 
   cartoon:
     type: story
-    enabled: true
+    enabled: false         # off: same image problem as ai_story
     style: "2D cartoon, bold outlines, flat bright colors, funny expressive characters, vertical composition"
     voice: en-US-GuyNeural
     formats:
