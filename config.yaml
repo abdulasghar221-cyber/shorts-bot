@@ -12,7 +12,7 @@ video:
   width: 1080
   height: 1920
   layout: auto             # webcam box on top + gameplay below when found, else full 9:16 crop (see docs/style_guide.md)
-  min_seconds: 12          # skip clips with less real content than this after trimming dead air
+  min_seconds: 15          # Shorts must be 15 to 45 s: skip clips with less real content after trimming
   loudness_normalize: true
 
 experiment:
@@ -39,7 +39,7 @@ lanes:
     active_from: 2026-11-19  # launch day. Before that the category is junk
     lookback_hours: 24
     min_views: 300         # big moments only
-    min_clip_seconds: 12
+    min_clip_seconds: 15
     max_clip_seconds: 60
     language: en
 
@@ -61,7 +61,7 @@ lanes:
       - sketch
     lookback_hours: 48
     min_views: 500
-    min_clip_seconds: 12
+    min_clip_seconds: 15
     max_clip_seconds: 60
     language: en
 

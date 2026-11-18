@@ -10,7 +10,8 @@ SLURS = re.compile(r"\b(n[i1]gg\w*|f[a4]gg?\w*|retard\w*|trann\w*|k[i1]ke\w*|ch[
 # sexual talk: two hits and the clip is out (one stray word happens in normal banter)
 SEXUAL = re.compile(
     r"\b(dick\w*|cock\w*|puss(y|ies)|jerk(ing)? (off|my)|cum(ming)?|porn\w*|nude\w*|naked|tits|titties|boobs?|"
-    r"horny|masturbat\w*|onlyfans|blowjob\w*|sex(ual|y)?|penis\w*|vagina\w*|naughty bits)\b", re.I)
+    r"horny|masturbat\w*|onlyfans|blowjob\w*|sex(ual|y)?|penis\w*|vagina\w*|naughty bits|dildo\w*|"
+    r"vibrator\w*|butt ?plug\w*|anal|orgasm\w*|erection\w*|boner\w*|strip ?club\w*|stripper\w*)\b", re.I)
 # fine inside the clip, never in a title
 SWEARS = re.compile(r"(\*{2,}|\b(fuck\w*|f\w*\*+|shit\w*|bitch\w*|ass(hole)?s?|dumbass\w*|dick\w*|piss\w*|"
                     r"cunt\w*|bastard\w*|moron\w*|slut\w*|whore\w*)\b)", re.I)
@@ -29,4 +30,4 @@ def clip_problem(*texts: str) -> str | None:
 
 
 def has_swear(text: str) -> bool:
-    return bool(SWEARS.search(text or ""))
+    return bool(SWEARS.search(text or "") or SEXUAL.search(text or ""))

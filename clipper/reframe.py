@@ -184,7 +184,22 @@ def analyze(src: Path) -> dict:
     if box and (box[2] - box[0]) * (box[3] - box[1]) > 0.45 * W * H:
         # the "webcam" is the whole stream (IRL): treat as face content
         return {**base, "mode": "face", "face_x": face["x"], "face_y": face["y"], "face_w": face["w"]}
+    base["game_static"] = _region_static(frames, box)
     return {**base, "mode": "stack", "face_x": face["x"], "face_y": face["y"], "face_w": face["w"], "cam_box": box}
+
+
+def _region_static(frames, cam_box) -> float:
+    """Share of sampled moments where the gameplay part of the screen does not move.
+    The webcam always moves, so a frozen title card or menu behind it is easy to miss otherwise."""
+    H, W = frames[0].shape[:2]
+    x0, x1 = int(W * 0.3), int(W * 0.7)
+    if cam_box and cam_box[0] < x1 and cam_box[2] > x0:
+        x0, x1 = (int(cam_box[2]), W) if W - cam_box[2] > cam_box[0] else (0, int(cam_box[0]))
+    if x1 - x0 < W * 0.15:
+        return 0.0
+    small = [cv2.cvtColor(cv2.resize(f[:, x0:x1], (96, 108)), cv2.COLOR_BGR2GRAY).astype(np.float32) for f in frames]
+    diffs = [float(np.abs(a - b).mean()) for a, b in zip(small, small[1:])]
+    return round(sum(d < 1.5 for d in diffs) / max(1, len(diffs)), 2)
 
 
 # ---- layout ----------------------------------------------------------------

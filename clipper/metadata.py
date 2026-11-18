@@ -274,7 +274,7 @@ def best_title(clip: dict, transcript: str = "", peak_line: str = "") -> tuple[s
         title = finish(cand)
         bad = problems(title, name)
         made_up = ungrounded(title, name, sources)
-        if len(made_up) > 1:  # one rephrased verb is fine, inventing the story is not
+        if made_up:  # accuracy first: every content word must come from the clip
             bad.append(f"not in the clip: {' '.join(made_up)}")
         if not bad:
             return title, "ai"

@@ -93,6 +93,8 @@ def render_short(
     vis = reframe.analyze(src)
     if vis.get("static"):
         raise SkipClip(f"static or black screen (change {vis.get('change')}, dark {vis.get('dark')})")
+    if vis.get("game_static", 0) > 0.4:
+        raise SkipClip(f"gameplay is a frozen screen {vis['game_static']:.0%} of the time")
 
     punches = []
     if env is not None:
@@ -101,7 +103,7 @@ def render_short(
             o = analyze.map_time(p, segs)
             if o is not None and o > 0.6:
                 punches.append(round(o, 2))
-    if out_len < min_seconds and not (out_len >= 8 and punches):
+    if out_len < min_seconds:
         raise SkipClip(f"only {out_len:.1f}s of real content")
 
     burned = burned_mod.detect(src, words) if words else None
@@ -148,7 +150,7 @@ def render_short(
             raise RuntimeError(f"ffmpeg failed: {r.stderr[-1500:]}")
 
     final = probe(dst)["duration"]
-    if final < 8:
+    if final < min_seconds - 0.5:
         raise SkipClip(f"rendered only {final:.1f}s")
     return {
         "path": dst,
