@@ -46,6 +46,8 @@ jobs:
         env:
           CLIPPER_KEYS: ${{ secrets.CLIPPER_KEYS }}
           TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+          HF_API_KEY_ID: ${{ secrets.HF_API_KEY_ID }}
+          HF_API_KEY_SECRET: ${{ secrets.HF_API_KEY_SECRET }}
         run: python main.py
 
       - name: Preview (render only)
@@ -53,6 +55,8 @@ jobs:
         env:
           CLIPPER_KEYS: ${{ secrets.CLIPPER_KEYS }}
           TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+          HF_API_KEY_ID: ${{ secrets.HF_API_KEY_ID }}
+          HF_API_KEY_SECRET: ${{ secrets.HF_API_KEY_SECRET }}
         run: |
           python main.py --dry-run --out-dir out
           mkdir -p previews && rm -f previews/*

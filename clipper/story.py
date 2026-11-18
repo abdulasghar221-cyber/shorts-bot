@@ -48,13 +48,13 @@ Format rules: {FORMATS.get(fmt, FORMATS['what_if'])}
 Random seed for variety: {seed}
 
 Hard requirements:
-- Total narration between 100 and 125 words (it must fit under 55 seconds when spoken).
-- 7 to 9 scenes. Each scene is 1 or 2 short sentences, easy to speak aloud.
+- Total narration between 75 and 95 words (about 35 seconds spoken).
+- Exactly 6 scenes. Each scene is ONE short punchy sentence (8 to 16 words), easy to speak aloud.
 - The first scene must hook the viewer in under 3 seconds.
 - The last scene must land the twist or punchline cleanly.
-- Each scene needs an image_prompt: a vivid description of one still image for that moment. Describe the subject,
-  setting, mood and camera angle. Describe characters fully every time (do not say "the same character").
-  Do not include any text or words inside the image.
+- Each scene needs an image_prompt: a vivid description of a 5 second VIDEO shot for that moment: subject,
+  action/motion, setting, mood, camera move (push in, orbit, tracking, crane). Describe characters fully every
+  time (never say "the same character"). No text or words on screen.
 
 Reply with this JSON shape only:
 {{
@@ -83,7 +83,7 @@ def _clean(s: str) -> str:
 
 def validate(data: dict) -> dict:
     scenes = data.get("scenes") or []
-    if not 5 <= len(scenes) <= 12:
+    if not 4 <= len(scenes) <= 8:
         raise ValueError(f"bad scene count {len(scenes)}")
     out = []
     for sc in scenes:

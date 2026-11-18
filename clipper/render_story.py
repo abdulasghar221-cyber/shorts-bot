@@ -1,48 +1,37 @@
-"""Render an AI story into a 1080x1920 Short: slow zoom images, voiceover, captions."""
+"""Render an AI story Short from real AI video clips (Higgsfield) + voiceover + word captions."""
 import subprocess
 import tempfile
-import textwrap
 from pathlib import Path
 
-from . import media
+from . import captions, higgsfield, media
 from .edit import _font
 
 W, H, FPS = 1080, 1920, 30
 
 
-def _scene_video(img: Path, audio: Path, caption: str, dur: float, out: Path, tmp: Path, idx: int) -> None:
-    cap = tmp / f"cap{idx}.txt"
-    cap.write_text("\n".join(textwrap.wrap(caption, 26)[:5]))
-    font = _font()
-    frames = max(int(dur * FPS), 2)
-    font_part = f"fontfile='{font}':" if font else ""
-    vf = (
-        f"scale={int(W * 1.5)}:{int(H * 1.5)}:force_original_aspect_ratio=increase,"
-        f"crop={int(W * 1.5)}:{int(H * 1.5)},"
-        f"zoompan=z='min(zoom+0.0009,1.18)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={FPS},"
-        f"drawtext={font_part}textfile='{cap}':expansion=none:fontsize=62:fontcolor=white:borderw=7:"
-        f"bordercolor=black:line_spacing=14:x=(w-text_w)/2:y=h*0.60"
-    )
+def _fit_scene(clip: Path, audio: Path, dur: float, out: Path) -> None:
+    """Scale/crop clip to 1080x1920, stretch or trim it to match the narration, add the voice."""
+    clip_len = media.duration(clip)
+    speed = clip_len / dur  # <1 slows the clip down, >1 speeds it up
+    speed = max(0.6, min(speed, 1.6))
+    vf = (f"setpts=PTS/{speed:.4f},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+          f"fps={FPS},tpad=stop_mode=clone:stop_duration=3,setsar=1")
     subprocess.run(
-        [
-            "ffmpeg", "-y", "-v", "error",
-            "-loop", "1", "-framerate", str(FPS), "-i", str(img),
-            "-i", str(audio),
-            "-vf", vf,
-            "-t", f"{dur:.3f}", "-frames:v", str(frames),
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", "-r", str(FPS),
-            "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2",
-            "-af", "apad", "-shortest",
-            str(out),
-        ],
+        ["ffmpeg", "-y", "-v", "error", "-i", str(clip), "-i", str(audio),
+         "-filter_complex", f"[0:v]{vf}[v];[1:a]apad[a]", "-map", "[v]", "-map", "[a]",
+         "-t", f"{dur:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
+         "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(out)],
         check=True,
     )
 
 
 def render(story: dict, lane_cfg: dict, out: Path, max_seconds: int = 59) -> Path:
+    if not higgsfield.available():
+        raise RuntimeError("No Higgsfield key (HF_API_KEY_ID / HF_API_KEY_SECRET), story lane skipped")
     out.parent.mkdir(parents=True, exist_ok=True)
     voice = lane_cfg.get("voice", "en-US-AndrewNeural")
-    style = lane_cfg.get("style", "cinematic digital art")
+    style = lane_cfg.get("style", "cinematic")
+    model = lane_cfg.get("model", "bytedance/seedance-2.5/text-to-video")
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
         scenes = story["scenes"]
@@ -50,35 +39,35 @@ def render(story: dict, lane_cfg: dict, out: Path, max_seconds: int = 59) -> Pat
         for i, sc in enumerate(scenes):
             a = media.tts(sc["narration"], voice, tmp / f"a{i}.mp3")
             audios.append(a)
-            durs.append(media.duration(a) + 0.25)
+            durs.append(media.duration(a) + 0.2)
         total = sum(durs)
-        print(f"Narration total {total:.1f}s over {len(scenes)} scenes")
+        print(f"Narration {total:.1f}s, {len(scenes)} scenes")
         if total > max_seconds:
-            # speed the voice up slightly rather than cutting the ending
-            factor = total / (max_seconds - 0.5)
-            if factor > 1.3:
-                raise RuntimeError(f"Story too long to fit: {total:.1f}s")
-            for i, a in enumerate(audios):
-                fast = tmp / f"fast{i}.mp3"
-                subprocess.run(
-                    ["ffmpeg", "-y", "-v", "error", "-i", str(a), "-filter:a", f"atempo={factor:.3f}", str(fast)],
-                    check=True,
-                )
-                audios[i] = fast
-                durs[i] = media.duration(fast) + 0.25
+            raise RuntimeError(f"Story too long ({total:.1f}s)")
 
-        clips = []
-        for i, sc in enumerate(scenes):
-            img = media.image(sc["image_prompt"], style, tmp / f"img{i}.jpg", W, H, seed=1000 + i * 7)
-            clip = tmp / f"scene{i}.mp4"
-            _scene_video(img, audios[i], sc["narration"], durs[i], clip, tmp, i)
-            clips.append(clip)
+        prompts = [f"{sc['image_prompt']}. Style: {style}. Vertical 9:16, smooth camera motion, no text, no subtitles."
+                   for sc in scenes]
+        clips = higgsfield.generate_clips(prompts, model, tmp / "hf", duration=int(lane_cfg.get("clip_seconds", 5)))
 
+        parts = []
+        for i in range(len(scenes)):
+            p = tmp / f"s{i}.mp4"
+            _fit_scene(clips[i], audios[i], durs[i], p)
+            parts.append(p)
         lst = tmp / "list.txt"
-        lst.write_text("".join(f"file '{c}'\n" for c in clips))
-        subprocess.run(
-            ["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
-             "-c", "copy", "-movflags", "+faststart", str(out)],
-            check=True,
-        )
+        lst.write_text("".join(f"file '{p}'\n" for p in parts))
+        joined = tmp / "joined.mp4"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
+                        "-c", "copy", str(joined)], check=True)
+
+        ass = captions.make(joined, tmp / "caps.ass", W, H, 0.70, max_seconds)
+        if ass:
+            fonts = str(Path(_font()).parent) if _font() else ""
+            sub = f"subtitles=filename='{ass}'" + (f":fontsdir='{fonts}'" if fonts else "")
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(joined), "-vf", sub,
+                            "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
+                            "-c:a", "copy", "-movflags", "+faststart", str(out)], check=True)
+        else:
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(joined), "-c", "copy",
+                            "-movflags", "+faststart", str(out)], check=True)
     return out

@@ -44,5 +44,5 @@ python main.py --edit-only some_clip.mp4 --title "Test title" --streamer Someone
 - Private uploads: videos from an unaudited YouTube API project can be forced to private. The log prints a warning. Apply for the YouTube API audit if this happens.
 - Streamer clips: Twitch clips belong to the streamers. The bot credits them and links the original, but that is not permission. Remove a streamer by adding them to blocklist in config.yaml.
 - AI lanes: uploads are flagged as synthetic media. YouTube can demonetize low effort mass produced content, so watch the weekly report.
-- Pollinations free images are non commercial. Set POLLINATIONS_API_KEY in CLIPPER_KEYS or swap the provider in clipper/media.py before monetizing.
+- AI story and cartoon lanes use the Higgsfield API (paid per second of video, about $0.07 to $0.12 per second, so roughly $3 to $4 per 35 second Short). They only run when HF_API_KEY_ID and HF_API_KEY_SECRET are set as GitHub secrets. daily_cap in config.yaml limits spend (default 1 per lane per day).
 - YouTube default API quota (10,000 units a day, about 1,600 per upload) allows about 6 uploads a day. The bot is set to 12, so request a quota increase in Google Cloud (YouTube Data API, Quotas) or uploads past about 6 will fail until the next day.

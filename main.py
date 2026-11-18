@@ -70,8 +70,17 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
 
 
 def produce_story(lane_name, lane_cfg, cfg, state, ctx):
-    from clipper import render_story, story
+    from clipper import higgsfield, render_story, story
 
+    if not higgsfield.available():
+        print(f"[{lane_name}] no Higgsfield key, skipping")
+        return None
+    cap = lane_cfg.get("daily_cap", 1)
+    import time as _t
+    recent = [v for v in state["videos"] if v["lane"] == lane_name and _t.time() - v["ts"] < 86400]
+    if len(recent) >= cap and not ctx.get("dry_run"):
+        print(f"[{lane_name}] daily cap {cap} reached (keeps Higgsfield spend down)")
+        return None
     try:
         s = story.generate(lane_cfg, st.recent_titles(state, lane_name))
         print(f"[{lane_name}] story: {s['title']} ({s['format']}, {s['words']} words)")
@@ -100,7 +109,7 @@ def run(args, cfg) -> int:
         print("Daily upload cap reached. Nothing to do.")
         return 0
 
-    ctx = {"out": Path(args.out_dir), "work": Path(tempfile.mkdtemp(prefix="shorts_"))}
+    ctx = {"out": Path(args.out_dir), "work": Path(tempfile.mkdtemp(prefix="shorts_")), "dry_run": args.dry_run}
     _tw = {}
 
     def twitch():

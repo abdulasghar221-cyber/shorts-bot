@@ -62,8 +62,11 @@ lanes:
   # ---- AI lanes (script, voice and visuals are generated; labeled as synthetic) ----
   ai_story:
     type: story
-    enabled: false         # off: quality too low without a paid image source
-    style: "cinematic digital art, dramatic lighting, vertical composition, highly detailed"
+    enabled: true          # runs only when the Higgsfield key is set
+    model: bytedance/seedance-2.5/text-to-video   # Higgsfield model path
+    clip_seconds: 5
+    daily_cap: 1           # about 30s of AI video per day for this lane
+    style: "cinematic, photorealistic, dramatic lighting, film grain, shallow depth of field"
     voice: en-US-AndrewNeural
     formats:
       - what_if            # "What if..." hypotheticals that escalate
@@ -72,8 +75,11 @@ lanes:
 
   cartoon:
     type: story
-    enabled: false         # off: same image problem as ai_story
-    style: "2D cartoon, bold outlines, flat bright colors, funny expressive characters, vertical composition"
+    enabled: true          # runs only when the Higgsfield key is set
+    model: bytedance/seedance-2.5/text-to-video
+    clip_seconds: 5
+    daily_cap: 1
+    style: "3D animated cartoon like a modern animated movie, bright colors, expressive faces, soft lighting"
     voice: en-US-GuyNeural
     formats:
       - cartoon_comedy     # recurring characters in a quick comedy bit
