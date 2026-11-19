@@ -13,6 +13,7 @@ import yt_dlp
 
 VOD_FORMAT = "1080p60/1080p/1080p30/best[height<=1080][height>=720]"
 CLIP_FORMAT = "1080/best[height<=1080][ext=mp4]/best[ext=mp4]/best"
+MARGIN = 90
 
 
 def _probe(path: Path) -> tuple[float, int]:
@@ -53,16 +54,20 @@ def _align(clip_path: Path, vod_path: Path) -> tuple[float, float]:
     from .analyze import HOP
 
     a, b = _env(clip_path), _env(vod_path)
-    if len(a) < 20 or len(b) < len(a):
+    n = len(a)
+    if n < 20 or len(b) < n:
         return 0.0, 0.0
     a = (a - a.mean()) / (a.std() + 1e-6)
-    best, best_lag = -1.0, 0
-    for lag in range(0, len(b) - len(a) + 1):
-        seg = b[lag: lag + len(a)]
-        r = float(np.dot(a, (seg - seg.mean()) / (seg.std() + 1e-6)) / len(a))
-        if r > best:
-            best, best_lag = r, lag
-    return best_lag * HOP, best
+    # normalized cross correlation for every lag at once (sliding std via cumulative sums)
+    num = np.correlate(b, a, mode="valid")
+    c1 = np.concatenate([[0.0], np.cumsum(b)])
+    c2 = np.concatenate([[0.0], np.cumsum(b * b)])
+    s1 = c1[n:] - c1[:-n]
+    s2 = c2[n:] - c2[:-n]
+    std = np.sqrt(np.maximum(s2 / n - (s1 / n) ** 2, 1e-9))
+    r = num / (n * std)
+    lag = int(np.argmax(r))
+    return lag * HOP, float(r[lag])
 
 
 def download_vod_section(clip: dict, clip_path: Path, out_dir: Path) -> Path | None:
@@ -70,7 +75,8 @@ def download_vod_section(clip: dict, clip_path: Path, out_dir: Path) -> Path | N
     vid, off, dur = clip.get("video_id"), clip.get("vod_offset"), float(clip.get("duration") or 0)
     if not vid or off is None or dur <= 0:
         return None
-    start, end = max(0, int(off) - 8), int(off) + dur + 8  # margin: VODs are cut on segment edges
+    # Twitch's vod_offset is not exact (seen off by more than 8 s), so search 90 s either side
+    start, end = max(0, int(off) - MARGIN), int(off) + dur + MARGIN
     try:
         raw = _ydl({
             "outtmpl": str(out_dir / f"{clip['id']}_vodraw.%(ext)s"),
@@ -96,7 +102,8 @@ def download_vod_section(clip: dict, clip_path: Path, out_dir: Path) -> Path | N
     if r.returncode != 0 or not out.exists():
         print(f"VOD trim failed, using the clip file: {r.stderr[-200:]}")
         return None
-    print(f"Using VOD source quality ({height}p, matched at {lag:.2f}s, strength {strength:.2f})")
+    print(f"Using VOD source quality ({height}p, strength {strength:.2f}, "
+          f"real start {start + lag - int(off):+.1f}s from Twitch's offset)")
     return out
 
 
