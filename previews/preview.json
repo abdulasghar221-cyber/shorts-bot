@@ -1,19 +1,50 @@
 [
   {
-    "lane": "ranking",
-    "file": "ranking_xQc.mp4",
-    "title": "Ranking xQc's Top Moments This Week 😭",
-    "title_source": "ranking",
-    "description": "Ranking xQc's most clipped moments from this week on Twitch.\n\n#1: https://www.twitch.tv/xqc/clip/TrustworthyCarefulJalapenoKAPOW--CPhZdDJiBW-X0-C\n#2: https://www.twitch.tv/xqc/clip/RoundOutstandingFungusStoneLightning-5YP8a2fVmgEKQEUk\n#3: https://www.twitch.tv/xqc/clip/PiercingSlipperyTortoiseDuDudu-ShespqH5CNlosqhC\n\nAll clips from xQc's Twitch stream: https://twitch.tv/xqc\n\n#xQc #Twitch #Ranking",
+    "lane": "streamers",
+    "file": "streamers_TrustworthyCarefulJalapenoKAPOW--CPhZdDJiBW-X0-C.mp4",
+    "title": "xQc Could Not Believe This Happened In GTA 6 😭",
+    "title_source": "rules",
+    "description": "xQc Could Not Believe This Happened In GTA 6\n\nClip from xQc's Twitch stream. Watch live: https://twitch.tv/xqc\nOriginal clip: https://www.twitch.tv/xqc/clip/TrustworthyCarefulJalapenoKAPOW--CPhZdDJiBW-X0-C\n\n#xQc #GTA6 #Twitch",
     "clip": "https://www.twitch.tv/xqc/clip/TrustworthyCarefulJalapenoKAPOW--CPhZdDJiBW-X0-C",
     "clip_title": "XQC gets called a f****** P**** right after he said so to an NPC in GTA 6",
-    "views": 15816,
-    "duration": 39.3,
-    "layout": "ranking",
-    "captioned": null,
-    "burned_captions": null,
-    "punch_ins": null,
-    "segments": null,
-    "transcript": "Oh my god, I do feel good if yes now Wait, what did I say? something to what? they work out yeah I think that's called stalking Mandy No, it's not stalking if you've met in person. Uh -huh. Um. What the -? Yo, Rope Dumbass, enjoy that, that, you moron. There's not this guy. Fucking pussy Okay, oh"
+    "views": 16227,
+    "duration": 17.6,
+    "layout": "stack",
+    "captioned": true,
+    "burned_captions": false,
+    "punch_ins": [],
+    "segments": [
+      [
+        0.0,
+        17.6
+      ]
+    ],
+    "transcript": "What the -? Yo, Rope Dumbass, enjoy that, that, you moron. There's not this guy. Fucking pussy Okay, oh Hi motherfucker, swing first bitch ass"
+  },
+  {
+    "lane": "streamers",
+    "file": "streamers_SpikyAlertCookieDuDudu-o9wrV5cBrwlNKB_5.mp4",
+    "title": "Kai Cenat Reacts to Bullet Through Heads Line 😱",
+    "title_source": "ai",
+    "description": "Kai Cenat Reacts to Bullet Through Heads Line\n\nClip from Kai Cenat's Twitch stream. Watch live: https://twitch.tv/kaicenat\nOriginal clip: https://www.twitch.tv/kaicenat/clip/SpikyAlertCookieDuDudu-o9wrV5cBrwlNKB_5\n\n#KaiCenat #GTA6 #Twitch",
+    "clip": "https://www.twitch.tv/kaicenat/clip/SpikyAlertCookieDuDudu-o9wrV5cBrwlNKB_5",
+    "clip_title": "kai plays gta 6 first",
+    "views": 5542,
+    "duration": 37.5,
+    "layout": "stack_tight",
+    "captioned": false,
+    "burned_captions": true,
+    "punch_ins": [
+      1.8,
+      9.95,
+      18.75
+    ],
+    "segments": [
+      [
+        0.0,
+        37.43
+      ]
+    ],
+    "transcript": "on my way yo so uh i've been thinking and i don't think we should tell him about you know our trauma just yet that was the whole point i'm sorry i'm focused right now put a bullet through our heads i mean seriously what reasons do we have to dress this guy all right how do you want to play i'm sorry play just say hi nice to meet you here's your car where's our payment please let us know about any further criminal opportunities Okay. See you there. Yep. You miss me? I've been busy. You gonna text this guy? A dude could be a cop for"
   }
 ]
