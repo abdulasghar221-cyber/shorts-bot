@@ -114,7 +114,41 @@ def produce_story(lane_name, lane_cfg, cfg, state, ctx):
         return None
 
 
-PRODUCERS = {"clips": produce_clip, "story": produce_story}
+def produce_ranking(lane_name, lane_cfg, cfg, state, ctx):
+    """Weekly countdown of one streamer's top moments, built from our own Twitch clips."""
+    import time as _t
+
+    from clipper import ranking
+    from clipper.download import download_clip
+    from clipper.metadata import HASHTAG
+
+    cap = lane_cfg.get("daily_cap", 1)
+    if sum(1 for v in state["videos"] if v["lane"] == lane_name and _t.time() - v["ts"] < 86400) >= cap:
+        print(f"[{lane_name}] daily cap {cap} reached")
+        return None
+    source = {**cfg["lanes"][lane_cfg.get("streamers_from", "streamers")], **lane_cfg.get("twitch", {})}
+    try:
+        found = ctx["twitch"]().find_clips(source, cfg.get("blocklist", []))
+    except Exception as e:
+        print(f"[{lane_name}] Twitch failed: {e}", file=sys.stderr)
+        return None
+    fresh = [c for c in found if c["id"] not in state["seen"] and not _moment_seen(c, state)]
+    name, clips = ranking.pick_streamer(fresh, state, st.load_streamer_weights(), pretty_name)
+    if not name:
+        print(f"[{lane_name}] no streamer with 4+ fresh moments this week")
+        return None
+    print(f"[{lane_name}] ranking {name} from {len(clips)} clips")
+    try:
+        info = ranking.build(name, clips, ctx["work"], ctx["out"] / f"{lane_name}_{name.replace(' ', '')}.mp4", cfg,
+                             download_clip, render_short, hint=f"{name}, {NAME_HINT}")
+    except SkipClip as e:
+        print(f"[{lane_name}] {e}")
+        return None
+    meta = ranking.metadata(name, info["clips"], cfg["tags"], HASHTAG.get(name, "#Twitch"))
+    return info["path"], meta, False, info["clips"][-1], info
+
+
+PRODUCERS = {"clips": produce_clip, "story": produce_story, "ranking": produce_ranking}
 
 
 def run(args, cfg) -> int:
@@ -188,10 +222,10 @@ def run(args, cfg) -> int:
                 res = upload_video(yt, short, meta, up["privacy"], synthetic=synthetic, category=category)
                 print(f"[{lane_name}] uploaded {res['url']} ({res['privacy']})")
                 st.record_upload(state, res["id"], lane_name, meta["short_title"], streamer)
-                if clip:
-                    st.mark_seen(state, clip["id"])
-                    from clipper.twitch import moment_keys
-                    for k in moment_keys(clip):
+                from clipper.twitch import moment_keys
+                for c in info.get("clips") or ([clip] if clip else []):
+                    st.mark_seen(state, c["id"])  # every clip used, so none is ever posted again
+                    for k in moment_keys(c):
                         st.mark_seen(state, k)
                 st.save(state)  # save after every upload so a crash never double posts
             done += 1
