@@ -11,7 +11,8 @@ SLURS = re.compile(r"\b(n[i1]gg\w*|f[a4]gg?\w*|retard\w*|trann\w*|k[i1]ke\w*|ch[
 SEXUAL = re.compile(
     r"\b(dick\w*|cock\w*|puss(y|ies)|jerk(ing)? (off|my)|cum(ming)?|porn\w*|nude\w*|naked|tits|titties|boobs?|"
     r"horny|masturbat\w*|onlyfans|blowjob\w*|sex(ual|y)?|penis\w*|vagina\w*|naughty bits|dildo\w*|"
-    r"vibrator\w*|butt ?plug\w*|anal|orgasm\w*|erection\w*|boner\w*|strip ?club\w*|stripper\w*)\b", re.I)
+    r"vibrator\w*|butt ?plug\w*|anal|orgasm\w*|erection\w*|boner\w*|strip ?club\w*|stripper\w*|"
+    r"slam(med|ming)? her|her waist|her body|booty|thicc|gyat\w*|rizz(ed|ing)? her up)\b", re.I)
 # fine inside the clip, never in a title
 SWEARS = re.compile(r"(\*{2,}|\b(fuck\w*|f\w*\*+|shit\w*|bitch\w*|ass(hole)?s?|dumbass\w*|dick\w*|piss\w*|"
                     r"cunt\w*|bastard\w*|moron\w*|slut\w*|whore\w*)\b)", re.I)
