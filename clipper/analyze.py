@@ -190,6 +190,15 @@ def _snap_start(begin: float, stop: float, words: list[dict], max_len: float, fl
     return begin
 
 
+def steady_sound(env: np.ndarray) -> float:
+    """Share of the clip with sound close to its loudest level. Music, a trailer or a video
+    playing is near 1.0; normal gameplay with pauses is much lower."""
+    if len(env) < 10:
+        return 0.0
+    top = np.percentile(env, 95)
+    return float((_smooth(env, 0.5) > top - 15).mean())
+
+
 def kept_length(segs: list[tuple[float, float]]) -> float:
     return sum(b - a for a, b in segs)
 

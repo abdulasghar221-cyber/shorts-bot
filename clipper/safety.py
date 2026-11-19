@@ -29,5 +29,16 @@ def clip_problem(*texts: str) -> str | None:
     return None
 
 
+MEDIA = re.compile(r"\b(trailer|music video|reacts? to (the |a )?(video|song|movie|trailer|tiktok)|watch(es|ing)? "
+                   r"(the |a )?(video|movie|trailer|episode|show)|youtube video|tiktoks?|song|movie|episode)\b", re.I)
+
+
+def watching_media(title: str) -> str | None:
+    """Clips of a streamer watching a trailer, video, song or show are someone else's content."""
+    if title and MEDIA.search(title):
+        return "streamer is watching someone else's video (Content ID risk)"
+    return None
+
+
 def has_swear(text: str) -> bool:
     return bool(SWEARS.search(text or "") or SEXUAL.search(text or ""))

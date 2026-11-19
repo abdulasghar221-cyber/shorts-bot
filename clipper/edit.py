@@ -79,9 +79,18 @@ def render_short(
             words, text = captions.transcribe(audio, hint)
         except Exception as e:  # captions are nice to have, the clip still works
             log(f"Transcription failed: {e}")
-    unsafe = safety.clip_problem(text, extra_text)
+    unsafe = safety.clip_problem(text, extra_text) or safety.watching_media(extra_text)
     if unsafe:
         raise SkipClip(unsafe)
+    if info["has_audio"] and info["duration"] >= 12:
+        # a streamer who barely talks over constant sound is usually watching a trailer, video or
+        # music: reposting that is someone else's content and gets Content ID claims
+        rate = len(words) / info["duration"]
+        steady = analyze.steady_sound(env)
+        log(f"Speech {rate:.2f} words/s, steady sound {steady:.0%}")
+        if rate < 0.5 and steady > 0.8:
+            raise SkipClip(f"streamer barely talks ({len(words)} words in {info['duration']:.0f}s), "
+                           "likely watching a video or music")
 
     if env is not None:
         plan = analyze.plan_cut(info["duration"], env, words, min_len=min_seconds, max_len=max_seconds)

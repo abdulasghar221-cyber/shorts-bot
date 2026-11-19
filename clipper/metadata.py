@@ -233,10 +233,16 @@ JUNK = re.compile(r"^(w|l|lol|lmao|lmfao|omg|bruh|wtf|nah+|yo+|clip|clipped|\W+|
 def rule_title(clip: dict, transcript: str = "", peak_line: str = "") -> str:
     """Good title without any LLM: tidy the viewer's Twitch clip name, or quote the clip."""
     name = clip["streamer"]
-    t = _clean(clip.get("title", ""))
+    t = _clean(clip.get("title", "")).replace("&", " and ")
     who = [clip.get("streamer_login", "") or "@@", name] + ALIASES.get(name, [])
     names_re = r"\b(" + "|".join(re.escape(x) for x in who) + r")"
     owner = f"{name}'s" if re.search(names_re + r"'s\b", t, re.I) else name
+    first = re.match(r"\W*" + names_re, t, re.I)
+    mid = re.search(names_re, t, re.I)
+    if mid and not first:
+        # "Spiders Attacking & Chasing Caseoh Again!" -> "CaseOh: Spiders Attacking and Chasing Him Again!"
+        t = re.sub(names_re + r"('s)?\b", lambda m: "his" if m.group(2) else "him", t, flags=re.I)
+        owner = f"{name}:"
     t = re.sub(names_re + r"('s)?\b", "", t, flags=re.I).strip(" :,.")
     words = [w for w in t.split() if not JUNK.match(w)]
     descriptive = len(words) >= 2 and len(set(w.lower() for w in words)) >= 2
