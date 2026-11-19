@@ -21,6 +21,7 @@ def load(path: Path = None) -> dict:
     data.setdefault("uploads", [])
     data.setdefault("videos", [])   # {id, lane, title, ts}
     data.setdefault("fails", {})
+    data.setdefault("channel_views", {})  # date -> channel total views, for the monthly goal
     data.setdefault("ai_runs", [])  # {lane, ts}: every paid AI generation attempt, posted or not
     return data
 
@@ -93,7 +94,15 @@ def load_weights(path: Path = None) -> dict:
     return {}
 
 
-def save_weights(weights: dict, path: Path = None) -> None:
+def save_weights(weights: dict, path: Path = None, streamers: dict = None) -> None:
     path = path or WEIGHTS_PATH
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"weights": weights, "updated": time.time()}, indent=2))
+    path.write_text(json.dumps({"weights": weights, "streamers": streamers or {}, "updated": time.time()}, indent=2))
+
+
+def load_streamer_weights(path: Path = None) -> dict:
+    path = path or WEIGHTS_PATH
+    try:
+        return json.loads(path.read_text()).get("streamers", {})
+    except (OSError, json.JSONDecodeError):
+        return {}
