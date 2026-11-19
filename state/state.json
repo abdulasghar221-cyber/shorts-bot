@@ -1,14 +1,32 @@
 {
+  "ai_runs": [],
+  "channel_views": {},
   "fails": {},
   "seen": {
     "ArtisticBetterCougar4Head-HXMF9Rk2CHPkrTZD": 1794963402.8318043,
+    "BeautifulModernTermiteYouWHY-nEB5VffTKnvTR2UD": 1795084508.3633702,
     "CallousObedientKeyboardCopyThis-b8L6puKdc8y1bo66": 1794966303.8545246,
     "CredulousIcyMarrowRlyTho-9J7w8HQ3lzEDpLI1": 1794987930.0528734,
     "DifferentSullenReubenItsBoshyTime-K1Eo8-_fjY3ZqQan": 1795022641.0982916,
+    "EphemeralSavoryWatermelonAMPEnergy-bCRHRV4G2kmb0oW8": 1795084508.3633747,
+    "JazzyTiredButterflyPlanking-Q2QkdxmTDyCSb1ax": 1795084508.3633788,
     "LongFuriousGarlicDendiFace-C43HKo8gkc7BKTXl": 1794988117.1131947,
     "SmoggyFaintMeatloafTakeNRG-J33c3pnHpE0pCinE": 1794966211.769477,
+    "TangentialWanderingLyrebirdDxAbomb-PouHuoJG_PCPCvbz": 1795084508.3633604,
     "TolerantDistinctInternRalpherZ-ay2Vak_P_8hUq09N": 1794963262.9892187,
-    "WealthyNimbleHamsterDansGame-yrU7UShZomelh1Ke": 1795022948.7387161
+    "WealthyNimbleHamsterDansGame-yrU7UShZomelh1Ke": 1795022948.7387161,
+    "m:caseoh_:2926436422:257": 1795084508.3633807,
+    "m:caseoh_:2926436422:258": 1795084508.3633811,
+    "m:caseoh_:2926436422:259": 1795084508.3633814,
+    "m:caseoh_:2928244097:195": 1795084508.363377,
+    "m:caseoh_:2928244097:196": 1795084508.3633776,
+    "m:caseoh_:2928244097:197": 1795084508.3633778,
+    "m:caseoh_:2932003293:346": 1795084508.3633678,
+    "m:caseoh_:2932003293:347": 1795084508.3633685,
+    "m:caseoh_:2932003293:348": 1795084508.3633692,
+    "m:caseoh_:2932628190:717": 1795084508.3633728,
+    "m:caseoh_:2932628190:718": 1795084508.3633733,
+    "m:caseoh_:2932628190:719": 1795084508.3633735
   },
   "uploads": [
     1794962336.0389113,
@@ -20,7 +38,8 @@
     1794987930.0528698,
     1794988117.113191,
     1795022641.0982878,
-    1795022948.738712
+    1795022948.738712,
+    1795084508.3633435
   ],
   "videos": [
     {
@@ -82,6 +101,19 @@
       "lane": "gta6",
       "title": "xQc goes crazy in first GTA6 round, car crash & mumbling",
       "ts": 1795022948.738712
+    },
+    {
+      "captions": "none",
+      "game": "Minecraft",
+      "hour": "08 to 12 UTC",
+      "id": "Ef6G4WCF0es",
+      "lane": "ranking",
+      "layout": "ranking",
+      "length": "35s+",
+      "streamer": "CaseOh",
+      "title": "Ranking CaseOh's Top Moments This Week \ud83d\ude2d",
+      "title_style": "ranking",
+      "ts": 1795084508.3633435
     }
   ]
 }
