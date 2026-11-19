@@ -2,6 +2,7 @@
 import argparse
 import json
 import shutil
+import time
 import sys
 import tempfile
 from pathlib import Path
@@ -57,7 +58,8 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
         ]
         # variety: streamers we posted in the last 24 h go to the back of the line
         recent = st.recent_streamers(state)
-        fresh.sort(key=lambda c: (pretty_name(c) in recent, -c.get("score", c["views"])))
+        boost = st.load_streamer_weights()  # from the daily report: streamers whose Shorts get views
+        fresh.sort(key=lambda c: (pretty_name(c) in recent, -c.get("score", c["views"]) * boost.get(pretty_name(c), 1.0)))
         ctx["clips"][lane_name] = fresh
         print(f"[{lane_name}] {len(found)} candidate clips, {len(fresh)} new")
     queue = ctx["clips"][lane_name]
@@ -120,6 +122,13 @@ def run(args, cfg) -> int:
     weights = st.load_weights()
     up = cfg["upload"]
     budget = min(up["max_per_run"], up["max_per_day"] - st.uploads_last_24h(state))
+    # the workflow checks in every hour (GitHub drops many scheduled runs); post only when the
+    # last upload is old enough, so 6 a day still land spread across the day
+    gap_h = up.get("min_gap_hours", 3.5)
+    last = max(state["uploads"], default=0)
+    if not args.dry_run and time.time() - last < gap_h * 3600:
+        print(f"Last upload {(time.time() - last) / 3600:.1f}h ago, waiting for {gap_h}h. Nothing to do.")
+        return 0
     if args.dry_run:
         budget = args.count or up["max_per_run"]
     if budget <= 0:
