@@ -48,13 +48,24 @@ def mark_seen(state: dict, key: str) -> None:
     state["seen"][key] = time.time()
 
 
-def record_upload(state: dict, video_id: str, lane: str, title: str, streamer: str = "") -> None:
+def record_upload(state: dict, video_id: str, lane: str, title: str, streamer: str = "",
+                  features: dict = None) -> None:
     now = time.time()
     state["uploads"].append(now)
     v = {"id": video_id, "lane": lane, "title": title, "ts": now}
     if streamer:
         v["streamer"] = streamer
+    # what kind of video it was, so the monthly trend check can compare kinds (see clipper/trends.py)
+    v.update({k: x for k, x in (features or {}).items() if x not in (None, "")})
     state["videos"].append(v)
+
+
+def load_trend_weights(path: Path = None) -> dict:
+    path = path or WEIGHTS_PATH
+    try:
+        return json.loads(path.read_text()).get("trends", {})
+    except (OSError, json.JSONDecodeError):
+        return {}
 
 
 def recent_streamers(state: dict, hours: float = 24) -> set:
@@ -94,10 +105,18 @@ def load_weights(path: Path = None) -> dict:
     return {}
 
 
-def save_weights(weights: dict, path: Path = None, streamers: dict = None) -> None:
+def save_weights(weights: dict, path: Path = None, streamers: dict = None, trends: dict = None) -> None:
     path = path or WEIGHTS_PATH
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"weights": weights, "streamers": streamers or {}, "updated": time.time()}, indent=2))
+    old = {}
+    if path.exists():
+        try:
+            old = json.loads(path.read_text())
+        except json.JSONDecodeError:
+            old = {}
+    data = {"weights": weights, "streamers": streamers or {}, "trends": trends if trends is not None else old.get("trends", {}),
+            "updated": time.time()}
+    path.write_text(json.dumps(data, indent=2))
 
 
 def load_streamer_weights(path: Path = None) -> dict:

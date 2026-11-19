@@ -65,6 +65,7 @@ def render_short(
     log=print,
     extra_text: str = "",
     fps_out: float | None = None,
+    target_seconds: float = 34.0,
 ) -> dict:
     """Render the Short. Raises SkipClip if the clip should never be posted.
     Returns facts about the edit (used for titles and the preview report)."""
@@ -94,7 +95,8 @@ def render_short(
                            "likely watching a video or music")
 
     if env is not None:
-        plan = analyze.plan_cut(info["duration"], env, words, min_len=min_seconds, max_len=max_seconds)
+        plan = analyze.plan_cut(info["duration"], env, words, min_len=min_seconds, max_len=max_seconds,
+                                long_target=min(target_seconds, max_seconds))
     else:
         plan = {"segments": [(0.0, min(info["duration"], max_seconds))], "peak": None}
     segs = plan["segments"]

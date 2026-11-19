@@ -16,6 +16,8 @@ from clipper.metadata import NAMES, make_metadata, make_story_metadata, pretty_n
 
 ROOT = Path(__file__).resolve().parent
 MAX_FAILS = 3
+# the monthly trend check picks the length bucket that holds attention best (clipper/trends.py)
+LENGTH_TARGET = {"15 to 25s": 22.0, "25 to 35s": 30.0, "35s+": 40.0}
 NAME_HINT = ", ".join(sorted(set(NAMES.values()))) + ", chat, stream"
 
 
@@ -59,7 +61,9 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
         # variety: streamers we posted in the last 24 h go to the back of the line
         recent = st.recent_streamers(state)
         boost = st.load_streamer_weights()  # from the daily report: streamers whose Shorts get views
-        fresh.sort(key=lambda c: (pretty_name(c) in recent, -c.get("score", c["views"]) * boost.get(pretty_name(c), 1.0)))
+        games = st.load_trend_weights().get("game", {})  # from the monthly trend check
+        fresh.sort(key=lambda c: (pretty_name(c) in recent, -c.get("score", c["views"]) * boost.get(pretty_name(c), 1.0)
+                                  * games.get(c.get("game_name") or "", 1.0)))
         ctx["clips"][lane_name] = fresh
         print(f"[{lane_name}] {len(found)} candidate clips, {len(fresh)} new")
     queue = ctx["clips"][lane_name]
@@ -74,6 +78,7 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
                 src, ctx["out"] / f"{lane_name}_{clip['id']}.mp4", v["width"], v["height"],
                 cfg["upload"]["max_seconds"], v.get("min_seconds", 12), v["loudness_normalize"],
                 hint=f"{pretty_name(clip)}, {NAME_HINT}", extra_text=clip["title"],
+                target_seconds=LENGTH_TARGET.get(st.load_trend_weights().get("length", ""), 34.0),
             )
             meta = make_metadata(clip, cfg["tags"], info["transcript"], info["peak_line"])
             return info["path"], meta, False, clip, info
@@ -205,6 +210,8 @@ def run(args, cfg) -> int:
                 break
             short, meta, synthetic, clip, info = produced
             streamer = pretty_name(clip) if clip else ""
+            from clipper import trends
+            features = trends.features(lane_name, clip, info, meta)
             if args.dry_run:
                 print(f"[dry run] [{lane_name}] {meta['title']} -> {short}")
                 report.append({
@@ -216,12 +223,12 @@ def run(args, cfg) -> int:
                                                 "punch_ins", "segments", "transcript")},
                 })
                 # count it so the next pick rotates lanes in the dry run too
-                st.record_upload(state, f"dry_{done}", lane_name, meta["short_title"], streamer)
+                st.record_upload(state, f"dry_{done}", lane_name, meta["short_title"], streamer, features)
             else:
                 category = "24" if synthetic else "20"
                 res = upload_video(yt, short, meta, up["privacy"], synthetic=synthetic, category=category)
                 print(f"[{lane_name}] uploaded {res['url']} ({res['privacy']})")
-                st.record_upload(state, res["id"], lane_name, meta["short_title"], streamer)
+                st.record_upload(state, res["id"], lane_name, meta["short_title"], streamer, features)
                 from clipper.twitch import moment_keys
                 for c in info.get("clips") or ([clip] if clip else []):
                     st.mark_seen(state, c["id"])  # every clip used, so none is ever posted again
