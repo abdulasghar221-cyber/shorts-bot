@@ -1,0 +1,15 @@
+{
+  "weights": {
+    "gta6": 0.2077,
+    "streamers": 0.1031,
+    "ranking": 0.189,
+    "ai_story": 0.2139,
+    "cartoon": 0.2862
+  },
+  "streamers": {
+    "CaseOh": 1.0,
+    "Dinah": 1.0
+  },
+  "trends": {},
+  "updated": 1795127184.613053
+}
