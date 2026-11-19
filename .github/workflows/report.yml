@@ -26,6 +26,7 @@ jobs:
       - name: Build report and update lane weights
         env:
           CLIPPER_KEYS: ${{ secrets.CLIPPER_KEYS }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python report.py
       - name: Commit report
         run: |
