@@ -9,8 +9,8 @@ upload:
   max_seconds: 45          # longest Short we make (style guide: one moment, 15 to 45 s)
 
 video:
-  width: 1080
-  height: 1920
+  width: 1440              # 1440x2560: YouTube gives higher resolution uploads a sharper encode
+  height: 2560
   layout: auto             # webcam box on top + gameplay below when found, else full 9:16 crop (see docs/style_guide.md)
   min_seconds: 15          # Shorts must be 15 to 45 s: skip clips with less real content after trimming
   loudness_normalize: true

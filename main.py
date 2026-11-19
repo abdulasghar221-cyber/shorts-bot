@@ -67,7 +67,7 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
         print(f"[{lane_name}] trying {clip['id']} {pretty_name(clip)} {clip['views']} views "
               f"{clip['duration']:.0f}s: {clip['title']!r}")
         try:
-            src = download_clip(clip["url"], ctx["work"], clip["id"])
+            src = download_clip(clip["url"], ctx["work"], clip["id"], clip)
             info = render_short(
                 src, ctx["out"] / f"{lane_name}_{clip['id']}.mp4", v["width"], v["height"],
                 cfg["upload"]["max_seconds"], v.get("min_seconds", 12), v["loudness_normalize"],

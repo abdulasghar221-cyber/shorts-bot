@@ -247,11 +247,21 @@ def zoom_filter(label_in: str, label_out: str, w: int, h: int, fps: float, fx: f
     return f"[{label_in}]zoompan=z='{z}':x='{x}':y='{y}':d=1:s={w}x{h}:fps={fps:.3f}[{label_out}]"
 
 
+# Twitch clips are low bitrate (often 1 to 4 Mbps), so blowing up a small webcam region shows
+# every compression block. Smooth the blocks first, upscale with lanczos, then sharpen edges.
+CLEAN = "hqdn3d=2:1.5:4:3"
+
+
+def _up(w: int, h: int, sharp: float) -> str:
+    return f"scale={w}:{h}:flags=lanczos,unsharp=5:5:{sharp}:5:5:0,setsar=1"
+
+
 def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], burned: dict | None) -> dict:
     """Filter graph from [base] (cut, constant fps video) to [v0].
     Returns {"graph", "caption_y" (fraction of height), "mode"}."""
     mode = a.get("mode", "center")
     W, H = a.get("W", 1920), a.get("H", 1080)
+    k = out_w / 1080  # layout numbers below were tuned at 1080 wide
 
     if mode == "stack":
         fx, fy, fw = a["face_x"], a["face_y"], a["face_w"]
@@ -259,11 +269,11 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
         if box:
             L, T, R, B = box
             cam_ar = (R - L) / (B - T)
-            top_h = even(min(max(out_w / cam_ar, 600), 840))
+            top_h = even(min(max(out_w / cam_ar, 600 * k), 840 * k))
             x, y, w, h = _fit_inside(L, T, R, B, out_w / top_h, fx, fy)
         else:
             # no clean border found: tight crop around the face so little gameplay leaks in
-            top_h = 720
+            top_h = even(720 * k)
             w = fw * 3.4
             h = w / (out_w / top_h)
             x, y = fx - w / 2, fy + fw * 0.25 - h / 2
@@ -286,9 +296,9 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
         rel_fy = (fy - cy) / ch
         g = (
             f"[base]split=2[c][g];"
-            f"[c]crop={cw}:{ch}:{cx}:{cy},scale={out_w}:{top_h}:flags=lanczos,setsar=1[top0];"
+            f"[c]crop={cw}:{ch}:{cx}:{cy},{CLEAN},{_up(out_w, top_h, 1.0)}[top0];"
             + zoom_filter("top0", "top", out_w, top_h, fps, rel_fx, rel_fy, punches) + ";"
-            f"[g]crop={gw_}:{gh_}:{gx_}:{gy_},scale={out_w}:{bot_h}:flags=lanczos,setsar=1[bot];"
+            f"[g]crop={gw_}:{gh_}:{gx_}:{gy_},{CLEAN},{_up(out_w, bot_h, 0.6)}[bot];"
             f"[top][bot]vstack=inputs=2[v0]"
         )
         return {"graph": g, "caption_y": top_h / out_h, "mode": "stack" if box else "stack_tight"}
@@ -309,7 +319,7 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
                 f"[base]crop={pw}:{ph}:{px}:{py},split=2[f][b];"
                 f"[b]scale={out_w}:{out_h}:force_original_aspect_ratio=increase,crop={out_w}:{out_h},"
                 f"boxblur=24:2,eq=brightness=-0.10,setsar=1[bg];"
-                f"[f]scale={out_w}:{ph_out}:flags=lanczos,setsar=1[fg];"
+                f"[f]{CLEAN},{_up(out_w, ph_out, 0.6)}[fg];"
                 f"[bg][fg]overlay=0:(H-h)/2[w0];"
                 + zoom_filter("w0", "v0", out_w, out_h, fps, 0.5, 0.5, punches)
             )
@@ -320,7 +330,7 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
     w_, h_, x_, y_ = _clamp_rect(center - cw / 2, 0, cw, H, W, H)
     fy = a.get("face_y", H * 0.45) / H
     g = (
-        f"[base]crop={w_}:{h_}:{x_}:{y_},scale={out_w}:{out_h}:flags=lanczos,setsar=1[f0];"
+        f"[base]crop={w_}:{h_}:{x_}:{y_},{CLEAN},{_up(out_w, out_h, 0.8)}[f0];"
         + zoom_filter("f0", "v0", out_w, out_h, fps, 0.5, fy, punches)
     )
     return {"graph": g, "caption_y": 0.60, "mode": mode}

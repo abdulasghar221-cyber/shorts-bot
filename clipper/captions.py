@@ -80,6 +80,7 @@ def write_ass(words: list[dict], path: Path, w: int, h: int, y_frac: float, size
     if len(groups) < 2:
         return None
     y = int(h * y_frac)
+    k = w / 1080  # sizes were designed at 1080 wide
     lines = [
         "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {w}", f"PlayResY: {h}", "WrapStyle: 2",
         "ScaledBorderAndShadow: yes", "",
@@ -87,7 +88,8 @@ def write_ass(words: list[dict], path: Path, w: int, h: int, y_frac: float, size
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, "
         "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
         "MarginR, MarginV, Encoding",
-        f"Style: Cap,{FONT_NAME},{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,1,0,1,9,2,5,40,40,0,1",
+        f"Style: Cap,{FONT_NAME},{round(size * k)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,1,0,1,"
+        f"{round(9 * k)},{round(2 * k)},5,{round(40 * k)},{round(40 * k)},0,1",
         "",
         "[Events]",
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",

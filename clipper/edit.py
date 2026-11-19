@@ -152,7 +152,9 @@ def render_short(
             maps += ["-an"]
         (tdir / "graph.txt").write_text(graph)  # kept for debugging
         cmd += ["-filter_complex", graph] + maps
-        cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "19", "-r", f"{fps:g}",
+        # high quality master: YouTube re-encodes anyway, and gives 1440p+ uploads its better codec
+        cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "17", "-profile:v", "high", "-level:v", "5.1",
+                "-pix_fmt", "yuv420p", "-r", f"{fps:g}",
                 "-movflags", "+faststart", "-shortest", str(dst)]
         r = subprocess.run(cmd, capture_output=True, text=True)
         if r.returncode != 0:
