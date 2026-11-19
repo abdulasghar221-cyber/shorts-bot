@@ -77,7 +77,15 @@ def main() -> int:
     out = ROOT / "reports" / f"{dt.date.today().isoformat()}.md"
     out.parent.mkdir(exist_ok=True)
     out.write_text(text, encoding="utf-8")
-    st.save_weights(weights, streamers=s_weights)
+    # monthly trend check (rolling 30 days, refreshed daily; the file for the month is the summary)
+    from clipper import trends
+
+    result = trends.analyze(state["videos"], stats)
+    month = dt.date.today().strftime("%Y-%m")
+    trend_text = trends.report(result, month)
+    (ROOT / "reports" / f"trends-{month}.md").write_text(trend_text, encoding="utf-8")
+    text += "\n" + trend_text
+    st.save_weights(weights, streamers=s_weights, trends=trends.weights_from(result))
     st.save(state)  # keeps the channel view snapshots for the monthly goal
     print(text)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
