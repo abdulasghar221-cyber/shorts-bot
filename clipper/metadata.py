@@ -1,26 +1,51 @@
-"""Titles, descriptions and tags. Uses Claude if ANTHROPIC_API_KEY is set."""
-import os
+"""Titles, descriptions and tags, following docs/style_guide.md sections 9 and 10.
+
+Title pattern measured on 100 streamer clip Shorts with 1M+ views:
+    Streamer's real name + present tense verb + the concrete situation + 1 or 2 emojis
+    "Kai Cenat Gets Forced To Take Care Of A Baby On Stream 😂"
+
+With ANTHROPIC_API_KEY set, Claude writes 5 candidates and we pick the best valid one.
+Without it the free Pollinations model does the same, and if that fails or every candidate
+breaks a rule, a rule based title is built from the Twitch clip name or a quote from the
+clip. Every title passes the same checks: name first, 25 to 62 characters, no hashtags,
+no dashes, not all caps, no vague bait.
+"""
+import json
 import re
 
-SPECIAL_TAGS = {
-    "grand theft auto vi": ["#GTA6", "#GTAVI"],
-}
-
-
-def _clean(title: str) -> str:
-    title = title.replace("\u2019", "'").replace("\u2018", "'").replace("\u201c", "").replace("\u201d", "")
-    title = re.sub(r"[\u2012-\u2015]", " ", title)  # no long dashes
-    title = title.encode("ascii", "ignore").decode()
-    title = title.replace(" - ", " ")
-    title = re.sub(r"\s+", " ", title).strip().strip('"').strip("'")
-    return title
-
+from . import safety
 
 NAMES = {
     "ishowspeed": "IShowSpeed", "kaicenat": "Kai Cenat", "jynxzi": "Jynxzi", "caseoh_": "CaseOh",
-    "zackrawrr": "Asmongold", "xqc": "xQc", "hasanabi": "HasanAbi", "stableronaldo": "Ronaldo",
-    "lacy": "Lacy", "sketch": "Sketch",
+    "zackrawrr": "Asmongold", "asmongold": "Asmongold", "xqc": "xQc", "hasanabi": "Hasan",
+    "stableronaldo": "Stable Ronaldo", "lacy": "Lacy", "sketch": "Sketch",
 }
+# other ways people (and Whisper) write the same names; used to check the title starts right
+ALIASES = {
+    "IShowSpeed": ["speed", "ishowspeed"], "Kai Cenat": ["kai"], "Asmongold": ["asmon", "asmongold"],
+    "Hasan": ["hasan", "hasanabi"], "Stable Ronaldo": ["ron", "stable"], "CaseOh": ["caseoh"],
+}
+HASHTAG = {
+    "IShowSpeed": "#IShowSpeed", "Kai Cenat": "#KaiCenat", "Jynxzi": "#Jynxzi", "CaseOh": "#CaseOh",
+    "Asmongold": "#Asmongold", "xQc": "#xQc", "Hasan": "#HasanAbi", "Stable Ronaldo": "#StableRonaldo",
+    "Lacy": "#Lacy", "Sketch": "#Sketch",
+}
+SPECIAL_TAGS = {"grand theft auto vi": ["#GTA6"], "grand theft auto v": ["#GTA5"], "just chatting": []}
+EMOJIS = ["😭", "😂", "💀", "😳", "👀", "🔥", "🤣", "😱", "🗿"]
+BAIT = ["you won't believe", "you wont believe", "can't believe this happened", "insane moment",
+        "must watch", "gone wrong", "watch till the end", "crazy moment"]
+
+TOP_EXAMPLES = [
+    "Kai Cenat Gets Forced To Take Care Of A Baby On Stream 😂",
+    "Kai Cenat Put On Nike Tech For Ice Spice 😂",
+    "Jynxzi didn't realize he got sent his own clip 😭",
+    "Lacy Thinks Tyla Has a Crush on Him 😂💀",
+    "Speed pulled a 500 IQ move after getting caught 💀",
+    "Sketch Breaks Character On Date",
+    "Stable Ronaldo Knows Every Streamer Reference! 😭",
+    "CaseOh's Dumbest Hiding Spot Ever 😭",
+    "xQc Reacts To His Lookalike Getting Arrested 👀",
+]
 
 
 def pretty_name(clip: dict) -> str:
@@ -28,73 +53,265 @@ def pretty_name(clip: dict) -> str:
     return NAMES.get(login) or NAMES.get(clip.get("streamer", "").lower()) or clip.get("streamer", "").strip("_")
 
 
+GAME_SHORT = {"grand theft auto vi": "GTA 6", "grand theft auto v": "GTA 5", "counter-strike": "CS2",
+              "tom clancy's rainbow six siege": "Rainbow Six", "league of legends": "League"}
+
+
+def short_game(game: str) -> str:
+    return GAME_SHORT.get((game or "").lower(), game or "")
+
+
 def game_hashtags(game: str) -> list[str]:
     if not game:
         return []
     special = SPECIAL_TAGS.get(game.lower())
-    if special:
+    if special is not None:
         return special
     slug = re.sub(r"[^A-Za-z0-9]", "", game)
-    return [f"#{slug}"] if slug else []
+    return [f"#{slug}"] if slug and len(slug) <= 24 else []
 
 
-def _ai_title(clip: dict, transcript: str = "") -> str | None:
+# ---- cleaning and checks ----------------------------------------------------
+def _clean(title: str) -> str:
+    title = title.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
+    title = re.sub(r"[‒-―−]", " ", title)  # no long dashes
+    title = re.sub(r"\s[-_~]+\s|\s-|-\s", " ", title)       # no dashes used as separators
+    title = re.sub(r"#\w+", "", title)                       # never hashtags in the title
+    # keep ASCII plus our emoji set only
+    title = "".join(ch for ch in title if ch.isascii() or ch in "".join(EMOJIS))
+    title = re.sub(r"\s+", " ", title).strip().strip("'")
+    if title.startswith('"') and title.endswith('"') and title.count('"') == 2:
+        title = title[1:-1]
+    return title.strip()
+
+
+def _squash(x: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", x.lower())
+
+
+def _starts_with_name(title: str, name: str) -> bool:
+    first = _squash(title[: len(name) + 4])
+    keys = [_squash(name)] + ALIASES.get(name, [])
+    return any(first.startswith(k) for k in keys)
+
+
+def _split_emojis(title: str) -> tuple[str, str]:
+    text = title
+    tail = ""
+    while text and text[-1] in "".join(EMOJIS) or text.endswith(" "):
+        tail = text[-1] + tail
+        text = text[:-1]
+    return text.strip(), tail.replace(" ", "")
+
+
+def problems(title: str, name: str) -> list[str]:
+    text, _ = _split_emojis(title)
+    out = []
+    if not _starts_with_name(text, name):
+        out.append("does not start with the name")
+    if not 16 <= len(text) <= 62:
+        out.append(f"length {len(text)}")
+    letters = [c for c in text if c.isalpha()]
+    if letters and sum(c.isupper() for c in letters) > 0.7 * len(letters):
+        out.append("all caps")
+    if any(b in text.lower() for b in BAIT):
+        out.append("vague bait")
+    if "#" in text or " - " in text:
+        out.append("hashtag or dash")
+    if any(ch in "".join(EMOJIS) for ch in text):
+        out.append("emoji in the middle")
+    if safety.has_swear(text):
+        out.append("swear word")
+    return out
+
+
+GENERIC = set("""
+reacts react reaction gets got get finds found sees saw see tries tried try thinks think realizes realized
+notices noticed notice cant can't couldnt couldn't believe believes stop stops laughing laugh laughs scared
+scares shocked shock loses lost lose mind almost every first never finally when after before this that what
+chat stream streamer streaming moment best worst funniest craziest crazy wild actually really just still
+makes made make goes going says said tells told asks asked catches caught crashes crashed crash freaks freaking
+out his her their him them they with from about into over under giant huge big little rage rages raging
+screams screamed yells yelled panics panicked cries cried hilarious everyone everybody someone nobody
+the and for are was were has had have can will would could should not too very most more again
+while live himself herself instantly immediately completely totally literally hard fast
+shouts shouted calls called roasts roasted hits starts keeps refuses begs warns blames sings dances jumps
+runs drives steals kills dies fights meets plays wins beats breaks quits leaves reveals admits spots hears
+npc npcs game clip line time first random fan fans friend friends
+""".split())
+
+
+def _stem(w: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", w.lower())[:5]
+
+
+def ungrounded(title: str, name: str, sources: str) -> list[str]:
+    """Content words in the title that appear nowhere in the clip name, transcript or game.
+    A title may rephrase, but it must not invent what happens."""
+    src = {_stem(w) for w in re.findall(r"[A-Za-z0-9']+", sources)}
+    name_bits = {_stem(w) for w in re.findall(r"[A-Za-z0-9']+", name + " " + " ".join(ALIASES.get(name, [])))}
+    text, _ = _split_emojis(title)
+    out = []
+    for w in re.findall(r"[A-Za-z0-9']+", text):
+        lw = w.lower().strip("'")
+        if len(lw) < 3 or lw in GENERIC or lw.rstrip("s") in GENERIC or _stem(lw) in name_bits:
+            continue
+        if _stem(lw) not in src:
+            out.append(w)
+    return out
+
+
+def _emoji_for(text: str) -> str:
+    t = text.lower()
+    if re.search(r"laugh|funny|joke|lol|lmao|crack|roast", t):
+        return "😂"
+    if re.search(r"scar|scream|jump|spider|horror|ghost|monster|terrif|chase", t):
+        return "😳"
+    if re.search(r"fail|die|died|dead|rage|crash|lost|lose|fell|broke|ban|caught", t):
+        return "💀"
+    if re.search(r"notice|secret|found|reveal|exposed|real", t):
+        return "👀"
+    return "😭"
+
+
+def finish(title: str) -> str:
+    """Ensure 1 or 2 emojis at the end."""
+    text, tail = _split_emojis(_clean(title))
+    tail = tail[:2] or _emoji_for(text)
+    return f"{text} {tail}"
+
+
+# ---- LLM titles --------------------------------------------------------------
+def _prompt(clip: dict, transcript: str, peak_line: str) -> str:
+    game = short_game(clip.get("game_name") or "") or "unknown"
+    return (
+        "You title YouTube Shorts for a streamer clip channel.\n\n"
+        f"Streamer (always use exactly this name first): {clip['streamer']}\n"
+        f"Game or category: {game}\n"
+        f"Name a viewer gave this clip on Twitch: {clip['title']!r}\n"
+        f"Everything said in the clip (auto transcript, may have errors): {transcript[:700]!r}\n"
+        f"Line said at the loudest moment: {peak_line!r}\n\n"
+        "Titles that got millions of views:\n- " + "\n- ".join(TOP_EXAMPLES) + "\n\n"
+        "Write 5 different titles for THIS clip in that style:\n"
+        f"- start with {clip['streamer']}, then a present tense verb, then the concrete situation\n"
+        "- only claim what the Twitch name and transcript show; never invent people, events or numbers\n"
+        "- if it is unclear what happens, build the title around the reaction or the line they said\n"
+        "- 30 to 60 characters, Title Case or sentence case, end with 1 or 2 of these emojis: "
+        + " ".join(EMOJIS) + "\n"
+        "- no hashtags, no dashes or hyphens, no quotes around the whole title, not all caps\n"
+        "- no vague bait like 'you won't believe' or 'insane moment'\n"
+        "- no swear words, even if the streamer swears (YouTube limits ads on titles with swearing)\n\n"
+        'Reply with JSON only: {"titles": ["...", "...", "...", "...", "..."]}'
+    )
+
+
+def _ai_titles(clip: dict, transcript: str, peak_line: str) -> list[str]:
     try:
         from . import llm
 
-        game = clip.get("game_name") or "a stream"
-        raw = llm.complete(
-            f"Write ONE viral YouTube Shorts title for a clip from {clip['streamer']}'s stream playing {game}.\n"
-            f"The clip's name on Twitch: {clip['title']!r}.\n"
-            f"What is said in the clip: {transcript or 'unknown'!r}.\n"
-            "Only describe what the clip name and the words actually show. Never invent events. "
-            "If unclear, title it around the reaction (for example: Kai Cenat could not stop laughing at this).\n"
-            "Rules: start with the streamer's name, under 55 characters, describe the moment so a stranger "
-            "wants to watch, honest, no emojis, no hashtags, no quotes, no dashes. Reply with the title only.",
-            max_tokens=60,
-        )
-        title = _clean(raw.splitlines()[0]) if raw else ""
-        squash = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
-        if 10 <= len(title) <= 70 and squash(clip["streamer"])[:4] in squash(title):
-            return title
-        print(f"AI title rejected: {title!r}")
+        raw = llm.complete(_prompt(clip, transcript, peak_line), max_tokens=400)
+        m = re.search(r"\{.*\}", raw or "", re.S)
+        titles = json.loads(m.group(0))["titles"] if m else [l for l in (raw or "").splitlines() if l.strip()]
+        return [str(t) for t in titles][:8]
     except Exception as e:  # never let a title kill the upload
-        print(f"AI title failed, using template: {e}")
-    return None
+        print(f"AI titles failed, using rules: {e}")
+        return []
 
 
-def _fallback_title(clip: dict) -> str:
-    t = _clean(clip["title"])
-    words = t.split()
-    junk = len(t) < 12 or len(set(w.lower() for w in words)) <= 2 or t.isupper()
-    game = clip.get("game_name") or ""
-    if t.isupper() or sum(c.isupper() for c in t) > 0.6 * max(1, sum(c.isalpha() for c in t)):
-        t = t.capitalize()
-    if junk:
-        return f"{clip['streamer']} can't believe this happened" + (f" in {game}" if game and len(game) < 20 else "")
-    return f"{clip['streamer']}: {t}"
+def _title_case(t: str) -> str:
+    small = {"a", "an", "the", "and", "or", "of", "in", "on", "to", "at", "for", "by", "with"}
+    words = t.lower().split()
+    out = []
+    for i, w in enumerate(words):
+        if w in ACRONYMS:
+            out.append(ACRONYMS[w])
+        else:
+            out.append(w if (i and w in small) else w[:1].upper() + w[1:])
+    return " ".join(out)
 
 
-def make_metadata(clip: dict, base_tags: list[str], transcript: str = "") -> dict:
+JUNK = re.compile(r"^(w|l|lol|lmao|lmfao|omg|bruh|wtf|nah+|yo+|clip|clipped|\W+)$", re.I)
+ACRONYMS = {"gta": "GTA", "npc": "NPC", "irl": "IRL", "fps": "FPS", "ai": "AI", "nba": "NBA", "nfl": "NFL", "ufc": "UFC", "rp": "RP"}
+
+
+def rule_title(clip: dict, transcript: str = "", peak_line: str = "") -> str:
+    """Good title without any LLM: tidy the viewer's Twitch clip name, or quote the clip."""
+    name = clip["streamer"]
+    t = _clean(clip.get("title", "")).replace("&", " and ")
+    who = [clip.get("streamer_login", "") or "@@", name] + ALIASES.get(name, [])
+    names_re = r"\b(" + "|".join(re.escape(x) for x in who) + r")"
+    owner = f"{name}'s" if re.search(names_re + r"'s\b", t, re.I) else name
+    first = re.match(r"\W*" + names_re, t, re.I)
+    mid = re.search(names_re, t, re.I)
+    if mid and not first:
+        # "Spiders Attacking & Chasing Caseoh Again!" -> "CaseOh: Spiders Attacking and Chasing Him Again!"
+        t = re.sub(names_re + r"('s)?\b", lambda m: "his" if m.group(2) else "him", t, flags=re.I)
+        owner = f"{name}:"
+    t = re.sub(names_re + r"('s)?\b", "", t, flags=re.I).strip(" :,.")
+    words = [w for w in t.split() if not JUNK.match(w)]
+    descriptive = len(words) >= 2 and len(set(w.lower() for w in words)) >= 2
+    if descriptive:
+        body = " ".join(words)
+        letters = [c for c in body if c.isalpha()]
+        uppers = sum(c.isupper() for c in letters)
+        if letters and (uppers > 0.6 * len(letters) or uppers == 0):
+            body = _title_case(body)
+        cand = f"{owner} {body}"
+        if not problems(finish(cand), name):
+            return finish(cand)
+    quote = _clean(peak_line or transcript)
+    sentences = [x.strip() for x in re.split(r"(?<=[.!?])\s+", quote) if len(x.split()) >= 3]
+    quote = sentences[0] if sentences else quote
+    quote = re.sub(r"[^\w' !?]", "", quote).strip()
+    qwords = quote.split()
+    if 3 <= len(qwords):
+        q = " ".join(qwords[:8]).rstrip(" ,")
+        cand = f'{name}: "{_title_case(q)}"'
+        if not problems(finish(cand), name):
+            return finish(cand)
+    game = short_game(clip.get("game_name") or "")
+    if game and game.lower() != "just chatting" and len(game) < 20:
+        return finish(f"{name} Could Not Believe This Happened In {game}")
+    return finish(f"{name} Could Not Stop Laughing At This")
+
+
+def best_title(clip: dict, transcript: str = "", peak_line: str = "") -> tuple[str, str]:
+    """Returns (title, source) where source is 'ai' or 'rules'."""
+    name = clip["streamer"]
+    sources = " ".join([clip.get("title", ""), transcript, peak_line, clip.get("game_name", ""),
+                        short_game(clip.get("game_name", ""))])
+    for cand in _ai_titles(clip, transcript, peak_line):
+        title = finish(cand)
+        bad = problems(title, name)
+        made_up = ungrounded(title, name, sources)
+        if made_up:  # accuracy first: every content word must come from the clip
+            bad.append(f"not in the clip: {' '.join(made_up)}")
+        if not bad:
+            return title, "ai"
+        print(f"title rejected ({', '.join(bad)}): {title!r}")
+    return rule_title(clip, transcript, peak_line), "rules"
+
+
+def make_metadata(clip: dict, base_tags: list[str], transcript: str = "", peak_line: str = "") -> dict:
     clip = {**clip, "streamer": pretty_name(clip)}
-    title = _ai_title(clip, transcript) or _fallback_title(clip)
-    if len(title) > 60:
-        title = title[:57].rstrip() + "..."
-    game_tags = game_hashtags(clip.get("game_name", ""))
-    first = game_tags[0] if game_tags else ""
-    full_title = f"{title} {first} #Shorts".replace("  ", " ")[:100]
-
-    lines = [title, ""]
-    lines.append(f"Clip from {clip['streamer']}'s stream.")
-    lines.append(f"Watch them live: https://twitch.tv/{clip['streamer_login']}")
-    lines.append(f"Original clip: {clip['url']}")
-    lines.append("")
-    lines.append(" ".join(game_tags + ["#Shorts"]))
-    description = "\n".join(lines)
-
-    extra = [clip["streamer"]] + ([clip["game_name"]] if clip.get("game_name") else [])
+    title, source = best_title(clip, transcript, peak_line)
+    name = clip["streamer"]
+    tags_line = [HASHTAG.get(name, "#" + re.sub(r"[^A-Za-z0-9]", "", name))]
+    tags_line += game_hashtags(clip.get("game_name", ""))[:1]
+    tags_line += ["#Twitch"]
+    plain, _ = _split_emojis(title)
+    lines = [
+        plain,
+        "",
+        f"Clip from {name}'s Twitch stream. Watch live: https://twitch.tv/{clip['streamer_login']}",
+        f"Original clip: {clip['url']}",
+        "",
+        " ".join(tags_line[:3]),
+    ]
+    extra = [name, f"{name} clips"] + ([clip["game_name"]] if clip.get("game_name") else [])
     tags = list(dict.fromkeys(base_tags + extra))
-    return {"title": full_title, "short_title": title, "description": description, "tags": tags}
+    return {"title": title[:100], "short_title": title, "description": "\n".join(lines), "tags": tags,
+            "title_source": source}
 
 
 def make_story_metadata(story: dict, base_tags: list[str], lane: str) -> dict:

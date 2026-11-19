@@ -1,6 +1,15 @@
-"""Word level burned in captions (what every big clip channel uses). Free, runs on CPU."""
+"""Word captions in the clip channel style (style guide section 4).
+
+ALL CAPS Anton, white with a thick black outline, up to 3 words on screen, and the word
+being spoken turns yellow and pops. Transcription: faster-whisper on CPU (free).
+"""
 import re
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FONT_DIR = ROOT / "assets"
+FONT_NAME = "Anton"
+WHISPER_MODEL = "small.en"
 
 _MODEL = None
 
@@ -10,48 +19,41 @@ def _model():
     if _MODEL is None:
         from faster_whisper import WhisperModel
 
-        _MODEL = WhisperModel("base.en", device="cpu", compute_type="int8")
+        _MODEL = WhisperModel(WHISPER_MODEL, device="cpu", compute_type="int8")
     return _MODEL
 
 
-def _audio(src: Path, max_seconds: float):
-    """Decode with ffmpeg (avoids PyAV version problems), 16 kHz mono float32."""
-    import subprocess
-
-    import numpy as np
-
-    raw = subprocess.run(
-        ["ffmpeg", "-v", "error", "-i", str(src), "-t", str(max_seconds), "-vn", "-ac", "1", "-ar", "16000",
-         "-f", "f32le", "-"],
-        capture_output=True, check=True,
-    ).stdout
-    return np.frombuffer(raw, dtype=np.float32).copy()
-
-
-LAST_TEXT = ""
-
-
-def words(audio_or_video: Path, max_seconds: float) -> list[dict]:
-    global LAST_TEXT
-    segs, _ = _model().transcribe(_audio(audio_or_video, max_seconds), word_timestamps=True, vad_filter=True,
-                                  language="en")
+def transcribe(audio, hint: str = "") -> tuple[list[dict], str]:
+    """audio: 16 kHz mono float32 array. Returns (words [{t, s, e}], full text)."""
+    segs, _ = _model().transcribe(
+        audio, word_timestamps=True, vad_filter=True, language="en",
+        initial_prompt=hint or None, condition_on_previous_text=False,
+    )
     segs = list(segs)
-    LAST_TEXT = " ".join(s.text.strip() for s in segs)[:600]
+    text = " ".join(s.text.strip() for s in segs).strip()
     out = []
     for s in segs:
         for w in s.words or []:
-            if w.start >= max_seconds:
-                break
             t = w.word.strip()
-            if t:
-                out.append({"t": t, "s": w.start, "e": min(w.end, max_seconds)})
-    return out
+            if t and w.end > w.start:
+                out.append({"t": t, "s": float(w.start), "e": float(w.end), "p": float(w.probability)})
+    return out, text
 
 
-def _group(ws: list[dict], max_words: int = 3, max_len: float = 1.1) -> list[dict]:
+def _clean_word(t: str) -> str:
+    return re.sub(r"[^\w'!?]", "", t).upper()
+
+
+def group(ws: list[dict], max_words: int = 3, max_chars: int = 16, max_len: float = 1.3) -> list[list[dict]]:
     groups, cur = [], []
     for w in ws:
-        if cur and (len(cur) >= max_words or w["e"] - cur[0]["s"] > max_len or w["s"] - cur[-1]["e"] > 0.4):
+        word = _clean_word(w["t"])
+        if not word:
+            continue
+        w = {**w, "c": word}
+        chars = sum(len(x["c"]) + 1 for x in cur) + len(word)
+        if cur and (len(cur) >= max_words or chars > max_chars or w["e"] - cur[0]["s"] > max_len
+                    or w["s"] - cur[-1]["e"] > 0.35):
             groups.append(cur)
             cur = []
         cur.append(w)
@@ -60,16 +62,7 @@ def _group(ws: list[dict], max_words: int = 3, max_len: float = 1.1) -> list[dic
             cur = []
     if cur:
         groups.append(cur)
-    out = []
-    for i, g in enumerate(groups):
-        end = g[-1]["e"]
-        if i + 1 < len(groups):
-            end = min(max(end, g[-1]["e"] + 0.15), groups[i + 1][0]["s"])
-        text = " ".join(x["t"] for x in g)
-        text = re.sub(r"[^\w' !?]", "", text).upper().strip()
-        if text:
-            out.append({"s": g[0]["s"], "e": max(end, g[0]["s"] + 0.2), "text": text})
-    return out
+    return groups
 
 
 def _ts(t: float) -> str:
@@ -78,37 +71,66 @@ def _ts(t: float) -> str:
     return f"{int(h)}:{int(m):02d}:{s:05.2f}"
 
 
-def write_ass(groups: list[dict], path: Path, w: int, h: int, y_frac: float) -> Path:
+YELLOW = r"&H0000E6FF&"  # ASS colours are BGR: this is a warm yellow
+
+
+def write_ass(words: list[dict], path: Path, w: int, h: int, y_frac: float, size: int = 104) -> Path | None:
+    """words must already be in OUTPUT time. Returns None if there is too little speech."""
+    groups = group(words)
+    if len(groups) < 2:
+        return None
     y = int(h * y_frac)
     lines = [
-        "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {w}", f"PlayResY: {h}", "WrapStyle: 0", "",
+        "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {w}", f"PlayResY: {h}", "WrapStyle: 2",
+        "ScaledBorderAndShadow: yes", "",
         "[V4+ Styles]",
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, "
         "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
         "MarginR, MarginV, Encoding",
-        "Style: Cap,DejaVu Sans,86,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,7,3,5,60,60,0,1",
+        f"Style: Cap,{FONT_NAME},{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,1,0,1,9,2,5,40,40,0,1",
         "",
         "[Events]",
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ]
-    for i, g in enumerate(groups):
-        color = r"\c&H00F2FF&" if i % 4 == 3 else ""  # every 4th group yellow for rhythm
-        pop = r"\fscx115\fscy115\t(0,90,\fscx100\fscy100)"
-        lines.append(
-            f"Dialogue: 0,{_ts(g['s'])},{_ts(g['e'])},Cap,,0,0,0,,{{\\an5\\pos({w // 2},{y}){pop}{color}}}{g['text']}"
-        )
-    path.write_text("\n".join(lines) + "\n")
+    for gi, g in enumerate(groups):
+        g_end = g[-1]["e"]
+        if gi + 1 < len(groups):
+            g_end = min(max(g_end, g[-1]["e"] + 0.2), groups[gi + 1][0]["s"])
+        for wi, word in enumerate(g):
+            s = g[0]["s"] if wi == 0 else word["s"]
+            e = g[wi + 1]["s"] if wi + 1 < len(g) else g_end
+            if e - s < 0.04:
+                continue
+            parts = []
+            for k, x in enumerate(g):
+                if k == wi:
+                    parts.append(f"{{\\c{YELLOW}\\fscx112\\fscy112}}{x['c']}{{\\r}}")
+                else:
+                    parts.append(x["c"])
+            pop = r"\fscx88\fscy88\t(0,70,\fscx100\fscy100)" if wi == 0 else ""
+            lines.append(
+                f"Dialogue: 0,{_ts(s)},{_ts(e)},Cap,,0,0,0,,{{\\an5\\pos({w // 2},{y}){pop}}}" + " ".join(parts)
+            )
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
 
 
+def subtitles_filter(ass: Path) -> str:
+    """ffmpeg subtitles filter with our font folder (escape for the filter graph)."""
+    def esc(p: Path) -> str:
+        return str(p).replace("\\", "/").replace(":", r"\:").replace("'", r"\'")
+
+    return f"subtitles=filename='{esc(ass)}':fontsdir='{esc(FONT_DIR)}'"
+
+
 def make(src: Path, ass_path: Path, w: int, h: int, y_frac: float, max_seconds: float) -> Path | None:
-    global LAST_TEXT
-    LAST_TEXT = ""
+    """Captions for an already finished video (AI story lanes). No cutting involved."""
+    from . import analyze
+
     try:
-        groups = _group(words(src, max_seconds))
-        if len(groups) < 2:
-            return None
-        return write_ass(groups, ass_path, w, h, y_frac)
+        words, _ = transcribe(analyze.decode_audio(src, max_seconds))
+        words = [x for x in words if x["s"] < max_seconds]
+        return write_ass(words, ass_path, w, h, y_frac)
     except Exception as e:
         print(f"Captions skipped: {e}")
         return None

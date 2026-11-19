@@ -9,6 +9,14 @@ on:
         description: "Render only, do not upload (saves preview frames to previews/)"
         type: boolean
         default: false
+      count:
+        description: "Preview only: how many Shorts to render"
+        type: string
+        default: "4"
+      lane:
+        description: "Preview only: only this lane (blank = normal lane rotation)"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -33,10 +41,10 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
-          key: whisper-base-en-v1
+          key: whisper-small-en-v1
 
-      - name: Install ffmpeg and fonts
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Install ffmpeg, OCR and fonts
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg tesseract-ocr fonts-dejavu-core
 
       - name: Install Python deps
         run: pip install -r requirements.txt
@@ -57,13 +65,19 @@ jobs:
           TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
           HF_API_KEY_ID: ${{ secrets.HF_API_KEY_ID }}
           HF_API_KEY_SECRET: ${{ secrets.HF_API_KEY_SECRET }}
+          PREVIEW_COUNT: ${{ inputs.count }}
+          PREVIEW_LANE: ${{ inputs.lane }}
         run: |
-          python main.py --dry-run --out-dir out
+          python main.py --dry-run --out-dir out --count "${PREVIEW_COUNT:-4}" --lane "${PREVIEW_LANE}"
           mkdir -p previews && rm -f previews/*
           for f in out/*.mp4; do
+            [ -e "$f" ] || continue
             n=$(basename "$f" .mp4)
-            ffmpeg -v error -y -i "$f" -vf "fps=1/4,scale=360:-2,tile=4x2" -frames:v 1 "previews/$n.jpg"
+            d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")
+            # 8 frames spread over the whole Short, 2 rows of 4
+            ffmpeg -v error -y -i "$f" -vf "fps=8/${d},scale=360:-2,tile=4x2" -frames:v 1 "previews/$n.jpg"
           done
+          cp out/preview.json previews/ 2>/dev/null || true
           ls -la out previews
 
       - name: Upload preview videos

@@ -18,6 +18,43 @@ def _since(hours: int) -> str:
     return t.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _length_ok(c: dict, cfg: dict) -> bool:
+    return cfg.get("min_clip_seconds", 12) <= float(c.get("duration") or 0) <= cfg.get("max_clip_seconds", 60)
+
+
+def score(c: dict) -> float:
+    """Views, boosted for freshness: a clip with 5K views in 3 hours beats 8K views in 40 hours."""
+    try:
+        made = dt.datetime.strptime(c["created_at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
+        hours = max((dt.datetime.now(dt.timezone.utc) - made).total_seconds() / 3600, 1.0)
+    except (KeyError, ValueError):
+        hours = 24.0
+    return c["views"] / (1 + hours / 12) ** 0.5
+
+
+def moment_keys(c: dict, bucket: int = 40) -> list[str]:
+    """Keys for 'the same moment on stream'. Several viewers often clip the same thing, and
+    posting two of those is a repost. Neighbor buckets are included so 39 s vs 41 s collide."""
+    if not c.get("video_id") or c.get("vod_offset") is None:
+        return []
+    b = int(c["vod_offset"]) // bucket
+    who = c.get("streamer_login", "")
+    return [f"m:{who}:{c['video_id']}:{x}" for x in (b - 1, b, b + 1)]
+
+
+def dedupe_moments(clips: list[dict]) -> list[dict]:
+    """Keep only the best scoring clip per moment."""
+    best: list[dict] = []
+    taken: set[str] = set()
+    for c in sorted(clips, key=lambda c: c.get("score", c["views"]), reverse=True):
+        keys = moment_keys(c)
+        if keys and keys[1] in taken:
+            continue
+        taken.update(keys)
+        best.append(c)
+    return best
+
+
 class Twitch:
     def __init__(self, client_id: str | None = None, client_secret: str | None = None):
         self.client_id = client_id or os.environ["TWITCH_CLIENT_ID"]
@@ -95,13 +132,18 @@ class Twitch:
             "created_at": c["created_at"],
             "permitted": permitted,
             "language": c.get("language", ""),
+            "video_id": c.get("video_id") or "",
+            "vod_offset": c.get("vod_offset"),
+            "broadcaster_id": c.get("broadcaster_id", ""),
         }
 
     def _finish(self, clips: list[dict]) -> list[dict]:
         self._fill_game_names({c["game_id"] for c in clips})
         for c in clips:
             c["game_name"] = self._game_cache.get(c["game_id"], "")
-        clips.sort(key=lambda c: c["views"], reverse=True)
+            c["score"] = score(c)
+        clips = dedupe_moments(clips)
+        clips.sort(key=lambda c: c["score"], reverse=True)
         return clips
 
     # modes -------------------------------------------------------------
@@ -117,12 +159,12 @@ class Twitch:
         for login, info in users.items():
             data = self._get(
                 "/clips",
-                {"broadcaster_id": info["id"], "started_at": start, "first": 50},
+                {"broadcaster_id": info["id"], "started_at": start, "first": 100},
             )
             for c in data.get("data", []):
                 if not any_game and c["game_id"] not in games:
                     continue
-                if c["view_count"] < cfg["min_views"]:
+                if c["view_count"] < cfg["min_views"] or not _length_ok(c, cfg):
                     continue
                 clips.append(self._norm(c, permitted=True, login=login))
         return self._finish(clips)
@@ -136,9 +178,9 @@ class Twitch:
         start = _since(cfg["lookback_hours"])
         clips = []
         for gid in games:
-            data = self._get("/clips", {"game_id": gid, "started_at": start, "first": 50})
+            data = self._get("/clips", {"game_id": gid, "started_at": start, "first": 100})
             for c in data.get("data", []):
-                if c["view_count"] < cfg["min_views"]:
+                if c["view_count"] < cfg["min_views"] or not _length_ok(c, cfg):
                     continue
                 if c["broadcaster_name"].lower() in blocklist:
                     continue
