@@ -64,12 +64,13 @@ def render_short(
     hint: str = "",
     log=print,
     extra_text: str = "",
+    fps_out: float | None = None,
 ) -> dict:
     """Render the Short. Raises SkipClip if the clip should never be posted.
     Returns facts about the edit (used for titles and the preview report)."""
     dst.parent.mkdir(parents=True, exist_ok=True)
     info = probe(src)
-    fps = info["fps"]
+    fps = fps_out or info["fps"]
 
     words, text, env = [], "", None
     if info["has_audio"]:

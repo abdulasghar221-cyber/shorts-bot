@@ -67,6 +67,15 @@ lanes:
     max_clip_seconds: 60
     language: en
 
+  ranking:
+    type: ranking          # "Ranking X's Top Moments This Week": 4 best moments counted down
+    enabled: true
+    streamers_from: streamers   # same streamers, English and safety rules as the streamers lane
+    twitch:
+      lookback_hours: 168  # the whole week
+      min_views: 1000
+    daily_cap: 1
+
   # ---- AI lanes (script, voice and visuals are generated; labeled as synthetic) ----
   ai_story:
     type: story
