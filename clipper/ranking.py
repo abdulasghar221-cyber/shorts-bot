@@ -47,6 +47,7 @@ def assemble(parts: list[Path], dst: Path, width: int, height: int) -> float:
                                   str(p)], capture_output=True, text=True).stdout.strip())
         starts.append((t, d))
         t += d
+    dst.parent.mkdir(parents=True, exist_ok=True)
     lst = dst.with_suffix(".txt")
     lst.write_text("".join(f"file '{p.resolve().as_posix()}'\n" for p in parts))
     k = width / 1080
