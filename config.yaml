@@ -4,21 +4,23 @@
 
 upload:
   privacy: public          # public, unlisted or private
-  max_per_run: 1           # uploads per scheduled run (runs every 4 hours, so 6 evenly spread)
+  max_per_run: 1           # uploads per run (checks hourly)
+  min_gap_hours: 3.5       # at least this long between uploads, so 6 a day spread out
   max_per_day: 6           # default YouTube API quota allows about 6 uploads a day. Raise only after a quota increase
   max_seconds: 45          # longest Short we make (style guide: one moment, 15 to 45 s)
 
 video:
-  width: 1080
-  height: 1920
+  width: 1440              # 1440x2560: YouTube gives higher resolution uploads a sharper encode
+  height: 2560
   layout: auto             # webcam box on top + gameplay below when found, else full 9:16 crop (see docs/style_guide.md)
   min_seconds: 15          # Shorts must be 15 to 45 s: skip clips with less real content after trimming
   loudness_normalize: true
 
 experiment:
   optimize: true           # after enough data, shift volume toward the winning lane
-  min_videos_per_lane: 5   # videos with 24h+ of age needed per lane before shifting
-  explore_floor: 0.15      # every lane keeps at least this share while optimizing
+  min_videos_per_lane: 5   # Shorts with 24h+ of age (all lanes together) before shifting volume
+  explore_floor: 0.1       # every lane keeps at least this share while optimizing
+  monthly_view_goal: 100000
 
 # Streamers listed here are never clipped, in any lane.
 blocklist: []

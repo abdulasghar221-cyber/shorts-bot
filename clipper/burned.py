@@ -22,7 +22,7 @@ def _frame_at(cap, t: float):
     return f if ok else None
 
 
-def detect(src: Path, words: list[dict], max_samples: int = 8) -> dict | None:
+def detect(src: Path, words: list[dict], max_samples: int = 12) -> dict | None:
     """Returns {"box": (x0, y0, x1, y1), "hits": n} in source pixels, or None."""
     if not words or not shutil.which("tesseract"):
         return None
@@ -33,7 +33,8 @@ def detect(src: Path, words: list[dict], max_samples: int = 8) -> dict | None:
     # sample moments in the middle of speech, spread over the clip
     picks = words[1:-1] if len(words) > 4 else words
     step = max(1, len(picks) // max_samples)
-    times = [w["s"] + 0.25 * (w["e"] - w["s"]) for w in picks[::step]][:max_samples]
+    # live caption tools lag the voice by about a second, so look a little after each word
+    times = [w["s"] + 0.8 for w in picks[::step]][:max_samples]
 
     cap = cv2.VideoCapture(str(src))
     hits, boxes = 0, []
@@ -50,9 +51,9 @@ def detect(src: Path, words: list[dict], max_samples: int = 8) -> dict | None:
             _, mask = cv2.threshold(gray, 185, 255, cv2.THRESH_BINARY)
             mask = cv2.bitwise_not(mask)
             data = pytesseract.image_to_data(mask, config="--psm 11", output_type=pytesseract.Output.DICT)
-            spoken = {_norm(w["t"]) for w in words if abs(w["s"] - t) < 2.5}
+            spoken = {_norm(w["t"]) for w in words if t - 4.0 <= w["s"] <= t + 0.5}
             spoken = {x for x in spoken if len(x) >= 3}
-            matched = []
+            matched, matched_words = [], []
             for i, txt in enumerate(data["text"]):
                 n = _norm(txt)
                 try:
@@ -60,18 +61,27 @@ def detect(src: Path, words: list[dict], max_samples: int = 8) -> dict | None:
                 except ValueError:
                     conf = -1
                 if len(n) >= 3 and conf > 45 and n in spoken:
-                    x, y, w, h = data["left"][i], data["top"][i], data["width"][i], data["height"][i]
-                    matched.append((x / scale, y / scale, (x + w) / scale, (y + h) / scale))
-            if len(matched) >= 2:
+                    x, y, bw, bh = data["left"][i], data["top"][i], data["width"][i], data["height"][i]
+                    matched.append((x / scale, y / scale, (x + bw) / scale, (y + bh) / scale))
+                    matched_words.append(n)
+            # live captions show only 1 to 3 words: one solid word (4+ letters) or two short ones
+            if len(matched) >= 2 or any(len(m) >= 4 for m in matched_words):
                 hits += 1
                 boxes += matched
     finally:
         cap.release()
-    if hits >= 2 and boxes:
-        x0 = min(b[0] for b in boxes)
-        y0 = min(b[1] for b in boxes)
-        x1 = max(b[2] for b in boxes)
-        y1 = max(b[3] for b in boxes)
-        # caption lines are centered: make the box symmetric around its own middle
+    # several separate moments must agree, so a sign that happens to say a spoken word is not enough
+    if hits >= max(3, len(times) // 4) and boxes:
+        import numpy as np
+
+        # keep the boxes near the typical caption line, so one stray hit (a sign, chat) is ignored
+        ys = np.array([(b[1] + b[3]) / 2 for b in boxes])
+        line = float(np.median(ys))
+        tall = float(np.median([b[3] - b[1] for b in boxes]))
+        core = [b for b, y in zip(boxes, ys) if abs(y - line) <= 2.5 * tall] or boxes
+        x0 = float(np.percentile([b[0] for b in core], 5))
+        x1 = float(np.percentile([b[2] for b in core], 95))
+        y0 = min(b[1] for b in core)
+        y1 = max(b[3] for b in core)
         return {"box": (int(x0), int(y0), int(x1), int(y1)), "hits": hits, "samples": len(times)}
     return None
