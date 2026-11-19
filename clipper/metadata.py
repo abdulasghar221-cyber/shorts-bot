@@ -223,11 +223,15 @@ def _title_case(t: str) -> str:
     words = t.lower().split()
     out = []
     for i, w in enumerate(words):
-        out.append(w if (i and w in small) else w[:1].upper() + w[1:])
+        if w in ACRONYMS:
+            out.append(ACRONYMS[w])
+        else:
+            out.append(w if (i and w in small) else w[:1].upper() + w[1:])
     return " ".join(out)
 
 
-JUNK = re.compile(r"^(w|l|lol|lmao|lmfao|omg|bruh|wtf|nah+|yo+|clip|clipped|\W+|\d+)$", re.I)
+JUNK = re.compile(r"^(w|l|lol|lmao|lmfao|omg|bruh|wtf|nah+|yo+|clip|clipped|\W+)$", re.I)
+ACRONYMS = {"gta": "GTA", "npc": "NPC", "irl": "IRL", "fps": "FPS", "ai": "AI", "nba": "NBA", "nfl": "NFL", "ufc": "UFC", "rp": "RP"}
 
 
 def rule_title(clip: dict, transcript: str = "", peak_line: str = "") -> str:
