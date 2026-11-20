@@ -321,7 +321,8 @@ def make_story_metadata(story: dict, base_tags: list[str], lane: str) -> dict:
     lines = [
         title,
         "",
-        "Story, voice and visuals made with AI.",
+        ("Story and voice made with AI. Footage from Pexels." if story.get("source") == "stock"
+         else "Story, voice and visuals made with AI."),
         "",
         tag_line,
     ]

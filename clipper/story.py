@@ -55,13 +55,15 @@ Hard requirements:
 - Each scene needs an image_prompt: a vivid description of a 5 second VIDEO shot for that moment: subject,
   action/motion, setting, mood, camera move (push in, orbit, tracking, crane). Describe characters fully every
   time (never say "the same character"). No text or words on screen.
+- Each scene also needs "search": 2 or 3 plain words to find REAL stock footage of that moment
+  (things a camera can film: "storm ocean night", "empty hallway", "ancient ruins"). No names, no fantasy.
 
 Reply with this JSON shape only:
 {{
   "title": "under 60 characters, curiosity driven, no clickbait lies",
   "hashtags": ["#Shorts", "#tag2", "#tag3"],
   "scenes": [
-    {{"narration": "...", "image_prompt": "..."}}
+    {{"narration": "...", "image_prompt": "...", "search": "..."}}
   ]
 }}"""
 
@@ -91,7 +93,9 @@ def validate(data: dict) -> dict:
         prompt = str(sc.get("image_prompt", "")).strip()
         if not narr or not prompt:
             raise ValueError("empty scene")
-        out.append({"narration": narr, "image_prompt": prompt})
+        search = re.sub(r"[^a-zA-Z ]", " ", str(sc.get("search") or "")).split()[:3]
+        search = " ".join(search) or " ".join(re.sub(r"[^a-zA-Z ]", " ", prompt).split()[:3])
+        out.append({"narration": narr, "image_prompt": prompt, "search": search.lower()})
     words = sum(len(s["narration"].split()) for s in out)
     if words > 150:
         raise ValueError(f"too long: {words} words")
