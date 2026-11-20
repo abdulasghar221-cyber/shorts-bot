@@ -1,4 +1,8 @@
-"""Free real video for the AI story lanes: Pexels stock footage (free key, pexels.com/api).
+"""Free real video for the AI story lanes. Pixabay (PIXABAY_API_KEY) first, then Pexels (PEXELS_API_KEY).
+
+Pixabay (pixabay.com/api/docs, checked 19 Nov 2026): GET https://pixabay.com/api/videos/?key=..&q=..
+  hits[].videos.large|medium|small|tiny {url, width, height, size}; large is usually 4K, empty if missing.
+  Free, Content License allows commercial use; 100 requests a minute; we credit the source.
 
 Pexels license: free to use, including commercially, no attribution required (we credit anyway).
 API: GET https://api.pexels.com/videos/search  header Authorization: <key>
@@ -14,8 +18,45 @@ import requests
 API = "https://api.pexels.com/videos/search"
 
 
+PIXABAY = "https://pixabay.com/api/videos/"
+
+
 def available() -> bool:
-    return bool(os.environ.get("PEXELS_API_KEY"))
+    return bool(os.environ.get("PIXABAY_API_KEY") or os.environ.get("PEXELS_API_KEY"))
+
+
+def provider() -> str:
+    return "Pixabay" if os.environ.get("PIXABAY_API_KEY") else "Pexels"
+
+
+def _download(url: str, out: Path) -> None:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with requests.get(url, stream=True, timeout=180) as r:
+        r.raise_for_status()
+        with open(out, "wb") as fh:
+            for chunk in r.iter_content(1 << 20):
+                fh.write(chunk)
+
+
+def _pixabay(q: str, out: Path, used: set, min_seconds: float) -> bool:
+    r = requests.get(PIXABAY, timeout=30, params={"key": os.environ["PIXABAY_API_KEY"], "q": q[:100],
+                     "video_type": "film", "safesearch": "true", "min_height": 1080, "per_page": 20})
+    if r.status_code >= 400:
+        raise RuntimeError(f"Pixabay {r.status_code} {r.text[:150]}")
+    hits = [h for h in r.json().get("hits", []) if h["id"] not in used and h.get("duration", 0) >= min(min_seconds, 6)]
+    top = hits[:5]
+    random.shuffle(top)
+    for h in top + hits[5:]:
+        v = h.get("videos", {})
+        # 4K lets a 9:16 crop stay sharp; fall back to 1080p
+        for name in ("large", "medium"):
+            f = v.get(name) or {}
+            if f.get("url") and f.get("height", 0) >= 1080 and f.get("size", 0) < 150_000_000:
+                _download(f["url"], out)
+                used.add(h["id"])
+                print(f"stock: '{q}' -> pixabay {h['id']} {f['width']}x{f['height']} {h.get('duration')}s")
+                return True
+    return False
 
 
 def _search(query: str, orientation: str) -> list:
@@ -44,6 +85,10 @@ def find(query: str, out: Path, used: set, min_seconds: float) -> Path:
     words = query.split()
     tries = [" ".join(words[:n]) for n in (len(words), 2, 1) if n <= len(words)]
     for q in dict.fromkeys(tries):
+        if os.environ.get("PIXABAY_API_KEY"):
+            if _pixabay(q, out, used, min_seconds):
+                return out
+            continue
         for orientation in ("portrait", "landscape"):
             videos = [v for v in _search(q, orientation)
                       if v["id"] not in used and v.get("duration", 0) >= min(min_seconds, 6)]

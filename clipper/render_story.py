@@ -2,7 +2,7 @@
 
 Video source per lane (config "source"):
   higgsfield  AI generated clips (paid)
-  stock       real footage from Pexels (free)
+  stock       real footage from Pixabay or Pexels (free)
   auto        Higgsfield if its key is set, else Pexels
 """
 import subprocess
@@ -51,8 +51,9 @@ def _fit_scene(clip: Path, audio: Path, dur: float, out: Path, stretch: bool = T
 def render(story: dict, lane_cfg: dict, out: Path, max_seconds: int = 59) -> Path:
     src = source_for(lane_cfg)
     if not src:
-        raise RuntimeError("no video source (set PEXELS_API_KEY for free stock, or the Higgsfield keys)")
+        raise RuntimeError("no video source (set PIXABAY_API_KEY for free stock, or the Higgsfield keys)")
     story["source"] = src
+    story["footage"] = stock.provider() if src == "stock" else ""
     out.parent.mkdir(parents=True, exist_ok=True)
     voice = lane_cfg.get("voice", "en-US-AndrewNeural")
     style = lane_cfg.get("style", "cinematic")

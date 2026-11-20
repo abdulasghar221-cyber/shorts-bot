@@ -97,7 +97,7 @@ def produce_story(lane_name, lane_cfg, cfg, state, ctx):
     from clipper import llm
 
     if not render_story.source_for(lane_cfg):
-        print(f"[{lane_name}] no video source (PEXELS_API_KEY or Higgsfield keys), skipping")
+        print(f"[{lane_name}] no video source (PIXABAY_API_KEY or Higgsfield keys), skipping")
         return None
     if not llm.available():
         print(f"[{lane_name}] no AI writer key (GROQ_API_KEY or GEMINI_API_KEY), skipping")
