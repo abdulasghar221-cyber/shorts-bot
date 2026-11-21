@@ -9,12 +9,16 @@
     "ArtisticBetterCougar4Head-HXMF9Rk2CHPkrTZD": 1794963402.8318043,
     "BeautifulModernTermiteYouWHY-nEB5VffTKnvTR2UD": 1795084508.3633702,
     "CallousObedientKeyboardCopyThis-b8L6puKdc8y1bo66": 1794966303.8545246,
+    "CrazyAbnegateLapwingPipeHype-fzo4DD3_M-TisQLE": 1795220468.753615,
     "CredulousIcyMarrowRlyTho-9J7w8HQ3lzEDpLI1": 1794987930.0528734,
     "DifferentSullenReubenItsBoshyTime-K1Eo8-_fjY3ZqQan": 1795022641.0982916,
     "EphemeralSavoryWatermelonAMPEnergy-bCRHRV4G2kmb0oW8": 1795084508.3633747,
+    "HumbleGeniusStrawberryBleedPurple-CYhEi_LZY9mbAQxo": 1795220468.753643,
     "InventiveStylishSwanTBCheesePull-bpUxg33iLnxUyEOG": 1795115067.447467,
     "JazzyTiredButterflyPlanking-Q2QkdxmTDyCSb1ax": 1795084508.3633788,
     "LongFuriousGarlicDendiFace-C43HKo8gkc7BKTXl": 1794988117.1131947,
+    "OnerousEncouragingKeyboardOSkomodo-4rg8jTATQ5xQiW3R": 1795220468.7536325,
+    "OnerousSwissIguanaChefFrank-YhL9t_QVWtPNUe6v": 1795220468.753625,
     "PerfectCrypticChinchillaKappaClaus-nCPM8sJuQmLth2l4": 1795114894.3909192,
     "SmoggyFaintMeatloafTakeNRG-J33c3pnHpE0pCinE": 1794966211.769477,
     "TangentialWanderingLyrebirdDxAbomb-PouHuoJG_PCPCvbz": 1795084508.3633604,
@@ -34,6 +38,18 @@
     "m:caseoh_:2932628190:717": 1795084508.3633728,
     "m:caseoh_:2932628190:718": 1795084508.3633733,
     "m:caseoh_:2932628190:719": 1795084508.3633735,
+    "m:ishowspeed:2932319814:1329": 1795220468.7536283,
+    "m:ishowspeed:2932319814:1330": 1795220468.7536287,
+    "m:ishowspeed:2932319814:1331": 1795220468.7536297,
+    "m:ishowspeed:2932319814:2382": 1795220468.7536366,
+    "m:ishowspeed:2932319814:2383": 1795220468.7536385,
+    "m:ishowspeed:2932319814:2384": 1795220468.753639,
+    "m:ishowspeed:2932319814:36": 1795220468.753622,
+    "m:ishowspeed:2932319814:37": 1795220468.753623,
+    "m:ishowspeed:2932319814:38": 1795220468.7536235,
+    "m:ishowspeed:2932319814:769": 1795220468.753646,
+    "m:ishowspeed:2932319814:770": 1795220468.7536461,
+    "m:ishowspeed:2932319814:771": 1795220468.7536464,
     "m:xqc:2932113307:2078": 1795137694.76491,
     "m:xqc:2932113307:2079": 1795137694.764911,
     "m:xqc:2932113307:2080": 1795137694.7649112
@@ -52,7 +68,8 @@
     1795084508.3633435,
     1795115067.4474509,
     1795137694.7648888,
-    1795164063.8855221
+    1795164063.8855221,
+    1795220468.7535994
   ],
   "videos": [
     {
@@ -166,6 +183,19 @@
       "title": "IShowSpeed Yells Will Get A One \ud83d\ude02",
       "title_style": "statement",
       "ts": 1795164063.8855221
+    },
+    {
+      "captions": "none",
+      "game": "Grand Theft Auto VI",
+      "hour": "00 to 04 UTC",
+      "id": "qR7jVMU9enA",
+      "lane": "ranking",
+      "layout": "ranking",
+      "length": "35s+",
+      "streamer": "IShowSpeed",
+      "title": "Ranking IShowSpeed's Top Moments This Week \ud83d\ude2d",
+      "title_style": "ranking",
+      "ts": 1795220468.7535994
     }
   ]
 }
