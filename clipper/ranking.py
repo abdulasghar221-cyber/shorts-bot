@@ -12,6 +12,7 @@ from pathlib import Path
 
 from .analyze import SkipClip
 from .captions import FONT_DIR
+from .metadata import hashtag_line
 
 FONT = FONT_DIR / "Anton-Regular.ttf"
 
@@ -104,7 +105,7 @@ def metadata(name: str, clips: list[dict], base_tags: list[str], hashtag: str) -
     for i, c in enumerate(reversed(clips), 1):
         lines.append(f"#{i}: {c['url']}")
     lines += ["", f"All clips from {name}'s Twitch stream: https://twitch.tv/{clips[0]['streamer_login']}", "",
-              f"{hashtag} #Twitch #Ranking"]
+              hashtag_line([hashtag, "#Twitch", "#Ranking"], "ranking")]
     tags = list(dict.fromkeys(base_tags + [name, f"{name} clips", "ranking", "top moments"]))
     return {"title": title, "short_title": title, "description": "\n".join(lines), "tags": tags,
             "title_source": "ranking"}
