@@ -1,5 +1,10 @@
 {
-  "ai_runs": [],
+  "ai_runs": [
+    {
+      "lane": "ai_story",
+      "ts": 1795244385.9430137
+    }
+  ],
   "channel_views": {
     "2026-11-19": 3496,
     "2026-11-20": 3498
@@ -69,7 +74,8 @@
     1795115067.4474509,
     1795137694.7648888,
     1795164063.8855221,
-    1795220468.7535994
+    1795220468.7535994,
+    1795244658.358357
   ],
   "videos": [
     {
@@ -196,6 +202,16 @@
       "title": "Ranking IShowSpeed's Top Moments This Week \ud83d\ude2d",
       "title_style": "ranking",
       "ts": 1795220468.7535994
+    },
+    {
+      "captions": "none",
+      "hour": "04 to 08 UTC",
+      "id": "VPeO6gvFlGU",
+      "lane": "ai_story",
+      "layout": "ai",
+      "title": "When the Army Lost to Emus: The 1932 Emu War",
+      "title_style": "ai story",
+      "ts": 1795244658.358357
     }
   ]
 }
