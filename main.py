@@ -94,8 +94,13 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
 def produce_story(lane_name, lane_cfg, cfg, state, ctx):
     from clipper import higgsfield, render_story, story
 
-    if not higgsfield.available():
-        print(f"[{lane_name}] no Higgsfield key, skipping")
+    from clipper import llm
+
+    if not render_story.source_for(lane_cfg):
+        print(f"[{lane_name}] no video source (PIXABAY_API_KEY or Higgsfield keys), skipping")
+        return None
+    if not llm.available():
+        print(f"[{lane_name}] no AI writer key (GROQ_API_KEY or GEMINI_API_KEY), skipping")
         return None
     cap = lane_cfg.get("daily_cap", 1)
     used = st.ai_runs_last_24h(state, lane_name)
@@ -103,11 +108,12 @@ def produce_story(lane_name, lane_cfg, cfg, state, ctx):
         print(f"[{lane_name}] daily cap reached ({used}/{cap} paid generations in 24h, previews count too)")
         return None
     try:
-        s = story.generate(lane_cfg, st.recent_titles(state, lane_name))
+        s = story.generate(lane_cfg, st.recent_titles(state, lane_name),
+                           stock=render_story.source_for(lane_cfg) == "stock")
         print(f"[{lane_name}] story: {s['title']} ({s['format']}, {s['words']} words)")
         # count the spend before calling the paid API, so a crash can never skip the cap
         st.record_ai_run(state, lane_name)
-        ctx["ai_spent"] = True
+        ctx["ai_spent"] = render_story.source_for(lane_cfg) == "higgsfield"
         short = render_story.render(
             s, lane_cfg, ctx["out"] / f"{lane_name}_{abs(hash(s['title'])) % 10**8}.mp4",
             cfg["upload"]["max_seconds"],

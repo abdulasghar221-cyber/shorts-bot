@@ -79,7 +79,8 @@ lanes:
   # ---- AI lanes (script, voice and visuals are generated; labeled as synthetic) ----
   ai_story:
     type: story
-    enabled: true          # runs only when the Higgsfield key is set
+    enabled: true          # needs a free writer key (GROQ_API_KEY or GEMINI_API_KEY) and PIXABAY_API_KEY
+    source: auto           # Higgsfield AI video if its keys are set, else free Pixabay stock footage
     model: bytedance/seedance-2.5/text-to-video   # Higgsfield model path
     clip_seconds: 5
     daily_cap: 1           # paid generations per 24h for this lane, counted even if the video is never posted
@@ -89,10 +90,15 @@ lanes:
       - what_if            # "What if..." hypotheticals that escalate
       - horror             # 60 second scary story with a twist
       - weird_history      # true strange moments from history
+    stock_formats:         # used with free stock footage: only things a camera can film
+      - real_facts         # jaw dropping true facts (space, ocean, animals, body)
+      - weird_history
+      - what_if_real       # grounded what ifs about the real world
 
   cartoon:
     type: story
-    enabled: true          # runs only when the Higgsfield key is set
+    enabled: true          # cartoons need AI video: runs only when the Higgsfield keys are set
+    source: higgsfield
     model: bytedance/seedance-2.5/text-to-video
     clip_seconds: 5
     daily_cap: 1
