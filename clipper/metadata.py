@@ -292,6 +292,32 @@ def best_title(clip: dict, transcript: str = "", peak_line: str = "") -> tuple[s
     return rule_title(clip, transcript, peak_line), "rules"
 
 
+# Broad, high volume hashtags added after the 3 specific ones (which show above the title).
+# YouTube ignores every hashtag if there are more than 15, so we stay at 8 or fewer.
+POPULAR = {
+    "clips": ["#Shorts", "#Streamer", "#FunnyMoments", "#Gaming", "#Viral"],
+    "ranking": ["#Shorts", "#Streamer", "#FunnyMoments", "#Gaming", "#Viral"],
+    "real_facts": ["#Shorts", "#Facts", "#DidYouKnow", "#Science", "#Viral"],
+    "weird_history": ["#Shorts", "#History", "#DidYouKnow", "#Facts", "#Viral"],
+    "what_if_real": ["#Shorts", "#WhatIf", "#Science", "#DidYouKnow", "#Viral"],
+    "what_if": ["#Shorts", "#WhatIf", "#Story", "#Viral"],
+    "horror": ["#Shorts", "#Horror", "#ScaryStories", "#Creepy", "#Viral"],
+    "cartoon_comedy": ["#Shorts", "#Cartoon", "#Animation", "#Funny", "#Viral"],
+    "cartoon_moral": ["#Shorts", "#Cartoon", "#Animation", "#Story", "#Viral"],
+}
+
+
+def hashtag_line(specific: list[str], kind: str, limit: int = 8) -> str:
+    """Specific tags first (streamer, game, topic), then popular ones, no duplicates, at most `limit`."""
+    seen, out = set(), []
+    for t in specific + POPULAR.get(kind, ["#Shorts", "#Viral"]):
+        t = "#" + re.sub(r"[^A-Za-z0-9]", "", t.lstrip("#"))
+        if len(t) > 1 and t.lower() not in seen:
+            seen.add(t.lower())
+            out.append(t)
+    return " ".join(out[:limit])
+
+
 def make_metadata(clip: dict, base_tags: list[str], transcript: str = "", peak_line: str = "") -> dict:
     clip = {**clip, "streamer": pretty_name(clip)}
     title, source = best_title(clip, transcript, peak_line)
@@ -306,9 +332,10 @@ def make_metadata(clip: dict, base_tags: list[str], transcript: str = "", peak_l
         f"Clip from {name}'s Twitch stream. Watch live: https://twitch.tv/{clip['streamer_login']}",
         f"Original clip: {clip['url']}",
         "",
-        " ".join(tags_line[:3]),
+        hashtag_line(tags_line[:3], "clips"),
     ]
-    extra = [name, f"{name} clips"] + ([clip["game_name"]] if clip.get("game_name") else [])
+    extra = [name, f"{name} clips"] + ([clip["game_name"]] if clip.get("game_name") else []) + [
+        "streamer", "funny moments", "gaming", "twitch clips"]
     tags = list(dict.fromkeys(base_tags + extra))
     return {"title": title[:100], "short_title": title, "description": "\n".join(lines), "tags": tags,
             "title_source": source}
@@ -317,7 +344,7 @@ def make_metadata(clip: dict, base_tags: list[str], transcript: str = "", peak_l
 def make_story_metadata(story: dict, base_tags: list[str], lane: str) -> dict:
     title = story["title"]
     full_title = f"{title} #Shorts"[:100]
-    tag_line = " ".join(story["hashtags"])
+    tag_line = hashtag_line([t for t in story["hashtags"] if t.lower() != "#shorts"][:3], story.get("format", ""))
     lines = [
         title,
         "",
@@ -326,5 +353,5 @@ def make_story_metadata(story: dict, base_tags: list[str], lane: str) -> dict:
         "",
         tag_line,
     ]
-    tags = list(dict.fromkeys(base_tags + [t.lstrip("#") for t in story["hashtags"]] + [lane, "ai story"]))
+    tags = list(dict.fromkeys(base_tags + [t.lstrip("#") for t in tag_line.split()] + [lane, "ai story"]))
     return {"title": full_title, "short_title": title, "description": "\n".join(lines), "tags": tags}
