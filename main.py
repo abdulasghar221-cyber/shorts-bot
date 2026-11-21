@@ -108,7 +108,8 @@ def produce_story(lane_name, lane_cfg, cfg, state, ctx):
         print(f"[{lane_name}] daily cap reached ({used}/{cap} paid generations in 24h, previews count too)")
         return None
     try:
-        s = story.generate(lane_cfg, st.recent_titles(state, lane_name))
+        s = story.generate(lane_cfg, st.recent_titles(state, lane_name),
+                           stock=render_story.source_for(lane_cfg) == "stock")
         print(f"[{lane_name}] story: {s['title']} ({s['format']}, {s['words']} words)")
         # count the spend before calling the paid API, so a crash can never skip the cap
         st.record_ai_run(state, lane_name)

@@ -90,6 +90,10 @@ lanes:
       - what_if            # "What if..." hypotheticals that escalate
       - horror             # 60 second scary story with a twist
       - weird_history      # true strange moments from history
+    stock_formats:         # used with free stock footage: only things a camera can film
+      - real_facts         # jaw dropping true facts (space, ocean, animals, body)
+      - weird_history
+      - what_if_real       # grounded what ifs about the real world
 
   cartoon:
     type: story
