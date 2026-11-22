@@ -18,6 +18,7 @@
   "seen": {
     "ArtisticBetterCougar4Head-HXMF9Rk2CHPkrTZD": 1794963402.8318043,
     "BeautifulModernTermiteYouWHY-nEB5VffTKnvTR2UD": 1795084508.3633702,
+    "BenevolentRepleteRatTriHard-DythDw2ua2Wi67Mt": 1795369915.6199045,
     "BetterBoxyPhoneKappaPride-dj6XJ97C0t6ZaTrX": 1795314627.9068325,
     "CallousObedientKeyboardCopyThis-b8L6puKdc8y1bo66": 1794966303.8545246,
     "CrazyAbnegateLapwingPipeHype-fzo4DD3_M-TisQLE": 1795220468.753615,
@@ -69,6 +70,9 @@
     "m:ishowspeed:2932319814:769": 1795220468.753646,
     "m:ishowspeed:2932319814:770": 1795220468.7536461,
     "m:ishowspeed:2932319814:771": 1795220468.7536464,
+    "m:jynxzi:2936316823:174": 1795369915.619909,
+    "m:jynxzi:2936316823:175": 1795369915.61991,
+    "m:jynxzi:2936316823:176": 1795369915.6199102,
     "m:kaicenat:2858049515:65": 1795314627.9068482,
     "m:kaicenat:2858049515:66": 1795314627.9068484,
     "m:kaicenat:2858049515:67": 1795314627.9068487,
@@ -107,7 +111,8 @@
     1795274728.4661937,
     1795297325.1278315,
     1795314627.9068165,
-    1795340850.751464
+    1795340850.751464,
+    1795369915.6198943
   ],
   "videos": [
     {
@@ -293,6 +298,19 @@
       "title": "When a Dead Pope Was Tried in Court",
       "title_style": "ai story",
       "ts": 1795340850.751464
+    },
+    {
+      "captions": "ours",
+      "game": "Just Chatting",
+      "hour": "16 to 20 UTC",
+      "id": "jCO9B2vFeFI",
+      "lane": "streamers",
+      "layout": "stack_tight",
+      "length": "15 to 25s",
+      "streamer": "Jynxzi",
+      "title": "Jynxzi: Fan sent him a hard sock \ud83d\ude2d",
+      "title_style": "statement",
+      "ts": 1795369915.6198943
     }
   ]
 }
