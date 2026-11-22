@@ -3,6 +3,10 @@
     {
       "lane": "ai_story",
       "ts": 1795244385.9430137
+    },
+    {
+      "lane": "ai_story",
+      "ts": 1795340654.8251927
     }
   ],
   "channel_views": {
@@ -102,7 +106,8 @@
     1795244658.358357,
     1795274728.4661937,
     1795297325.1278315,
-    1795314627.9068165
+    1795314627.9068165,
+    1795340850.751464
   ],
   "videos": [
     {
@@ -278,6 +283,16 @@
       "title": "Ranking Kai Cenat's Top Moments This Week \ud83d\ude2d",
       "title_style": "ranking",
       "ts": 1795314627.9068165
+    },
+    {
+      "captions": "none",
+      "hour": "08 to 12 UTC",
+      "id": "UCQAgp7Uz7k",
+      "lane": "ai_story",
+      "layout": "ai",
+      "title": "When a Dead Pope Was Tried in Court",
+      "title_style": "ai story",
+      "ts": 1795340850.751464
     }
   ]
 }
