@@ -1,22 +1,24 @@
 {
   "weights": {
-    "gta6": 0.0928,
-    "streamers": 0.0928,
-    "ranking": 0.5866,
-    "ai_story": 0.1132,
-    "cartoon": 0.1145
+    "gta6": 0.0931,
+    "streamers": 0.0931,
+    "ranking": 0.5304,
+    "ai_story": 0.1602,
+    "cartoon": 0.1231
   },
   "streamers": {
-    "CaseOh": 1.749,
-    "Dinah": 0.75,
-    "xQc": 0.751,
-    "IShowSpeed": 0.75
+    "CaseOh": 1.823,
+    "Dinah": 0.764,
+    "xQc": 0.764,
+    "IShowSpeed": 0.615,
+    "Kai Cenat": 1.017,
+    "Jynxzi": 1.017
   },
   "trends": {
     "game": {
-      "Minecraft": 1.55,
+      "Minecraft": 1.71,
       "Grand Theft Auto VI": 0.5
     }
   },
-  "updated": 1795293623.6408465
+  "updated": 1795380577.4639683
 }
