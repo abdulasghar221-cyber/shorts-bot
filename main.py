@@ -104,7 +104,8 @@ def produce_story(lane_name, lane_cfg, cfg, state, ctx):
         return None
     cap = lane_cfg.get("daily_cap", 1)
     used = st.ai_runs_last_24h(state, lane_name)
-    if used >= cap:
+    free_preview = ctx["dry_run"] and render_story.source_for(lane_cfg) != "higgsfield"
+    if used >= cap and not free_preview:  # free previews cost nothing, real posts stay capped
         print(f"[{lane_name}] daily cap reached ({used}/{cap} paid generations in 24h, previews count too)")
         return None
     try:
