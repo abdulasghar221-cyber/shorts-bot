@@ -90,3 +90,59 @@ def image(prompt: str, style: str, out: Path, w: int = 1080, h: int = 1920, seed
         # A plain color card looks terrible. Refuse to make the video instead.
         raise RuntimeError(f"Image generation failed, skipping this story: {e}")
     return out
+
+
+# ---- Kokoro (natural open voice model, Apache 2.0, free, runs on CPU) ------------------
+# Model files from the kokoro-onnx project releases (github.com/thewh1teagle/kokoro-onnx).
+KOKORO_FILES = {
+    "kokoro-v1.0.onnx": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx",
+    "voices-v1.0.bin": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin",
+}
+_kokoro = {}
+
+
+def kokoro_dir() -> Path:
+    return Path(os.environ.get("KOKORO_DIR") or Path.home() / ".cache" / "kokoro")
+
+
+def _kokoro_model():
+    if "k" not in _kokoro:
+        from kokoro_onnx import Kokoro
+
+        d = kokoro_dir()
+        d.mkdir(parents=True, exist_ok=True)
+        for name, url in KOKORO_FILES.items():
+            p = d / name
+            if not p.exists() or p.stat().st_size < 1_000_000:
+                print(f"downloading {name}")
+                with requests.get(url, stream=True, timeout=600) as r:
+                    r.raise_for_status()
+                    with open(p.with_suffix(".part"), "wb") as f:
+                        for chunk in r.iter_content(1 << 20):
+                            f.write(chunk)
+                p.with_suffix(".part").replace(p)
+        _kokoro["k"] = Kokoro(str(d / "kokoro-v1.0.onnx"), str(d / "voices-v1.0.bin"))
+    return _kokoro["k"]
+
+
+def narrate(lines: list[str], voice: str, out: Path, speed: float = 1.05, gap: float = 0.18) -> list[float]:
+    """Read every line with ONE voice into ONE wav file (no per clip joins, so nothing drifts).
+    Returns the start time of each line in seconds, measured from the audio itself."""
+    import numpy as np
+    import soundfile as sf
+
+    k = _kokoro_model()
+    lang = "en-gb" if voice.startswith("b") else "en-us"
+    pieces, starts, t, sr = [], [], 0.0, 24000
+    for line in lines:
+        samples, sr = k.create(line, voice=voice, speed=speed, lang=lang)
+        # trim the model's leading/trailing near silence so pauses are ours, not random
+        loud = np.where(np.abs(samples) > 0.01)[0]
+        if len(loud):
+            samples = samples[max(0, loud[0] - int(0.03 * sr)): loud[-1] + int(0.08 * sr)]
+        starts.append(t)
+        pieces += [samples, np.zeros(int(gap * sr), dtype=samples.dtype)]
+        t += (len(samples) + int(gap * sr)) / sr
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sf.write(str(out), np.concatenate(pieces), sr)
+    return starts

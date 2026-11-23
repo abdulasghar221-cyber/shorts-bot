@@ -23,8 +23,8 @@ def source_for(lane_cfg: dict) -> str | None:
     return None
 
 
-def _fit_scene(clip: Path, audio: Path, dur: float, out: Path, stretch: bool = True) -> None:
-    """Scale/crop clip to 1080x1920, match it to the narration, add the voice.
+def _fit_scene(clip: Path, dur: float, out: Path, stretch: bool = True) -> None:
+    """Video only: scale/crop clip to 1080x1920 and make it exactly `dur` seconds long.
     AI clips are stretched to fit; stock clips play at normal speed from a random start."""
     clip_len = media.duration(clip)
     pre = []
@@ -38,12 +38,11 @@ def _fit_scene(clip: Path, audio: Path, dur: float, out: Path, stretch: bool = T
             import random
             pre = ["-ss", f"{random.uniform(0, min(spare, 8)):.2f}"]
     vf = (f"{head}scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},"
-          f"fps={FPS},tpad=stop_mode=clone:stop_duration=3,setsar=1")
+          f"fps={FPS},tpad=stop_mode=clone:stop_duration=5,setsar=1")
+    frames = round(dur * FPS)  # exact frame count, so scene cuts land on the narration
     subprocess.run(
-        ["ffmpeg", "-y", "-v", "error", *pre, "-i", str(clip), "-i", str(audio),
-         "-filter_complex", f"[0:v]{vf}[v];[1:a]apad[a]", "-map", "[v]", "-map", "[a]",
-         "-t", f"{dur:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
-         "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(out)],
+        ["ffmpeg", "-y", "-v", "error", *pre, "-i", str(clip), "-vf", vf, "-frames:v", str(frames), "-an",
+         "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", str(out)],
         check=True,
     )
 
@@ -55,19 +54,20 @@ def render(story: dict, lane_cfg: dict, out: Path, max_seconds: int = 59) -> Pat
     story["source"] = src
     story["footage"] = stock.provider() if src == "stock" else ""
     out.parent.mkdir(parents=True, exist_ok=True)
-    voice = lane_cfg.get("voice", "en-US-AndrewNeural")
+    voice = lane_cfg.get("voice") or "am_michael"
+    story["voice"] = voice
     style = lane_cfg.get("style", "cinematic")
     model = lane_cfg.get("model", "bytedance/seedance-2.5/text-to-video")
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
         scenes = story["scenes"]
-        audios, durs = [], []
-        for i, sc in enumerate(scenes):
-            a = media.tts(sc["narration"], voice, tmp / f"a{i}.mp3")
-            audios.append(a)
-            durs.append(media.duration(a) + 0.2)
-        total = sum(durs)
-        print(f"Narration {total:.1f}s, {len(scenes)} scenes")
+        # the whole story in ONE take: one audio file, scene times measured from it
+        narration = tmp / "voice.wav"
+        starts = media.narrate([sc["narration"] for sc in scenes], voice, narration)
+        total = media.duration(narration)
+        bounds = [round(x * FPS) / FPS for x in starts] + [total]
+        durs = [bounds[i + 1] - bounds[i] for i in range(len(scenes))]
+        print(f"Narration {total:.1f}s, {len(scenes)} scenes, voice {voice}")
         if total > max_seconds:
             raise RuntimeError(f"Story too long ({total:.1f}s)")
 
@@ -84,13 +84,16 @@ def render(story: dict, lane_cfg: dict, out: Path, max_seconds: int = 59) -> Pat
         parts = []
         for i in range(len(scenes)):
             p = tmp / f"s{i}.mp4"
-            _fit_scene(clips[i], audios[i], durs[i], p, stretch=src == "higgsfield")
+            _fit_scene(clips[i], durs[i], p, stretch=src == "higgsfield")
             parts.append(p)
         lst = tmp / "list.txt"
-        lst.write_text("".join(f"file '{p}'\n" for p in parts))
+        lst.write_text("".join(f"file '{p.resolve().as_posix()}'\n" for p in parts))
         joined = tmp / "joined.mp4"
+        # video parts have no audio, so joining them cannot shift anything; then add the one voice track
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
-                        "-c", "copy", str(joined)], check=True)
+                        "-i", str(narration), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+                        "-af", "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000",
+                        "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-shortest", str(joined)], check=True)
 
         ass = captions.make(joined, tmp / "caps.ass", W, H, 0.62, max_seconds)
         if ass:

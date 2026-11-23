@@ -39,7 +39,13 @@ FORMATS = {
 
 SYSTEM = (
     "You write viral YouTube Shorts scripts. You always reply with ONE JSON object and nothing else. "
-    "Never use dashes or hyphens in the narration text. Never use emojis."
+    "Never use dashes or hyphens in the narration text. Never use emojis. "
+    "Write narration the way a real person talks to a friend on camera, not like a documentary or an essay: "
+    "contractions (it's, didn't, they're), plain everyday words, short sentences mixed with a few longer ones, "
+    "talk to the viewer as 'you', a little attitude and humor. Start lines with words people actually say "
+    "(So, And, But, Okay, Here's the thing, Turns out). "
+    "Never use these AI cliches: imagine a world, in a world where, little did they know, delve, tapestry, "
+    "testament, embark, unveil, buckle up, journey, mind blowing, it's worth noting, stark reminder."
 )
 
 
@@ -67,7 +73,9 @@ Random seed for variety: {seed}
 
 Hard requirements:
 - Total narration between 75 and 95 words (about 35 seconds spoken).
-- Exactly 6 scenes. Each scene is ONE short punchy sentence (8 to 16 words), easy to speak aloud.
+- Exactly 6 scenes. Each scene is one or two short spoken sentences (8 to 18 words total), easy to say aloud.
+- Read the whole thing out loud in your head: it must sound like one person telling a story, flowing from
+  one scene into the next, not six separate announcements.
 - The first scene must hook the viewer in under 3 seconds.
 - The last scene must land the twist or punchline cleanly.
 - Each scene needs an image_prompt: a vivid description of a 5 second VIDEO shot for that moment: subject,
