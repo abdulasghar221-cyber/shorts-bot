@@ -7,6 +7,10 @@
     {
       "lane": "ai_story",
       "ts": 1795340654.8251927
+    },
+    {
+      "lane": "ai_story",
+      "ts": 1795464558.5388215
     }
   ],
   "channel_views": {
@@ -135,7 +139,8 @@
     1795340850.751464,
     1795369915.6198943,
     1795390911.7838783,
-    1795420379.286194
+    1795420379.286194,
+    1795464739.530698
   ],
   "videos": [
     {
@@ -360,6 +365,16 @@
       "title": "Ranking CaseOh's Top Moments This Week \ud83d\ude2d",
       "title_style": "ranking",
       "ts": 1795420379.286194
+    },
+    {
+      "captions": "none",
+      "hour": "20 to 24 UTC",
+      "id": "iffXMP0R7no",
+      "lane": "ai_story",
+      "layout": "ai",
+      "title": "Blue Whale Secrets That Will Blow Your Mind",
+      "title_style": "ai story",
+      "ts": 1795464739.530698
     }
   ]
 }
