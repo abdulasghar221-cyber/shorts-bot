@@ -85,7 +85,13 @@ lanes:
     clip_seconds: 5
     daily_cap: 1           # paid generations per 24h for this lane, counted even if the video is never posted
     style: "cinematic, photorealistic, dramatic lighting, film grain, shallow depth of field"
-    voice: en-US-AndrewNeural
+    voices:                # Kokoro voices (free, natural). Each story uses a different one than the last;
+      - am_michael         # the trend check reports which voice gets the most views
+      - am_fenrir
+      - af_heart
+      - bm_george
+      - am_puck
+      - af_bella
     formats:
       - what_if            # "What if..." hypotheticals that escalate
       - horror             # 60 second scary story with a twist
@@ -103,7 +109,7 @@ lanes:
     clip_seconds: 5
     daily_cap: 1
     style: "3D animated cartoon like a modern animated movie, bright colors, expressive faces, soft lighting"
-    voice: en-US-GuyNeural
+    voices: [am_puck, am_fenrir, af_bella, am_michael]
     formats:
       - cartoon_comedy     # recurring characters in a quick comedy bit
       - cartoon_moral      # tiny cartoon fable with a twist

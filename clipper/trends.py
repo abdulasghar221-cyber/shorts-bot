@@ -14,7 +14,7 @@ import time
 
 from . import analytics
 
-FEATURES = ["lane", "streamer", "game", "length", "layout", "title_style", "hour", "captions"]
+FEATURES = ["lane", "streamer", "game", "length", "layout", "title_style", "hour", "captions", "voice"]
 
 
 def _length_bucket(sec) -> str:
@@ -42,6 +42,7 @@ def features(lane: str, clip: dict | None, info: dict, meta: dict) -> dict:
         "layout": info.get("layout", ""),
         "title_style": _title_style(meta.get("short_title", ""), lane),
         "hour": f"{hour // 4 * 4:02d} to {hour // 4 * 4 + 4:02d} UTC",
+        "voice": info.get("voice", ""),
         "captions": "ours" if info.get("captioned") else "streamer's" if info.get("burned_captions") else "none",
     }
 
@@ -77,7 +78,8 @@ def weights_from(result: dict) -> dict:
 
 def report(result: dict, month: str) -> str:
     names = {"lane": "Lane", "streamer": "Streamer", "game": "Game", "length": "Length", "layout": "Layout",
-             "title_style": "Title style", "hour": "Posting time", "captions": "Captions"}
+             "title_style": "Title style", "hour": "Posting time", "captions": "Captions",
+             "voice": "AI voice"}
     lines = [f"# Trend check {month}", "",
              "Views per day by kind of Short over the last 30 days. 1.0 = channel average.", ""]
     if not result:

@@ -114,12 +114,19 @@ def produce_story(lane_name, lane_cfg, cfg, state, ctx):
         # count the spend before calling the paid API, so a crash can never skip the cap
         st.record_ai_run(state, lane_name)
         ctx["ai_spent"] = render_story.source_for(lane_cfg) == "higgsfield"
+        # a different voice than the last story, so the channel does not sound like one robot
+        import random
+        pool = lane_cfg.get("voices") or ["am_michael"]
+        last = state.setdefault("last_voice", {}).get(lane_name)
+        voice = random.choice([v for v in pool if v != last] or pool)
         short = render_story.render(
-            s, lane_cfg, ctx["out"] / f"{lane_name}_{abs(hash(s['title'])) % 10**8}.mp4",
+            s, {**lane_cfg, "voice": voice}, ctx["out"] / f"{lane_name}_{abs(hash(s['title'])) % 10**8}.mp4",
             cfg["upload"]["max_seconds"],
         )
         meta = make_story_metadata(s, cfg["tags"], lane_name)
-        return short, meta, True, None, {"layout": "ai", "duration": None}
+        state["last_voice"][lane_name] = voice
+        return short, meta, True, None, {"layout": "ai", "voice": voice,
+                                                      "duration": render_story.media.duration(short)}
     except Exception as e:
         print(f"[{lane_name}] story failed, nothing posted: {e}", file=sys.stderr)
         return None
