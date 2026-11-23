@@ -22,9 +22,11 @@
     "BenevolentRepleteRatTriHard-DythDw2ua2Wi67Mt": 1795369915.6199045,
     "BetterBoxyPhoneKappaPride-dj6XJ97C0t6ZaTrX": 1795314627.9068325,
     "CallousObedientKeyboardCopyThis-b8L6puKdc8y1bo66": 1794966303.8545246,
+    "ClumsyVivaciousDotterelBrokeBack-wxQt-rqtGLWo29wm": 1795420379.2862267,
     "CrazyAbnegateLapwingPipeHype-fzo4DD3_M-TisQLE": 1795220468.753615,
     "CredulousIcyMarrowRlyTho-9J7w8HQ3lzEDpLI1": 1794987930.0528734,
     "DifferentSullenReubenItsBoshyTime-K1Eo8-_fjY3ZqQan": 1795022641.0982916,
+    "EntertainingSillyDeerBleedPurple-PZTfsHBXFv6f_vDq": 1795420379.2862184,
     "EphemeralSavoryWatermelonAMPEnergy-bCRHRV4G2kmb0oW8": 1795084508.3633747,
     "FragileTardySquidAMPEnergyCherry-sWGYVnxAPuBi_y1v": 1795297325.127848,
     "HumbleGeniusStrawberryBleedPurple-CYhEi_LZY9mbAQxo": 1795220468.753643,
@@ -32,6 +34,8 @@
     "InventiveStylishSwanTBCheesePull-bpUxg33iLnxUyEOG": 1795115067.447467,
     "JazzyTiredButterflyPlanking-Q2QkdxmTDyCSb1ax": 1795084508.3633788,
     "LongFuriousGarlicDendiFace-C43HKo8gkc7BKTXl": 1794988117.1131947,
+    "LuckyBenevolentDotterelOMGScoots-lFgr2IvDbbFYqy0L": 1795420379.2862096,
+    "OddSweetToadMVGame-GtoXLBw9qz8XcLCg": 1795420379.2862236,
     "OnerousEncouragingKeyboardOSkomodo-4rg8jTATQ5xQiW3R": 1795220468.7536325,
     "OnerousSwissIguanaChefFrank-YhL9t_QVWtPNUe6v": 1795220468.753625,
     "PerfectCrypticChinchillaKappaClaus-nCPM8sJuQmLth2l4": 1795114894.3909192,
@@ -57,9 +61,21 @@
     "m:caseoh_:2932628190:717": 1795084508.3633728,
     "m:caseoh_:2932628190:718": 1795084508.3633733,
     "m:caseoh_:2932628190:719": 1795084508.3633735,
+    "m:caseoh_:2934099165:272": 1795420379.2862163,
+    "m:caseoh_:2934099165:273": 1795420379.286217,
+    "m:caseoh_:2934099165:274": 1795420379.2862175,
+    "m:caseoh_:2934099165:429": 1795420379.2862203,
+    "m:caseoh_:2934099165:430": 1795420379.2862208,
+    "m:caseoh_:2934099165:431": 1795420379.286221,
     "m:caseoh_:2934099165:97": 1795274728.4662132,
     "m:caseoh_:2934099165:98": 1795274728.4662137,
     "m:caseoh_:2934099165:99": 1795274728.4662142,
+    "m:caseoh_:2935283335:288": 1795420379.2862253,
+    "m:caseoh_:2935283335:289": 1795420379.2862256,
+    "m:caseoh_:2935283335:290": 1795420379.286226,
+    "m:caseoh_:2935283335:406": 1795420379.286228,
+    "m:caseoh_:2935283335:407": 1795420379.2862282,
+    "m:caseoh_:2935283335:408": 1795420379.2862284,
     "m:ishowspeed:2932319814:1329": 1795220468.7536283,
     "m:ishowspeed:2932319814:1330": 1795220468.7536287,
     "m:ishowspeed:2932319814:1331": 1795220468.7536297,
@@ -118,7 +134,8 @@
     1795314627.9068165,
     1795340850.751464,
     1795369915.6198943,
-    1795390911.7838783
+    1795390911.7838783,
+    1795420379.286194
   ],
   "videos": [
     {
@@ -330,6 +347,19 @@
       "title": "WoolieVersus Reggie folds \ud83d\ude2d",
       "title_style": "statement",
       "ts": 1795390911.7838783
+    },
+    {
+      "captions": "none",
+      "game": "Grand Theft Auto VI",
+      "hour": "04 to 08 UTC",
+      "id": "faYy5KGO0tw",
+      "lane": "ranking",
+      "layout": "ranking",
+      "length": "35s+",
+      "streamer": "CaseOh",
+      "title": "Ranking CaseOh's Top Moments This Week \ud83d\ude2d",
+      "title_style": "ranking",
+      "ts": 1795420379.286194
     }
   ]
 }
