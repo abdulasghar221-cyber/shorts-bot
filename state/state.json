@@ -11,6 +11,10 @@
     {
       "lane": "ai_story",
       "ts": 1795464558.5388215
+    },
+    {
+      "lane": "ai_story",
+      "ts": 1795600136.7958136
     }
   ],
   "channel_views": {
@@ -21,6 +25,9 @@
     "2026-11-24": 4755
   },
   "fails": {},
+  "last_voice": {
+    "ai_story": "am_puck"
+  },
   "seen": {
     "ArtisticBetterCougar4Head-HXMF9Rk2CHPkrTZD": 1794963402.8318043,
     "AssiduousTacitCurlewBigBrother-iONSnZn21uUITjLw": 1795568774.817033,
@@ -164,7 +171,8 @@
     1795420379.286194,
     1795464739.530698,
     1795496216.741253,
-    1795568774.8170054
+    1795568774.8170054,
+    1795600354.9942799
   ],
   "videos": [
     {
@@ -425,6 +433,18 @@
       "title": "Ranking IShowSpeed's Top Moments This Week \ud83d\ude2d",
       "title_style": "ranking",
       "ts": 1795568774.8170054
+    },
+    {
+      "captions": "none",
+      "hour": "08 to 12 UTC",
+      "id": "QJDKqQ7mT1Y",
+      "lane": "ai_story",
+      "layout": "ai",
+      "length": "25 to 35s",
+      "title": "More Trees Than Stars? The Shocking Truth",
+      "title_style": "ai story",
+      "ts": 1795600354.9942799,
+      "voice": "am_puck"
     }
   ]
 }
