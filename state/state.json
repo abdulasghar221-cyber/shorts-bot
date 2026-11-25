@@ -23,6 +23,7 @@
   "fails": {},
   "seen": {
     "ArtisticBetterCougar4Head-HXMF9Rk2CHPkrTZD": 1794963402.8318043,
+    "AssiduousTacitCurlewBigBrother-iONSnZn21uUITjLw": 1795568774.817033,
     "BeautifulModernTermiteYouWHY-nEB5VffTKnvTR2UD": 1795084508.3633702,
     "BenevolentRepleteRatTriHard-DythDw2ua2Wi67Mt": 1795369915.6199045,
     "BetterBoxyPhoneKappaPride-dj6XJ97C0t6ZaTrX": 1795314627.9068325,
@@ -35,6 +36,7 @@
     "EntertainingSillyDeerBleedPurple-PZTfsHBXFv6f_vDq": 1795420379.2862184,
     "EphemeralSavoryWatermelonAMPEnergy-bCRHRV4G2kmb0oW8": 1795084508.3633747,
     "FragileTardySquidAMPEnergyCherry-sWGYVnxAPuBi_y1v": 1795297325.127848,
+    "FrozenWiseJalapenoPhilosoraptor-b3V_R42uxr3LXJNr": 1795568774.817036,
     "HumbleGeniusStrawberryBleedPurple-CYhEi_LZY9mbAQxo": 1795220468.753643,
     "ImpartialSeductiveOrangeEleGiggle-UMDD_bE-Q7q3rN3X": 1795390911.7838933,
     "InventiveStylishSwanTBCheesePull-bpUxg33iLnxUyEOG": 1795115067.447467,
@@ -47,6 +49,7 @@
     "PerfectCrypticChinchillaKappaClaus-nCPM8sJuQmLth2l4": 1795114894.3909192,
     "ResilientDrabGrasshopperWow-fKAbKH4GGUaEC2dl": 1795495607.370922,
     "ResoluteCrazyPistachioPrimeMe-FgUccHgoroOQYUJB": 1795274728.4662075,
+    "SecretiveSmokyLeopardSwiftRage-Vn4fCraIy0taKZHp": 1795568774.8170285,
     "SincereMoldyGaragePartyTime-C2fuK1XJ2UtVfHel": 1795314627.9068458,
     "SmoggyFaintMeatloafTakeNRG-J33c3pnHpE0pCinE": 1794966211.769477,
     "TangentialWanderingLyrebirdDxAbomb-PouHuoJG_PCPCvbz": 1795084508.3633604,
@@ -56,6 +59,7 @@
     "ViscousStormySquirrelDancingBanana-2gkXgAHz-CwpC3GO": 1795164063.885539,
     "VivaciousCallousYogurtDxCat-tcAghtrsbnP82HX2": 1795137694.764904,
     "WealthyNimbleHamsterDansGame-yrU7UShZomelh1Ke": 1795022948.7387161,
+    "YummyExuberantManateeTBTacoRight-1fsqLIQGYozFBgVs": 1795568774.8170204,
     "m:caseoh_:2926436422:257": 1795084508.3633807,
     "m:caseoh_:2926436422:258": 1795084508.3633811,
     "m:caseoh_:2926436422:259": 1795084508.3633814,
@@ -86,9 +90,21 @@
     "m:ishowspeed:2932319814:1329": 1795220468.7536283,
     "m:ishowspeed:2932319814:1330": 1795220468.7536287,
     "m:ishowspeed:2932319814:1331": 1795220468.7536297,
+    "m:ishowspeed:2932319814:1362": 1795568774.8170347,
+    "m:ishowspeed:2932319814:1363": 1795568774.817035,
+    "m:ishowspeed:2932319814:1364": 1795568774.8170354,
+    "m:ishowspeed:2932319814:185": 1795568774.817038,
+    "m:ishowspeed:2932319814:186": 1795568774.8170385,
+    "m:ishowspeed:2932319814:187": 1795568774.8170388,
     "m:ishowspeed:2932319814:2382": 1795220468.7536366,
     "m:ishowspeed:2932319814:2383": 1795220468.7536385,
     "m:ishowspeed:2932319814:2384": 1795220468.753639,
+    "m:ishowspeed:2932319814:2507": 1795568774.817031,
+    "m:ishowspeed:2932319814:2508": 1795568774.8170314,
+    "m:ishowspeed:2932319814:2509": 1795568774.8170319,
+    "m:ishowspeed:2932319814:2890": 1795568774.8170264,
+    "m:ishowspeed:2932319814:2891": 1795568774.8170276,
+    "m:ishowspeed:2932319814:2892": 1795568774.8170278,
     "m:ishowspeed:2932319814:36": 1795220468.753622,
     "m:ishowspeed:2932319814:37": 1795220468.753623,
     "m:ishowspeed:2932319814:38": 1795220468.7536235,
@@ -147,7 +163,8 @@
     1795390911.7838783,
     1795420379.286194,
     1795464739.530698,
-    1795496216.741253
+    1795496216.741253,
+    1795568774.8170054
   ],
   "videos": [
     {
@@ -395,6 +412,19 @@
       "title": "xQc finishes GTA 6 after 62 hours and rates it a 9/10 \ud83d\ude2d",
       "title_style": "statement",
       "ts": 1795496216.741253
+    },
+    {
+      "captions": "none",
+      "game": "Grand Theft Auto VI",
+      "hour": "00 to 04 UTC",
+      "id": "fJENQ5h9TWU",
+      "lane": "ranking",
+      "layout": "ranking",
+      "length": "35s+",
+      "streamer": "IShowSpeed",
+      "title": "Ranking IShowSpeed's Top Moments This Week \ud83d\ude2d",
+      "title_style": "ranking",
+      "ts": 1795568774.8170054
     }
   ]
 }
