@@ -15,6 +15,10 @@
     {
       "lane": "ai_story",
       "ts": 1795600136.7958136
+    },
+    {
+      "lane": "ai_story",
+      "ts": 1795695709.116711
     }
   ],
   "channel_views": {
@@ -27,7 +31,7 @@
   },
   "fails": {},
   "last_voice": {
-    "ai_story": "am_puck"
+    "ai_story": "am_michael"
   },
   "seen": {
     "ArtisticBetterCougar4Head-HXMF9Rk2CHPkrTZD": 1794963402.8318043,
@@ -195,7 +199,8 @@
     1795568774.8170054,
     1795600354.9942799,
     1795636809.1123786,
-    1795662301.0878885
+    1795662301.0878885,
+    1795695971.3878002
   ],
   "videos": [
     {
@@ -494,6 +499,18 @@
       "title": "Ranking Kai Cenat's Top Moments This Week \ud83d\ude2d",
       "title_style": "ranking",
       "ts": 1795662301.0878885
+    },
+    {
+      "captions": "none",
+      "hour": "12 to 16 UTC",
+      "id": "-mJSC9TFrEc",
+      "lane": "ai_story",
+      "layout": "ai",
+      "length": "25 to 35s",
+      "title": "London's Deadly Beer Flood of 1814",
+      "title_style": "ai story",
+      "ts": 1795695971.3878002,
+      "voice": "am_michael"
     }
   ]
 }
