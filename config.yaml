@@ -4,9 +4,9 @@
 
 upload:
   privacy: public          # public, unlisted or private
-  max_per_run: 1           # uploads per run (checks hourly)
-  min_gap_hours: 3.5       # at least this long between uploads, so 6 a day spread out
-  max_per_day: 6           # default YouTube API quota allows about 6 uploads a day. Raise only after a quota increase
+  max_per_run: 2           # uploads per run (checks hourly); 2 so 25 a day fits in 24 hourly runs
+  min_gap_hours: 0.8       # at least this long between runs that upload, so posts spread over the day
+  max_per_day: 25          # videos.insert has its own bucket of 100 calls a day (1 unit each, checked 27 Nov 2026)
   max_seconds: 45          # longest Short we make (style guide: one moment, 15 to 45 s)
 
 video:
