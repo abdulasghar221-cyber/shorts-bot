@@ -217,6 +217,16 @@ def run(args, cfg) -> int:
                 lane_cfg = cfg["lanes"][lane_name]
                 produced = PRODUCERS[lane_cfg["type"]](lane_name, lane_cfg, cfg, state, ctx)
                 if produced:
+                    # last gate for every lane: no nudity on screen, ever (18+ labels hurt the channel)
+                    from clipper import nsfw
+                    try:
+                        nsfw.check(Path(produced[0]))
+                    except SkipClip as e:
+                        print(f"[{lane_name}] dropped finished video: {e}")
+                        for c in (produced[4] or {}).get("clips") or ([produced[3]] if produced[3] else []):
+                            st.mark_seen(state, c["id"])
+                        produced = None
+                        continue
                     break
                 print(f"[{lane_name}] nothing to post, trying next lane")
             if not produced:

@@ -166,6 +166,8 @@ def render_short(
     final = probe(dst)["duration"]
     if final < min_seconds - 0.5:
         raise SkipClip(f"rendered only {final:.1f}s")
+    from . import nsfw
+    nsfw.check(dst)  # what is ON SCREEN, not just what is said (GTA 6 has nude NPCs)
     return {
         "path": dst,
         "transcript": kept_text or text,
