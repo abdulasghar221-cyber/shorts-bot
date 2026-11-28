@@ -19,6 +19,10 @@
     {
       "lane": "ai_story",
       "ts": 1795695709.116711
+    },
+    {
+      "lane": "ai_story",
+      "ts": 1795852494.2284539
     }
   ],
   "channel_views": {
@@ -33,7 +37,7 @@
   },
   "fails": {},
   "last_voice": {
-    "ai_story": "am_michael"
+    "ai_story": "am_puck"
   },
   "seen": {
     "ArtisticBetterCougar4Head-HXMF9Rk2CHPkrTZD": 1794963402.8318043,
@@ -52,17 +56,21 @@
     "EntertainingArtisticPuffinJKanStyle-sa4sq_vfsuzt0vZI": 1795756303.4422212,
     "EntertainingSillyDeerBleedPurple-PZTfsHBXFv6f_vDq": 1795420379.2862184,
     "EphemeralSavoryWatermelonAMPEnergy-bCRHRV4G2kmb0oW8": 1795084508.3633747,
+    "FantasticSincereSlothBudBlast-vMq95P9Hne9k21QW": 1795852488.7519042,
     "FragileTardySquidAMPEnergyCherry-sWGYVnxAPuBi_y1v": 1795297325.127848,
     "FrozenWiseJalapenoPhilosoraptor-b3V_R42uxr3LXJNr": 1795568774.817036,
+    "HealthyTangentialRutabagaKippa-cc6diPZX5Cm8KSWE": 1795852488.751888,
     "HumbleGeniusStrawberryBleedPurple-CYhEi_LZY9mbAQxo": 1795220468.753643,
     "ImpartialSeductiveOrangeEleGiggle-UMDD_bE-Q7q3rN3X": 1795390911.7838933,
     "InventiveStylishSwanTBCheesePull-bpUxg33iLnxUyEOG": 1795115067.447467,
     "JazzyTiredButterflyPlanking-Q2QkdxmTDyCSb1ax": 1795084508.3633788,
+    "JoyousCheerfulShrimpBigBrother-8BfU345LHCmX_7jR": 1795852488.7519076,
     "LongFuriousGarlicDendiFace-C43HKo8gkc7BKTXl": 1794988117.1131947,
     "LovelyImportantAlfalfaLitty-TvWeJzP9zG95rT47": 1795662301.0879185,
     "LuckyBenevolentDotterelOMGScoots-lFgr2IvDbbFYqy0L": 1795420379.2862096,
     "MistyFastChickpeaBatChest-1l50Cnz_nbghKxmh": 1795662301.0879219,
     "OddSweetToadMVGame-GtoXLBw9qz8XcLCg": 1795420379.2862236,
+    "OilyKawaiiSnoodDerp-tzsXCiXagywtBJNq": 1795852488.7518969,
     "OnerousEncouragingKeyboardOSkomodo-4rg8jTATQ5xQiW3R": 1795220468.7536325,
     "OnerousSwissIguanaChefFrank-YhL9t_QVWtPNUe6v": 1795220468.753625,
     "OutstandingPoorMuleTooSpicy-EPG7Mkqz0hYMboIi": 1795756303.4422135,
@@ -178,6 +186,18 @@
     "m:kaicenat:2939504732:434": 1795662301.0879173,
     "m:kaicenat:2939504732:435": 1795662301.0879176,
     "m:kaicenat:2939504732:436": 1795662301.0879178,
+    "m:lacy:2936518555:102": 1795852488.7518995,
+    "m:lacy:2936518555:103": 1795852488.7519002,
+    "m:lacy:2936518555:104": 1795852488.751901,
+    "m:lacy:2940760392:26": 1795852488.751909,
+    "m:lacy:2940760392:27": 1795852488.7519095,
+    "m:lacy:2940760392:28": 1795852488.7519097,
+    "m:lacy:2941601737:276": 1795852488.7518945,
+    "m:lacy:2941601737:277": 1795852488.7518952,
+    "m:lacy:2941601737:278": 1795852488.7518957,
+    "m:lacy:2941601737:92": 1795852488.7519064,
+    "m:lacy:2941601737:93": 1795852488.7519069,
+    "m:lacy:2941601737:94": 1795852488.751907,
     "m:lilypichu:2939767299:474": 1795636809.1124003,
     "m:lilypichu:2939767299:475": 1795636809.1124015,
     "m:lilypichu:2939767299:476": 1795636809.1124017,
@@ -234,7 +254,9 @@
     1795731818.7549036,
     1795756303.4421997,
     1795791923.403606,
-    1795822323.6761878
+    1795822323.6761878,
+    1795852488.7518733,
+    1795852684.329212
   ],
   "videos": [
     {
@@ -597,6 +619,31 @@
       "title": "Tminnzy Gets Distracted While Scrolling Staphmatic \ud83d\ude2d",
       "title_style": "statement",
       "ts": 1795822323.6761878
+    },
+    {
+      "captions": "none",
+      "game": "Just Chatting",
+      "hour": "04 to 08 UTC",
+      "id": "DSs-2Y69mLs",
+      "lane": "ranking",
+      "layout": "ranking",
+      "length": "35s+",
+      "streamer": "Lacy",
+      "title": "Ranking Lacy's Top Moments This Week \ud83d\ude2d",
+      "title_style": "ranking",
+      "ts": 1795852488.7518733
+    },
+    {
+      "captions": "none",
+      "hour": "04 to 08 UTC",
+      "id": "jj3CNvjcCco",
+      "lane": "ai_story",
+      "layout": "ai",
+      "length": "25 to 35s",
+      "title": "Lightning hotter than the Sun? Wild Nature Facts",
+      "title_style": "ai story",
+      "ts": 1795852684.329212,
+      "voice": "am_puck"
     }
   ]
 }
