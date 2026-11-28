@@ -2,28 +2,32 @@
   "weights": {
     "gta6": 0.0936,
     "streamers": 0.0936,
-    "ranking": 0.5607,
-    "ai_story": 0.1074,
-    "cartoon": 0.1446
+    "ranking": 0.5512,
+    "ai_story": 0.1123,
+    "cartoon": 0.1493
   },
   "streamers": {
-    "CaseOh": 3.0,
-    "Dinah": 0.798,
-    "xQc": 0.638,
-    "IShowSpeed": 0.552,
-    "Kai Cenat": 0.643,
-    "Jynxzi": 0.8,
-    "WoolieVersus": 0.906,
-    "lilypichu": 0.82,
-    "shroud": 0.794
+    "CaseOh": 2.931,
+    "Dinah": 0.805,
+    "xQc": 0.644,
+    "IShowSpeed": 0.558,
+    "Kai Cenat": 0.65,
+    "Jynxzi": 0.646,
+    "WoolieVersus": 0.933,
+    "lilypichu": 0.825,
+    "shroud": 0.802,
+    "Tminnzy": 1.069,
+    "Lacy": 1.069,
+    "Hasan": 1.069
   },
   "trends": {
     "game": {
       "Minecraft": 2.0,
       "Grand Theft Auto VI": 0.5,
-      "Just Chatting": 0.5
+      "Just Chatting": 0.5,
+      "Rainbow Six Siege": 0.5
     },
     "length": "35s+"
   },
-  "updated": 1795820101.6489246
+  "updated": 1795902760.367918
 }
