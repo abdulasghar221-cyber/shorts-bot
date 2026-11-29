@@ -4,7 +4,7 @@
 
 upload:
   privacy: public          # public, unlisted or private
-  max_per_run: 2           # uploads per run (checks hourly); 2 so 25 a day fits in 24 hourly runs
+  max_per_run: 5           # uploads per run; GitHub only starts a few of the hourly runs, so each run does more
   min_gap_hours: 0.8       # at least this long between runs that upload, so posts spread over the day
   max_per_day: 25          # videos.insert has its own bucket of 100 calls a day (1 unit each, checked 27 Nov 2026)
   max_seconds: 45          # longest Short we make (style guide: one moment, 15 to 45 s)
