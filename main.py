@@ -201,8 +201,17 @@ def run(args, cfg) -> int:
 
     yt = None
     if not args.dry_run:
-        from clipper.upload import upload_video, youtube_client
+        from clipper.upload import posted_clip_ids, upload_video, youtube_client
         yt = youtube_client()
+        try:
+            posted = posted_clip_ids(yt)
+            new = [c for c in posted if c not in state["seen"]]
+            for c in posted:
+                st.mark_seen(state, c)
+            print(f"{len(posted)} clips already on the channel" + (f", {len(new)} were missing from state" if new else ""))
+        except Exception as e:  # the check is a safety net, state still guards most repeats
+            print(f"Could not read our own uploads: {e}")
+    upload_fails = 0
 
     done = 0
     report = []
@@ -250,7 +259,19 @@ def run(args, cfg) -> int:
                 st.record_upload(state, f"dry_{done}", lane_name, meta["short_title"], streamer, features)
             else:
                 category = "24" if synthetic else "20"
-                res = upload_video(yt, short, meta, up["privacy"], synthetic=synthetic, category=category)
+                try:
+                    res = upload_video(yt, short, meta, up["privacy"], synthetic=synthetic, category=category)
+                except Exception as e:
+                    # a failed upload must not kill the run: the videos already posted still get saved
+                    print(f"[{lane_name}] upload failed, skipping this video: {e}")
+                    for c in info.get("clips") or ([clip] if clip else []):
+                        st.mark_seen(state, c["id"])
+                    st.save(state)
+                    upload_fails += 1
+                    if upload_fails >= 2:
+                        print("Two uploads failed, stopping this run.")
+                        break
+                    continue
                 print(f"[{lane_name}] uploaded {res['url']} ({res['privacy']})")
                 st.record_upload(state, res["id"], lane_name, meta["short_title"], streamer, features)
                 from clipper.twitch import moment_keys

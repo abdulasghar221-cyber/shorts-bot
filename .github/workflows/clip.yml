@@ -113,10 +113,20 @@ jobs:
           path: out/*.mp4
 
       - name: Save state so nothing is posted twice
-        if: ${{ inputs.preview || steps.due.outputs.due == 'true' }}
+        # always(): even if the bot crashed or timed out, keep what it already posted
+        if: ${{ always() && (inputs.preview || steps.due.outputs.due == 'true') }}
         run: |
           git config user.name "shorts-bot"
           git config user.email "shorts-bot@users.noreply.github.com"
-          git pull --rebase --autostash || true
+          # runs never overlap (concurrency group), so this run's state is the newest: keep it on top
+          # of whatever else landed on main (reports, code) instead of a pull that can conflict
+          tmp=$(mktemp -d)
+          cp state/state.json "$tmp/state.json"
+          if [ -d previews ]; then cp -r previews "$tmp/previews"; fi
+          git fetch -q origin main
+          git reset -q --hard origin/main
+          cp "$tmp/state.json" state/state.json
+          if [ -d "$tmp/previews" ]; then rm -rf previews; cp -r "$tmp/previews" previews; fi
+          python -c "import json; json.load(open('state/state.json'))"
           git add state/ previews/ 2>/dev/null || true
           git diff --staged --quiet || (git commit -m "Update bot state" && git push)
