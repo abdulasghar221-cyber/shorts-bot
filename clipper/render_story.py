@@ -1,4 +1,4 @@
-"""Render an AI story Short: AI script + free voice (edge-tts) + video + word captions.
+"""Render an AI story Short: AI script + free voice (Kokoro) + video + word captions.
 
 Video source per lane (config "source"):
   higgsfield  AI generated clips (paid)
@@ -63,7 +63,8 @@ def render(story: dict, lane_cfg: dict, out: Path, max_seconds: int = 59) -> Pat
         scenes = story["scenes"]
         # the whole story in ONE take: one audio file, scene times measured from it
         narration = tmp / "voice.wav"
-        starts = media.narrate([sc["narration"] for sc in scenes], voice, narration)
+        spoken: list = []  # exact word times from the voice model, for subtitles
+        starts = media.narrate([sc["narration"] for sc in scenes], voice, narration, words_out=spoken)
         total = media.duration(narration)
         bounds = [round(x * FPS) / FPS for x in starts] + [total]
         durs = [bounds[i + 1] - bounds[i] for i in range(len(scenes))]
@@ -95,7 +96,13 @@ def render(story: dict, lane_cfg: dict, out: Path, max_seconds: int = 59) -> Pat
                         "-af", "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000",
                         "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-shortest", str(joined)], check=True)
 
-        ass = captions.make(joined, tmp / "caps.ass", W, H, 0.62, max_seconds)
+        if spoken:
+            ass = captions.write_ass(spoken, tmp / "caps.ass", W, H, 0.62)
+            story["caption_timing"] = "voice"
+        else:
+            ass = captions.make(joined, tmp / "caps.ass", W, H, 0.62, max_seconds)
+            story["caption_timing"] = "whisper"
+        print(f"Captions timed from {story['caption_timing']}")
         if ass:
             sub = captions.subtitles_filter(ass)
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(joined), "-vf", sub,
