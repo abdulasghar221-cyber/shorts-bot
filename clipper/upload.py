@@ -1,5 +1,7 @@
 """Upload to YouTube with a stored refresh token (no human needed after setup)."""
 import os
+import re
+import socket
 import time
 from pathlib import Path
 
@@ -59,6 +61,14 @@ def upload_video(yt, path: Path, meta: dict, privacy: str = "public", synthetic:
                 time.sleep(2**retries)
                 continue
             raise
+        except (OSError, socket.timeout, ConnectionError) as e:
+            # broken pipe / reset mid upload: the upload is resumable, so retry the chunk
+            if retries < 5:
+                retries += 1
+                print(f"Upload network error ({e}), retry {retries}/5")
+                time.sleep(2**retries)
+                continue
+            raise
     video_id = response["id"]
     got = response.get("status", {}).get("privacyStatus", "?")
     locked = privacy != "private" and got == "private"
@@ -68,3 +78,23 @@ def upload_video(yt, path: Path, meta: dict, privacy: str = "public", synthetic:
             "unaudited. See README, section 'Private uploads'."
         )
     return {"id": video_id, "url": f"https://youtube.com/shorts/{video_id}", "privacy": got, "locked": locked}
+
+
+CLIP_RE = re.compile(r"twitch\.tv/[A-Za-z0-9_]+/clip/([A-Za-z0-9_-]+)")
+
+
+def posted_clip_ids(yt, pages: int = 2) -> set:
+    """Twitch clip ids in the descriptions of our latest uploads (up to 100 videos, 2 to 3 quota units).
+    YouTube is the source of truth: if a run crashed before saving state, we still never repost."""
+    ch = yt.channels().list(part="contentDetails", mine=True).execute()
+    playlist = ch["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+    ids, token = set(), None
+    for _ in range(pages):
+        res = yt.playlistItems().list(part="snippet", playlistId=playlist, maxResults=50,
+                                      pageToken=token).execute()
+        for it in res.get("items", []):
+            ids.update(CLIP_RE.findall(it["snippet"].get("description", "")))
+        token = res.get("nextPageToken")
+        if not token:
+            break
+    return ids
