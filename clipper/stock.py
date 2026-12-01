@@ -11,6 +11,7 @@ API: GET https://api.pexels.com/videos/search  header Authorization: <key>
 """
 import os
 import random
+import re
 from pathlib import Path
 
 import requests
@@ -38,12 +39,26 @@ def _download(url: str, out: Path) -> None:
                 fh.write(chunk)
 
 
+# a story about thin ice once got a bikini clip for "shallow water": never pick body focused footage
+BLOCK_TAGS = {"bikini", "swimsuit", "swimwear", "lingerie", "underwear", "sexy", "sensual", "topless", "nude",
+              "naked", "erotic", "bra", "bathing", "model", "fashion", "bodybuilder", "fitness", "yoga", "massage"}
+
+
+def _blocked(tags: str) -> bool:
+    return bool(BLOCK_TAGS & set(re.split(r"[,\s]+", tags.lower())))
+
+
 def _pixabay(q: str, out: Path, used: set, min_seconds: float) -> bool:
     r = requests.get(PIXABAY, timeout=30, params={"key": os.environ["PIXABAY_API_KEY"], "q": q[:100],
                      "video_type": "film", "safesearch": "true", "min_height": 1080, "per_page": 20})
     if r.status_code >= 400:
         raise RuntimeError(f"Pixabay {r.status_code} {r.text[:150]}")
-    hits = [h for h in r.json().get("hits", []) if h["id"] not in used and h.get("duration", 0) >= min(min_seconds, 6)]
+    hits = [h for h in r.json().get("hits", []) if h["id"] not in used and h.get("duration", 0) >= min(min_seconds, 6)
+            and not _blocked(h.get("tags", ""))]
+    # most relevant first: clips whose own tags contain the most of our words (Pixabay's order alone
+    # put a sailboat in an ice story)
+    words = {w for w in q.lower().split() if len(w) > 2}
+    hits.sort(key=lambda h: -len(words & set(re.split(r"[,\s]+", h.get("tags", "").lower()))))
     top = hits[:5]
     random.shuffle(top)
     for h in top + hits[5:]:
