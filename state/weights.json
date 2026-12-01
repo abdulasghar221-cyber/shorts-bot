@@ -1,38 +1,39 @@
 {
   "weights": {
-    "gta6": 0.0966,
-    "streamers": 0.1104,
-    "ranking": 0.537,
-    "ai_story": 0.1038,
-    "cartoon": 0.1522
+    "gta6": 0.0973,
+    "streamers": 0.13,
+    "ranking": 0.5197,
+    "ai_story": 0.1012,
+    "cartoon": 0.1518
   },
   "streamers": {
     "CaseOh": 3.0,
-    "Dinah": 0.797,
-    "xQc": 0.532,
-    "IShowSpeed": 0.553,
-    "Kai Cenat": 0.643,
-    "Jynxzi": 0.639,
-    "WoolieVersus": 0.984,
-    "lilypichu": 0.825,
-    "shroud": 0.793,
-    "Tminnzy": 0.793,
-    "Lacy": 0.847,
-    "Hasan": 1.647,
-    "BanksAtkin": 0.793,
-    "AleksLeVO": 0.793,
-    "Asmongold": 1.057,
-    "ohnePixel": 1.057
+    "Dinah": 0.794,
+    "xQc": 0.542,
+    "IShowSpeed": 0.549,
+    "Kai Cenat": 0.64,
+    "Jynxzi": 0.636,
+    "WoolieVersus": 0.968,
+    "lilypichu": 0.826,
+    "shroud": 0.79,
+    "Tminnzy": 0.79,
+    "Lacy": 0.841,
+    "Hasan": 1.397,
+    "BanksAtkin": 0.79,
+    "AleksLeVO": 0.811,
+    "Asmongold": 1.409,
+    "ohnePixel": 0.957,
+    "sashagrey": 1.053
   },
   "trends": {
     "game": {
       "Minecraft": 2.0,
       "Grand Theft Auto VI": 0.5,
-      "Just Chatting": 0.66,
+      "Just Chatting": 0.69,
       "Rainbow Six Siege": 0.5,
       "Grand Theft Auto V": 0.5
     },
     "length": "35s+"
   },
-  "updated": 1795993574.1718888
+  "updated": 1796101263.1822138
 }
