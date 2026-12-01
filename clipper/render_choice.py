@@ -212,7 +212,7 @@ def _overlay(story: dict, total: float, story_end: float, cuts: list, intro_end:
             ev.append(f"Dialogue: 5,{_ts(s)},{_ts(total)},Ov,,0,0,0,,{{\\an4\\move({x0 + 110},{y + 100},110,"
                       f"{y + 100},0,260)\\fs110\\1c{WHITE}\\bord0\\shad0}}{k}")
             ev.append(f"Dialogue: 5,{_ts(s)},{_ts(total)},Ov,,0,0,0,,{{\\an4\\move({x0 + 230},{y + 100},230,"
-                      f"{y + 100},0,260)\\fs{92 if len(opts[k]) <= 14 else 76 if len(opts[k]) <= 19 else 64}\\1c{WHITE}\\bord0\\shad2}}"
+                      f"{y + 100},0,260)\\fs{104 if len(opts[k]) <= 13 else 90 if len(opts[k]) <= 16 else 76 if len(opts[k]) <= 20 else 64}\\1c{WHITE}\\bord0\\shad2}}"
                       f"{opts[k].upper()}")
         cd0 = total - COUNTDOWN
         ev.append(_text(q_start + 1.0, total, W // 2, 1290, "COMMENT A OR B", 92, WHITE,

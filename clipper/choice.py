@@ -41,7 +41,9 @@ STOCK_RULE = (
     "The visuals are REAL stock video found by search. Every scene must show something a camera can film "
     "(an empty road at night, a dark hallway, a forest trail, rain on a window). Nothing supernatural, no "
     "specific people, no gore, no weapons in focus. The 'search' words must be 2 or 3 plain, common nouns a "
-    "stock video site has many clips for, matching exactly what that scene says."
+    "stock video site has many clips for, matching exactly what that scene says. Always include the setting "
+    "word so every clip looks like the same place (\"frozen lake ice\", \"frozen lake shore\", not just \"water\"). "
+    "Never search for people or bodies; show places, objects, weather, vehicles, animals."
 )
 
 
@@ -52,11 +54,15 @@ def _part_rules(part: int, last: int) -> str:
                 "\"survived\" or \"failed\". Do not include options.")
     return ("End on a NEW cliffhanger where you must choose right now between two options. Both must sound "
             "reasonable AND risky, no obvious right answer, so people argue in the comments. Options A and B are "
-            "2 to 4 words each, imperative (\"Open the door\", \"Run to the car\"). Set \"outcome\" to \"\".")
+            "2 to 4 words each, imperative (\"Open the door\", \"Run to the car\"). Each option must make complete "
+            "sense to someone who only reads the card, no vague words like \"it\" or \"there\". "
+            "Set \"outcome\" to \"\".")
 
 
 def _shape(with_hook: bool) -> str:
-    hook = '"hook": "2 to 4 word banner for the top of the screen, e.g. WOULD YOU SURVIVE?",' if with_hook else ""
+    hook = ('"hook": "2 to 4 word banner for the top of the screen that makes people stop scrolling, like '
+            'WOULD YOU SURVIVE? / 99% GET THIS WRONG / ONE CHANCE ONLY / YOU HAVE 5 SECONDS. Never generic '
+            'like WHAT NEXT?",' if with_hook else "")
     return f"""{{
   "title": "under 55 characters, curiosity driven, no lies",
   {hook}
@@ -141,7 +147,9 @@ def validate(data: dict, final: bool) -> dict:
     if final and outcome not in ("survived", "failed"):
         outcome = "survived" if "surviv" in json.dumps(data).lower() else "failed"
     title = _clean(str(data.get("title", "")))[:55] or "What Would You Do?"
-    hook = _clean(str(data.get("hook", "")))[:24].upper() or "WHAT WOULD YOU DO?"
+    hook = _clean(str(data.get("hook", "")))[:24].upper()
+    if not hook or hook.rstrip("?! ") in ("WHAT NEXT", "WHAT NOW", "YOUR MOVE", "WHAT HAPPENS"):
+        hook = "WOULD YOU SURVIVE?"
     tags = [t for t in data.get("hashtags", []) if isinstance(t, str) and t.startswith("#")][:4]
     if "#Shorts" not in tags:
         tags.insert(0, "#Shorts")
