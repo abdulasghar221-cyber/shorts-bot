@@ -123,10 +123,10 @@ jobs:
           tmp=$(mktemp -d)
           cp state/state.json "$tmp/state.json"
           if [ -d previews ]; then cp -r previews "$tmp/previews"; fi
-          git fetch -q origin main
-          git reset -q --hard origin/main
+          git fetch -q origin "$GITHUB_REF_NAME"
+          git reset -q --hard "origin/$GITHUB_REF_NAME"
           cp "$tmp/state.json" state/state.json
           if [ -d "$tmp/previews" ]; then rm -rf previews; cp -r "$tmp/previews" previews; fi
           python -c "import json; json.load(open('state/state.json'))"
           git add state/ previews/ 2>/dev/null || true
-          git diff --staged --quiet || (git commit -m "Update bot state" && git push)
+          git diff --staged --quiet || (git commit -m "Update bot state" && git push origin "HEAD:$GITHUB_REF_NAME")
