@@ -77,6 +77,15 @@ lanes:
     daily_cap: 1
 
   # ---- AI lanes (script, voice and visuals are generated; labeled as synthetic) ----
+  choice:
+    type: choice           # "You Decide": POV story, comments vote A or B, the next part plays the winner
+    enabled: true          # needs a writer key and PIXABAY_API_KEY, like ai_story
+    parts: 3               # part 1 and 2 end on a choice, part 3 ends the story
+    vote_hours: 20         # count the comments this long after a part goes up, then post the next part
+    max_open: 2            # series waiting on votes at once
+    daily_cap: 2           # one follow up plus one new series a day
+    voices: [am_michael, am_fenrir, bm_george, af_heart]
+
   ai_story:
     type: story
     enabled: true          # needs a free writer key (GROQ_API_KEY or GEMINI_API_KEY) and PIXABAY_API_KEY

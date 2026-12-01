@@ -355,3 +355,26 @@ def make_story_metadata(story: dict, base_tags: list[str], lane: str) -> dict:
     ]
     tags = list(dict.fromkeys(base_tags + [t.lstrip("#") for t in tag_line.split()] + [lane, "ai story"]))
     return {"title": full_title, "short_title": title, "description": "\n".join(lines), "tags": tags}
+
+
+def make_choice_metadata(story: dict, base_tags: list[str], lane: str, series: dict | None) -> dict:
+    """'You Decide' parts: the title says which part, the description carries the vote and links back."""
+    part, last = story["part"], story["last"]
+    title = f"{story['title']} (Part {part})"
+    lines = [title, ""]
+    if story.get("options"):
+        lines += [f"Comment A or B. The most voted answer decides Part {part + 1}.",
+                  f"A: {story['options']['A']}", f"B: {story['options']['B']}", ""]
+    if series:
+        for p in series["parts"]:
+            lines.append(f"Part {p['part']}: https://youtube.com/shorts/{p['video']}")
+        lines.append("")
+    if part >= last:
+        lines += ["The end. Would you have done it differently?", ""]
+    lines += [f"Story and voice made with AI. Footage from {story.get('footage') or 'Pixabay'}.", ""]
+    tags_line = " ".join(dict.fromkeys(["#Shorts", "#WhatWouldYouDo", "#YouDecide"]
+                                       + [t for t in story["hashtags"] if t.lower() != "#shorts"][:2]))
+    lines.append(tags_line)
+    tags = list(dict.fromkeys(base_tags + [t.lstrip("#") for t in tags_line.split()]
+                              + [lane, "what would you do", "choose your path", "interactive story"]))
+    return {"title": f"{title} #Shorts"[:100], "short_title": title, "description": "\n".join(lines), "tags": tags}

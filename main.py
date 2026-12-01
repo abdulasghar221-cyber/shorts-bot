@@ -167,7 +167,73 @@ def produce_ranking(lane_name, lane_cfg, cfg, state, ctx):
     return info["path"], meta, False, info["clips"][-1], info
 
 
-PRODUCERS = {"clips": produce_clip, "story": produce_story, "ranking": produce_ranking}
+def produce_choice(lane_name, lane_cfg, cfg, state, ctx):
+    """'You Decide' series: the next part of a series whose votes are in, else a new Part 1."""
+    import random
+
+    from clipper import choice, llm, render_choice, stock
+    from clipper.metadata import make_choice_metadata
+
+    if not stock.available() or not llm.available():
+        print(f"[{lane_name}] needs PIXABAY_API_KEY and a writer key, skipping")
+        return None
+    cap = lane_cfg.get("daily_cap", 2)
+    if st.ai_runs_last_24h(state, lane_name) >= cap and not ctx["dry_run"]:
+        print(f"[{lane_name}] daily cap reached ({cap})")
+        return None
+    last = int(lane_cfg.get("parts", 3))
+    try:
+        series = choice.due(state, lane_cfg.get("vote_hours", 20))
+        if series:
+            prev = series["parts"][-1]
+            if str(prev["video"]).startswith("dry_"):
+                votes = {"A": 41, "B": 97}  # preview only: made up votes, never posted
+            else:
+                votes = choice.count_votes(ctx["yt"], prev["video"], prev["options"])
+            pick = choice.winner(votes)
+            print(f"[{lane_name}] votes on part {prev['part']} of {series['title']!r}: {votes}, going with {pick}")
+            s = choice.next_part(series, pick, votes)
+        else:
+            if len(choice.open_series(state)) >= lane_cfg.get("max_open", 2):
+                print(f"[{lane_name}] {lane_cfg.get('max_open', 2)} series waiting on votes, no new one yet")
+                return None
+            s = choice.first_part(st.recent_titles(state, lane_name), last)
+        print(f"[{lane_name}] part {s['part']}/{s['last']}: {s['title']} ({s['words']} words)")
+        st.record_ai_run(state, lane_name)
+        pool = lane_cfg.get("voices") or ["am_michael"]
+        voice = series.get("voice") if series and series.get("voice") else random.choice(pool)
+        short = render_choice.render(s, {**lane_cfg, "voice": voice},
+                                     ctx["out"] / f"{lane_name}_{abs(hash(s['title'] + str(s['part']))) % 10**8}.mp4",
+                                     cfg["upload"]["max_seconds"])
+        meta = make_choice_metadata(s, cfg["tags"], lane_name, series)
+        return short, meta, True, None, {"layout": "ai", "voice": voice, "duration": s["duration"],
+                                         "choice": {"series": series["id"] if series else None, "story": s,
+                                                    "voice": voice}}
+    except Exception as e:
+        print(f"[{lane_name}] choice video failed, nothing posted: {e}", file=sys.stderr)
+        return None
+
+
+def _record_choice(state: dict, video_id: str, info: dict, dry_run: bool) -> None:
+    from clipper import choice
+
+    c = (info or {}).get("choice")
+    if not c:
+        return
+    if c["series"]:
+        ser = next((x for x in state.get("series", []) if x["id"] == c["series"]), None)
+        if not ser:
+            return
+        choice.add_part(ser, video_id, c["story"])
+    else:
+        choice.start(state, video_id, c["story"])
+        ser = state["series"][-1]
+        ser["voice"] = c["voice"]  # every part keeps the same narrator
+    if dry_run:  # preview: let the next render continue this series right away
+        ser["parts"][-1]["ts"] -= 30 * 3600
+
+
+PRODUCERS = {"clips": produce_clip, "story": produce_story, "ranking": produce_ranking, "choice": produce_choice}
 
 
 def run(args, cfg) -> int:
@@ -211,6 +277,7 @@ def run(args, cfg) -> int:
             print(f"{len(posted)} clips already on the channel" + (f", {len(new)} were missing from state" if new else ""))
         except Exception as e:  # the check is a safety net, state still guards most repeats
             print(f"Could not read our own uploads: {e}")
+    ctx["yt"] = yt
     upload_fails = 0
 
     done = 0
@@ -257,6 +324,7 @@ def run(args, cfg) -> int:
                 })
                 # count it so the next pick rotates lanes in the dry run too
                 st.record_upload(state, f"dry_{done}", lane_name, meta["short_title"], streamer, features)
+                _record_choice(state, f"dry_{done}", info, True)
             else:
                 category = "24" if synthetic else "20"
                 try:
@@ -274,6 +342,7 @@ def run(args, cfg) -> int:
                     continue
                 print(f"[{lane_name}] uploaded {res['url']} ({res['privacy']})")
                 st.record_upload(state, res["id"], lane_name, meta["short_title"], streamer, features)
+                _record_choice(state, res["id"], info, False)
                 from clipper.twitch import moment_keys
                 for c in info.get("clips") or ([clip] if clip else []):
                     st.mark_seen(state, c["id"])  # every clip used, so none is ever posted again

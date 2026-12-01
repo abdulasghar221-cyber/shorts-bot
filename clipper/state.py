@@ -36,6 +36,7 @@ def save(state: dict, path: Path = None) -> None:
     vcut = time.time() - 120 * 86400
     state["videos"] = [v for v in state["videos"] if v["ts"] >= vcut]
     state["ai_runs"] = [r for r in state.get("ai_runs", []) if r["ts"] >= cutoff]
+    state["series"] = [x for x in state.get("series", []) if x["parts"][-1]["ts"] >= cutoff]
     path.write_text(json.dumps(state, indent=2, sort_keys=True))
 
 

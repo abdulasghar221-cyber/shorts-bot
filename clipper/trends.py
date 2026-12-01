@@ -29,6 +29,8 @@ def _title_style(title: str, lane: str) -> str:
         return "ranking"
     if lane in ("ai_story", "cartoon"):
         return "ai story"
+    if lane == "choice":
+        return "you decide"
     if ':' in title and '"' in title:
         return "quote"
     return "statement"
