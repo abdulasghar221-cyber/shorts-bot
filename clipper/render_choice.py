@@ -237,8 +237,8 @@ def _overlay(story: dict, total: float, story_end: float, cuts: list, intro_end:
     return ev
 
 
-def _write_ass(words: list, path: Path, events: list) -> Path:
-    base = captions.write_ass(words, path, W, H, 0.66) if words else None
+def _write_ass(words: list, path: Path, events: list, y_frac: float = 0.66) -> Path:
+    base = captions.write_ass(words, path, W, H, y_frac) if words else None
     if base:
         text = path.read_text(encoding="utf-8")
     else:

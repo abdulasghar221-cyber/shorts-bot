@@ -38,7 +38,7 @@ WEATHER = ["none", "rain", "snow"]
 def _prompt(recent: list) -> str:
     plot, place = random.choice(PLOTS), random.choice(SETTINGS)
     avoid = ("Do NOT repeat or resemble these recent titles:\n- " + "\n- ".join(recent)) if recent else ""
-    return f"""Write one short animated story for YouTube Shorts, told like the viral 3D animated story
+    return f"""Write one short animated story for YouTube Shorts, told like the viral 2D cartoon story
 videos on Instagram: real people, real emotions, a clear beginning, middle and twist ending.
 
 Story idea (make it your own, add specific details): {plot}
@@ -61,21 +61,26 @@ Lines:
 - PG: no violence shown, no romance beyond a hug, nothing sexual, no brands, no real people.
 
 Each shot also has:
-- "shot": what the camera sees, as one vivid image description: who is in frame (by name), what they are
-  doing, their facial expression, where, lighting. One moment, not a sequence. Close ups for emotion.
+- "shot": what the camera sees in a WIDE landscape frame (it is drawn as a 2D cartoon), as one vivid image
+  description: who is in frame (by name), what they are doing, their facial expression, the place with
+  a few concrete objects, the lighting (warm lamp, blue night, sunset...). One moment, not a sequence.
+  Mix wide establishing shots with medium shots; never two near identical shots in a row.
 - "in_frame": list of the character names visible in the shot (can be empty for places or objects).
 - "camera": one of {", ".join(CAMERAS)}.
 - "impact": true only for the 1 to 3 biggest moments (the reveal, the shock). Gives a flash and a boom.
 - "outside": true if the shot is outdoors (rain or snow only shows on outdoor shots).
 
 Story level fields:
-- "hook": 2 to 4 word banner for the top of the screen, like SHE HAD NO IDEA / WAIT FOR IT / HE CHOSE WRONG.
+- "name": the story's name shown big at the top of the screen all video long, 2 to 4 words, max 20
+  characters, like The Midnight Offer / The Last Delivery / Room 404.
+- "hook": 2 to 4 words shown under the name, like She Had No Idea / Wait For It / He Chose Wrong.
 - "mood": one of {", ".join(MOODS)}. "weather": one of {", ".join(WEATHER)}.
 - "ending_question": 3 to 6 words that makes people comment, like WHAT WOULD YOU DO? / WAS SHE RIGHT?
 
 Reply with this JSON shape only:
 {{
   "title": "under 55 characters, curiosity driven, no lies",
+  "name": "...",
   "hook": "...",
   "hashtags": ["#Shorts", "#tag2", "#tag3"],
   "mood": "...",
@@ -125,13 +130,16 @@ def validate(data: dict) -> dict:
             s["impact"] = False
     title = _clean(str(data.get("title", "")))[:55] or "She Had No Idea"
     hook = _clean(str(data.get("hook", "")))[:22].upper() or "WAIT FOR IT"
+    name = " ".join(_clean(str(data.get("name", ""))).split()[:4])[:22].strip().title()
+    if len(name) < 3:
+        name = " ".join(title.split()[:3]).title()
     q = _clean(str(data.get("ending_question", "")))[:30].upper().rstrip("?") + "?"
     if len(q) < 6:
         q = "WHAT WOULD YOU DO?"
     tags = [t for t in data.get("hashtags", []) if isinstance(t, str) and t.startswith("#")][:4]
     if "#Shorts" not in tags:
         tags.insert(0, "#Shorts")
-    return {"title": title, "hook": hook, "hashtags": tags, "cast": cast, "shots": shots, "words": words,
+    return {"title": title, "name": name, "hook": hook, "hashtags": tags, "cast": cast, "shots": shots, "words": words,
             "mood": data.get("mood") if data.get("mood") in MOODS else "tense",
             "weather": data.get("weather") if data.get("weather") in WEATHER else "none",
             "ending_question": q, "format": "animated_story"}
