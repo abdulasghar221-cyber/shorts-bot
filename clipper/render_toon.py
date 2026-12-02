@@ -124,7 +124,7 @@ def render_frames(segments: list, total: float, weather: str, out: Path, seed: i
     wx = Weather(weather, seed)
     proc = subprocess.Popen(
         ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS),
-         "-i", "-", "-vf", "eq=contrast=1.05:saturation=1.08,vignette=angle=PI/5,noise=alls=5:allf=t",
+         "-i", "-", "-vf", "eq=contrast=1.05:saturation=1.08,vignette=angle=PI/5",
          "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", str(out)],
         stdin=subprocess.PIPE)
     n = round(total * FPS)
