@@ -1,39 +1,45 @@
 {
   "weights": {
-    "gta6": 0.0973,
-    "streamers": 0.13,
-    "ranking": 0.5197,
-    "ai_story": 0.1012,
-    "cartoon": 0.1518
+    "gta6": 0.0933,
+    "streamers": 0.0933,
+    "ranking": 0.4568,
+    "choice": 0.1447,
+    "ai_story": 0.0933,
+    "cartoon": 0.1185
   },
   "streamers": {
     "CaseOh": 3.0,
-    "Dinah": 0.794,
-    "xQc": 0.542,
-    "IShowSpeed": 0.549,
-    "Kai Cenat": 0.64,
-    "Jynxzi": 0.636,
-    "WoolieVersus": 0.968,
-    "lilypichu": 0.826,
-    "shroud": 0.79,
-    "Tminnzy": 0.79,
-    "Lacy": 0.841,
-    "Hasan": 1.397,
-    "BanksAtkin": 0.79,
-    "AleksLeVO": 0.811,
-    "Asmongold": 1.409,
-    "ohnePixel": 0.957,
-    "sashagrey": 1.053
+    "Dinah": 0.823,
+    "xQc": 0.481,
+    "IShowSpeed": 0.574,
+    "Kai Cenat": 0.665,
+    "Jynxzi": 0.55,
+    "WoolieVersus": 1.059,
+    "lilypichu": 0.86,
+    "shroud": 0.83,
+    "Tminnzy": 0.817,
+    "Lacy": 0.695,
+    "Hasan": 1.422,
+    "BanksAtkin": 0.817,
+    "AleksLeVO": 0.837,
+    "Asmongold": 1.416,
+    "ohnePixel": 0.967,
+    "sashagrey": 0.896,
+    "ironmouse": 1.17,
+    "yourragegaming": 0.817,
+    "CohhCarnage": 1.089,
+    "Loserfruit": 1.089
   },
   "trends": {
     "game": {
       "Minecraft": 2.0,
       "Grand Theft Auto VI": 0.5,
-      "Just Chatting": 0.69,
+      "Just Chatting": 0.5,
       "Rainbow Six Siege": 0.5,
-      "Grand Theft Auto V": 0.5
+      "Grand Theft Auto V": 0.5,
+      "Last Bake": 0.5
     },
     "length": "35s+"
   },
-  "updated": 1796101263.1822138
+  "updated": 1796215156.7832837
 }
