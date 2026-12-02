@@ -233,7 +233,40 @@ def _record_choice(state: dict, video_id: str, info: dict, dry_run: bool) -> Non
         ser["parts"][-1]["ts"] -= 30 * 3600
 
 
-PRODUCERS = {"clips": produce_clip, "story": produce_story, "ranking": produce_ranking, "choice": produce_choice}
+def produce_toon(lane_name, lane_cfg, cfg, state, ctx):
+    """AI animated story with people: fixed cast, narrator plus character voices, moving shots."""
+    import random
+
+    from clipper import imagegen, llm, render_toon, toon
+
+    if not imagegen.available() or not llm.available():
+        print(f"[{lane_name}] needs CF_ACCOUNT_ID + CF_API_TOKEN (free Cloudflare) and a writer key, skipping")
+        return None
+    cap = lane_cfg.get("daily_cap", 2)
+    if st.ai_runs_last_24h(state, lane_name) >= cap and not ctx["dry_run"]:
+        print(f"[{lane_name}] daily cap reached ({cap})")
+        return None
+    try:
+        s = toon.generate(st.recent_titles(state, lane_name))
+        print(f"[{lane_name}] story: {s['title']} ({len(s['shots'])} shots, {s['words']} words, "
+              f"cast {', '.join(c['name'] for c in s['cast'])})")
+        st.record_ai_run(state, lane_name)
+        pool = lane_cfg.get("voices") or ["bm_george"]
+        last = state.setdefault("last_voice", {}).get(lane_name)
+        voice = random.choice([v for v in pool if v != last] or pool)
+        short = render_toon.render(s, {**lane_cfg, "voice": voice},
+                                   ctx["out"] / f"{lane_name}_{abs(hash(s['title'])) % 10**8}.mp4",
+                                   cfg["upload"]["max_seconds"])
+        meta = make_story_metadata(s, cfg["tags"], lane_name)
+        state["last_voice"][lane_name] = voice
+        return short, meta, True, None, {"layout": "ai", "voice": voice, "duration": s["duration"]}
+    except Exception as e:
+        print(f"[{lane_name}] animated story failed, nothing posted: {e}", file=sys.stderr)
+        return None
+
+
+PRODUCERS = {"clips": produce_clip, "story": produce_story, "ranking": produce_ranking, "choice": produce_choice,
+             "toon": produce_toon}
 
 
 def run(args, cfg) -> int:

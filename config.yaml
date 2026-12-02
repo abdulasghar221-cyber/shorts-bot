@@ -86,6 +86,12 @@ lanes:
     daily_cap: 2           # one follow up plus one new series a day
     voices: [am_michael, am_fenrir, bm_george, af_heart]
 
+  toon:
+    type: toon             # AI animated story with people: fixed cast, narrator + character voices, twist ending
+    enabled: true          # needs CF_ACCOUNT_ID + CF_API_TOKEN (free Cloudflare Workers AI) and a writer key
+    daily_cap: 2
+    voices: [bm_george, am_michael, af_heart, bf_emma]   # narrator; characters get their own voices
+
   ai_story:
     type: story
     enabled: true          # needs a free writer key (GROQ_API_KEY or GEMINI_API_KEY) and PIXABAY_API_KEY
