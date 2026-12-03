@@ -93,7 +93,16 @@ def _moment(info: dict, s: float, e: float, v: float, lane_cfg: dict, program: d
 def _candidates(lane_cfg: dict) -> list[tuple[dict, dict | None]]:
     """(flat video entry, program or None) to look at, most viewed first."""
     out = []
-    if lane_cfg.get("mode") == "program":
+    if lane_cfg.get("mode") != "program" and lane_cfg.get("channels"):
+        # official show channels only: a reupload channel can mark someone else's show CC, which
+        # gives no real permission. Each episode's own license is still checked later.
+        for url in lane_cfg["channels"]:
+            url = url.rstrip("/") + ("" if url.rstrip("/").endswith("/videos") else "/videos")
+            try:
+                out += [(e, None) for e in _flat(url, lane_cfg.get("per_channel", 15))]
+            except Exception as ex:
+                print(f"Channel {url} failed: {str(ex)[:100]}")
+    elif lane_cfg.get("mode") == "program":
         for p in lane_cfg.get("programs") or []:
             url = p.get("channel", "").rstrip("/")
             if not url:

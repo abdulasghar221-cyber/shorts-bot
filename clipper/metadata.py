@@ -397,6 +397,11 @@ PODCAST_EXAMPLES = [
 ]
 
 
+PODCAST_WORDS = set("""why how truth secret secrets real reason reasons difference explains explain explained
+breaks down honest brutally advice lesson lessons mistake mistakes habit habits most people everyone nobody
+great good bad best worst keep keeps never always truly finally hard simple""".split())
+
+
 def _podcast_prompt(clip: dict, transcript: str, peak_line: str) -> str:
     return (
         "You title YouTube Shorts for a podcast clip channel.\n\n"
@@ -430,19 +435,23 @@ def podcast_title(clip: dict, transcript: str = "", peak_line: str = "") -> tupl
     for cand in cands:
         title = finish(cand)
         bad = problems(title, "")
-        made_up = ungrounded(title, "", sources)
-        if made_up:
+        # podcast titles name the idea ("Why Comedians Keep Failing"), so a couple of theme words
+        # are fine; more than that means the title is about something else
+        made_up = [w for w in ungrounded(title, "", sources) if w.lower() not in PODCAST_WORDS]
+        if len(made_up) > 2:
             bad.append(f"not in the clip: {' '.join(made_up)}")
         if not bad:
             return title, "ai"
         print(f"title rejected ({', '.join(bad)}): {title!r}")
     # rules: a quote from the clip, else the episode title
-    quote = re.sub(r"[^\w' !?]", "", _clean(peak_line or transcript)).split()
-    if len(quote) >= 4:
+    quote = re.sub(r"[^\w' !?]", "", _clean(peak_line or transcript)).split()[:8]
+    if len(quote) >= 4 and len({w.lower() for w in quote}) >= 0.75 * len(quote):  # not "really really really"
         cand = finish(f'"{_title_case(" ".join(quote[:8]))}"')
         if not problems(cand, ""):
             return cand, "rules"
     ep = re.sub(r"[|:].*$", "", _clean(clip.get("title", ""))).strip()
+    if sum(ch.isupper() for ch in ep) > 0.6 * max(1, sum(ch.isalpha() for ch in ep)):
+        ep = _title_case(ep)  # "GTA VI IS BIGGER THAN THE WORLD CUP" -> "GTA Vi Is Bigger Than the World Cup"
     if 16 <= len(ep) <= 60 and not problems(finish(ep), ""):
         return finish(ep), "rules"
     return finish(f"{clip['streamer'][:40]} Said This On The Podcast"), "rules"

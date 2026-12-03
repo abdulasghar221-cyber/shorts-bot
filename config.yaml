@@ -89,14 +89,13 @@ lanes:
     source: youtube
     mode: creative_commons # ONLY videos whose YouTube license says Creative Commons (CC BY: reuse with credit)
     enabled: true
-    searches:
-      - podcast
-      - podcast interview
-      - comedy podcast
-      - business podcast
-      - motivation podcast
-    per_search: 20
-    min_views: 50000
+    channels:              # official show channels only (reupload channels can fake a CC license)
+      - https://www.youtube.com/channel/UChnbMXHvx7ttObiOWxaE9ow   # Neal Brennan (Blocks podcast)
+      - https://www.youtube.com/channel/UCq0hKkwnW5Cw1wQqu455WrA   # Mind Pump Show
+      - https://www.youtube.com/channel/UCtxo0nTZjzlKJq5-vJq6s6g   # The Dr. Gundry Podcast
+      - https://www.youtube.com/channel/UC9pQOZJsjiX7UMc_UZFjpLg   # Brilliant Idiots
+    per_channel: 15
+    min_views: 20000
     min_minutes: 20
     max_lookups: 10        # episodes checked per run (license + most replayed graph)
     moments_per_episode: 2
