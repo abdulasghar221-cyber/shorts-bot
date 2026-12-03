@@ -41,6 +41,7 @@ def transcribe(audio, hint: str = "") -> tuple[list[dict], str]:
 
 
 def _clean_word(t: str) -> str:
+    t = t.replace("’", "'").replace("‘", "'").replace("ʼ", "'")  # curly apostrophes (I’VE)
     return re.sub(r"[^\w'!?]", "", t).upper()
 
 

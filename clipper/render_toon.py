@@ -48,9 +48,14 @@ def cast_voices(cast: list, narrator: str, rng: random.Random) -> dict:
     return out
 
 
+NO_TEXT = ("Absolutely no text, letters, words or numbers anywhere in the picture: signs, posters, name tags "
+           "and screens are blank. No glow or light effects on people or clothes.")
+
+
 def image_prompt(shot: dict, cast: list) -> str:
     looks = {c["name"]: c["look"] for c in cast}
-    who = " ".join(f"{n}: {looks[n]}." for n in shot["in_frame"] if n in looks)
+    who = " ".join(f"{n} wears exactly this outfit, same colors as the reference: {looks[n]}."
+                   for n in shot["in_frame"] if n in looks)
     return f"{shot['shot']} {who}".strip()
 
 
@@ -264,10 +269,12 @@ POP = "\\fad(0,200)\\fscx70\\fscy70\\t(0,200,\\fscx100\\fscy100)"
 
 
 def overlay(story: dict, total: float, end_at: float) -> list:
-    name, hook = story["name"], story["hook"].title()
+    name = story["name"]
+    hook = " ".join(w[:1].upper() + w[1:].lower() for w in story["hook"].split())  # .title() gives Don'T
     ev = [_text(0, end_at, W // 2, 290, name, 136 if len(name) <= 15 else 112 if len(name) <= 19 else 92,
                 WHITE, POP, layer=5, bord=9),
-          _text(0.15, end_at, W // 2, 430, hook, 120 if len(hook) <= 13 else 96, ORANGE, POP, layer=5, bord=8)]
+          _text(0.15, end_at, W // 2, 430, hook, 120 if len(hook) <= 13 else 96 if len(hook) <= 19 else 78,
+                ORANGE, POP, layer=5, bord=8)]
     q = story["ending_question"]
     ev.append(_box(end_at, total, 70, CARD_Y + 170, W - 140, 380, BLACK, "30", "\\fad(200,0)", layer=6))
     ev.append(_text(end_at, total, W // 2, CARD_Y + 310, q, 96 if len(q) <= 18 else 78, YEL,
@@ -312,13 +319,13 @@ def render(story: dict, lane_cfg: dict, out: Path, max_seconds: int = 59, images
             p = idir / f"cast_{c['name']}.jpg"
             if not p.exists():
                 imagegen.make(f"Character design, waist up, facing the camera, plain soft background. "
-                              f"{c['name']}: {c['look']}. Style: {STYLE}. No text.", p, img_seed, w=832, h=1024)
+                              f"{c['name']}: {c['look']}. Style: {STYLE}. {NO_TEXT}", p, img_seed, w=832, h=1024)
             refs[c["name"]] = p
         imgs, bgs = [], []
         for i, sh in enumerate(shots):
             p = idir / f"shot{i}.jpg"
             if not p.exists():
-                imagegen.make(f"{image_prompt(sh, story['cast'])}. Style: {STYLE}. No text, no letters.", p,
+                imagegen.make(f"{image_prompt(sh, story['cast'])}. Style: {STYLE}. {NO_TEXT}", p,
                               img_seed + i, refs=[refs[n] for n in sh["in_frame"] if n in refs],
                               w=IMG_W, h=IMG_H)
             im = cv2.imread(str(p))

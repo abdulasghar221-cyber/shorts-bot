@@ -65,6 +65,9 @@ Each shot also has:
   description: who is in frame (by name), what they are doing, their facial expression, the place with
   a few concrete objects, the lighting (warm lamp, blue night, sunset...). One moment, not a sequence.
   Mix wide establishing shots with medium shots; never two near identical shots in a row.
+  The picture can't show written words, so never mention signs, posters, name tags, labels, screens or
+  logos. Characters always wear their one outfit from "look" (never say they change clothes). No glowing,
+  magic or light effects on people; show feelings with the face and body.
 - "in_frame": list of the character names visible in the shot (can be empty for places or objects).
 - "camera": one of {", ".join(CAMERAS)}.
 - "impact": true only for the 1 to 3 biggest moments (the reveal, the shock). Gives a flash and a boom.
@@ -73,7 +76,8 @@ Each shot also has:
 Story level fields:
 - "name": the story's name shown big at the top of the screen all video long, 2 to 4 words, max 20
   characters, like The Midnight Offer / The Last Delivery / Room 404.
-- "hook": 2 to 4 words shown under the name, like She Had No Idea / Wait For It / He Chose Wrong.
+- "hook": 2 to 5 words shown under the name, a natural English teaser a person would really say, like
+  She Had No Idea / Wait For It / Watch His Face / He Picked The Wrong Girl. Never broken grammar.
 - "mood": one of {", ".join(MOODS)}. "weather": one of {", ".join(WEATHER)}.
 - "ending_question": 3 to 6 words that makes people comment, like WHAT WOULD YOU DO? / WAS SHE RIGHT?
 
@@ -129,7 +133,9 @@ def validate(data: dict) -> dict:
         for s in shots[:-2]:
             s["impact"] = False
     title = _clean(str(data.get("title", "")))[:55] or "She Had No Idea"
-    hook = _clean(str(data.get("hook", "")))[:22].upper() or "WAIT FOR IT"
+    hook = " ".join(_clean(str(data.get("hook", ""))).replace("’", "'").split()).upper()
+    if not hook or len(hook) > 28 or len(hook.split()) > 5:  # cutting it would leave broken grammar
+        hook = "WAIT FOR IT"
     name = " ".join(_clean(str(data.get("name", ""))).split()[:4])[:22].strip().title()
     if len(name) < 3:
         name = " ".join(title.split()[:3]).title()
