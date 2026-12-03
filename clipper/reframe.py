@@ -263,6 +263,24 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
     W, H = a.get("W", 1920), a.get("H", 1080)
     k = out_w / 1080  # layout numbers below were tuned at 1080 wide
 
+    if a.get("force") == "podcast":
+        # podcasts cut between cameras and often show two people: keep a 4:3 middle of the shot,
+        # framed above center on a blurred fill (show name above it, captions below it)
+        pw = min(W, H * 4 / 3)
+        pw_, ph_, px_, py_ = _clamp_rect((W - pw) / 2, 0, pw, H, W, H)
+        panel_h = even(out_w * ph_ / pw_)
+        top = even(500 * k)
+        g = (
+            f"[base]crop={pw_}:{ph_}:{px_}:{py_},split=2[f][b];"
+            f"[b]scale={out_w}:{out_h}:force_original_aspect_ratio=increase,crop={out_w}:{out_h},"
+            f"boxblur=28:2,eq=brightness=-0.18,setsar=1[bg];"
+            f"[f]{CLEAN},{_up(out_w, panel_h, 0.6)}[fg];"
+            f"[bg][fg]overlay=0:{top}[w0];"
+            + zoom_filter("w0", "v0", out_w, out_h, fps, 0.5, (top + panel_h / 2) / out_h, punches)
+        )
+        return {"graph": g, "caption_y": (top + panel_h + 150 * k) / out_h, "mode": "podcast",
+                "label_y": top - 110 * k}
+
     if mode == "stack":
         fx, fy, fw = a["face_x"], a["face_y"], a["face_w"]
         box = a.get("cam_box")

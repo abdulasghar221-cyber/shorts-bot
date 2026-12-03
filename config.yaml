@@ -67,6 +67,56 @@ lanes:
     max_clip_seconds: 60
     language: en
 
+  kick:
+    type: clips
+    source: kick           # Kick clips, credited and linked like Twitch. Gambling streams are never used
+    enabled: false         # off: Kick's video servers block automated downloads (3 Dec 2026), and we do not
+                           # get around that. The clip list works, so this can come back if Kick allows it
+    streamers:
+      - xqc
+      - adinross
+      - iceposeidon
+      - n3on
+      - destiny
+    lookback_hours: 72
+    min_views: 300
+    min_clip_seconds: 15
+    max_clip_seconds: 60
+    language: en
+
+  podcasts:
+    type: clips
+    source: youtube
+    mode: creative_commons # ONLY videos whose YouTube license says Creative Commons (CC BY: reuse with credit)
+    enabled: true
+    searches:
+      - podcast
+      - podcast interview
+      - comedy podcast
+      - business podcast
+      - motivation podcast
+    per_search: 20
+    min_views: 50000
+    min_minutes: 20
+    max_lookups: 10        # episodes checked per run (license + most replayed graph)
+    moments_per_episode: 2
+
+  programs:
+    type: clips
+    source: youtube
+    mode: program          # creators who pay for clips and gave permission; you join, then list them here
+    enabled: false         # turn on after adding at least one program below
+    programs: []
+    # - name: Show Name
+    #   channel: https://www.youtube.com/@ShowHandle
+    #   credit: "the exact credit line the program asks for"
+    #   hashtags: ["#ShowName"]
+    per_channel: 12
+    min_views: 0
+    min_minutes: 10
+    max_lookups: 10
+    moments_per_episode: 2
+
   ranking:
     type: ranking          # "Ranking X's Top Moments This Week": 4 best moments counted down
     enabled: true
@@ -89,7 +139,7 @@ lanes:
   toon:
     type: toon             # AI animated story with people: fixed cast, narrator + character voices, twist ending
     enabled: true          # needs CF_ACCOUNT_ID + CF_API_TOKEN (free Cloudflare Workers AI) and a writer key
-    daily_cap: 2
+    daily_cap: 1           # one story uses nearly all of Cloudflare's 10,000 free daily units
     voices: [bm_george, am_michael, af_heart, bf_emma]   # narrator; characters get their own voices
 
   ai_story:

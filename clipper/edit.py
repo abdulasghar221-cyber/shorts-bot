@@ -66,6 +66,8 @@ def render_short(
     extra_text: str = "",
     fps_out: float | None = None,
     target_seconds: float = 34.0,
+    layout: str = "",
+    label: str = "",
 ) -> dict:
     """Render the Short. Raises SkipClip if the clip should never be posted.
     Returns facts about the edit (used for titles and the preview report)."""
@@ -103,6 +105,8 @@ def render_short(
     out_len = analyze.kept_length(segs)
 
     vis = reframe.analyze(src)
+    if layout:
+        vis["force"] = layout  # e.g. "podcast": framed shot instead of a face crop
     if vis.get("static"):
         raise SkipClip(f"static or black screen (change {vis.get('change')}, dark {vis.get('dark')})")
     if vis.get("game_static", 0) > 0.4:
@@ -136,6 +140,8 @@ def render_short(
         ass = None
         if out_words and not burned:
             ass = captions.write_ass(out_words, tdir / "caps.ass", width, height, lay["caption_y"])
+            if ass and label and lay.get("label_y"):
+                captions.add_label(ass, label, width, int(lay["label_y"]))
         sel = analyze.select_expr(segs)
         graph = (
             f"[0:v]fps={fps:g},select='{sel}',setpts=N/{fps:g}/TB[base];"

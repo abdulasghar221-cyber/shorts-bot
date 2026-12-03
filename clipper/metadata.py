@@ -19,6 +19,7 @@ NAMES = {
     "ishowspeed": "IShowSpeed", "kaicenat": "Kai Cenat", "jynxzi": "Jynxzi", "caseoh_": "CaseOh",
     "zackrawrr": "Asmongold", "asmongold": "Asmongold", "xqc": "xQc", "hasanabi": "Hasan",
     "stableronaldo": "Stable Ronaldo", "lacy": "Lacy", "sketch": "Sketch",
+    "adinross": "Adin Ross", "iceposeidon": "Ice Poseidon", "n3on": "N3on", "destiny": "Destiny",
 }
 # other ways people (and Whisper) write the same names; used to check the title starts right
 ALIASES = {
@@ -28,7 +29,8 @@ ALIASES = {
 HASHTAG = {
     "IShowSpeed": "#IShowSpeed", "Kai Cenat": "#KaiCenat", "Jynxzi": "#Jynxzi", "CaseOh": "#CaseOh",
     "Asmongold": "#Asmongold", "xQc": "#xQc", "Hasan": "#HasanAbi", "Stable Ronaldo": "#StableRonaldo",
-    "Lacy": "#Lacy", "Sketch": "#Sketch",
+    "Lacy": "#Lacy", "Sketch": "#Sketch", "Adin Ross": "#AdinRoss", "Ice Poseidon": "#IcePoseidon",
+    "N3on": "#N3on", "Destiny": "#Destiny",
 }
 SPECIAL_TAGS = {"grand theft auto vi": ["#GTA6"], "grand theft auto v": ["#GTA5"], "just chatting": []}
 EMOJIS = ["😭", "😂", "💀", "😳", "👀", "🔥", "🤣", "😱", "🗿"]
@@ -296,6 +298,7 @@ def best_title(clip: dict, transcript: str = "", peak_line: str = "") -> tuple[s
 # YouTube ignores every hashtag if there are more than 15, so we stay at 8 or fewer.
 POPULAR = {
     "clips": ["#Shorts", "#Streamer", "#FunnyMoments", "#Gaming", "#Viral"],
+    "podcast": ["#Shorts", "#PodcastClips", "#Motivation", "#Viral"],
     "ranking": ["#Shorts", "#Streamer", "#FunnyMoments", "#Gaming", "#Viral"],
     "real_facts": ["#Shorts", "#Facts", "#DidYouKnow", "#Science", "#Viral"],
     "weird_history": ["#Shorts", "#History", "#DidYouKnow", "#Facts", "#Viral"],
@@ -319,23 +322,27 @@ def hashtag_line(specific: list[str], kind: str, limit: int = 8) -> str:
 
 
 def make_metadata(clip: dict, base_tags: list[str], transcript: str = "", peak_line: str = "") -> dict:
+    if clip.get("platform") == "youtube":
+        return make_podcast_metadata(clip, base_tags, transcript, peak_line)
     clip = {**clip, "streamer": pretty_name(clip)}
     title, source = best_title(clip, transcript, peak_line)
     name = clip["streamer"]
+    kick = clip.get("platform") == "kick"
     tags_line = [HASHTAG.get(name, "#" + re.sub(r"[^A-Za-z0-9]", "", name))]
     tags_line += game_hashtags(clip.get("game_name", ""))[:1]
-    tags_line += ["#Twitch"]
+    tags_line += ["#Kick" if kick else "#Twitch"]
     plain, _ = _split_emojis(title)
+    live = f"https://kick.com/{clip['streamer_login']}" if kick else f"https://twitch.tv/{clip['streamer_login']}"
     lines = [
         plain,
         "",
-        f"Clip from {name}'s Twitch stream. Watch live: https://twitch.tv/{clip['streamer_login']}",
+        f"Clip from {name}'s {'Kick' if kick else 'Twitch'} stream. Watch live: {live}",
         f"Original clip: {clip['url']}",
         "",
         hashtag_line(tags_line[:3], "clips"),
     ]
     extra = [name, f"{name} clips"] + ([clip["game_name"]] if clip.get("game_name") else []) + [
-        "streamer", "funny moments", "gaming", "twitch clips"]
+        "streamer", "funny moments", "gaming", "kick clips" if kick else "twitch clips"]
     tags = list(dict.fromkeys(base_tags + extra))
     return {"title": title[:100], "short_title": title, "description": "\n".join(lines), "tags": tags,
             "title_source": source}
@@ -378,3 +385,83 @@ def make_choice_metadata(story: dict, base_tags: list[str], lane: str, series: d
     tags = list(dict.fromkeys(base_tags + [t.lstrip("#") for t in tags_line.split()]
                               + [lane, "what would you do", "choose your path", "interactive story"]))
     return {"title": f"{title} #Shorts"[:100], "short_title": title, "description": "\n".join(lines), "tags": tags}
+
+
+# ---- podcast clips (YouTube, Creative Commons or a clipping program) -----------------------------
+PODCAST_EXAMPLES = [
+    "Self Esteem Expert Explains Why You Feel Stuck 😳",
+    "Neal Brennan Gets Brutally Honest About Fame 💀",
+    "He Lost Everything Then Did This 👀",
+    "Doctor Reveals The Morning Habit Ruining Your Sleep 😳",
+    "Comedian Roasts His Own Family On The Podcast 😂",
+]
+
+
+def _podcast_prompt(clip: dict, transcript: str, peak_line: str) -> str:
+    return (
+        "You title YouTube Shorts for a podcast clip channel.\n\n"
+        f"Podcast: {clip['streamer']}\n"
+        f"Full episode title: {clip['title']!r}\n"
+        f"Everything said in the clip (auto transcript, may have errors): {transcript[:900]!r}\n"
+        f"Line said at the loudest moment: {peak_line!r}\n\n"
+        "Titles in the style that gets views:\n- " + "\n- ".join(PODCAST_EXAMPLES) + "\n\n"
+        "Write 5 different titles for THIS clip:\n"
+        "- a curiosity hook about the one idea or story in the clip; name the guest or show only if the "
+        "episode title names them\n"
+        "- only claim what the transcript and episode title show; never invent people, events or numbers\n"
+        "- 30 to 60 characters, Title Case, end with 1 or 2 of these emojis: " + " ".join(EMOJIS) + "\n"
+        "- no hashtags, no dashes or hyphens, no quotes around the whole title, not all caps, no swear words\n"
+        "- no vague bait like 'you won't believe' or 'insane moment'\n\n"
+        'Reply with JSON only: {"titles": ["...", "...", "...", "...", "..."]}'
+    )
+
+
+def podcast_title(clip: dict, transcript: str = "", peak_line: str = "") -> tuple[str, str]:
+    sources = " ".join([clip.get("title", ""), clip.get("streamer", ""), transcript, peak_line])
+    try:
+        from . import llm
+
+        raw = llm.complete(_podcast_prompt(clip, transcript, peak_line), max_tokens=400)
+        m = re.search(r"\{.*\}", raw or "", re.S)
+        cands = [str(t) for t in json.loads(m.group(0))["titles"]][:8] if m else []
+    except Exception as e:
+        print(f"AI titles failed, using rules: {e}")
+        cands = []
+    for cand in cands:
+        title = finish(cand)
+        bad = problems(title, "")
+        made_up = ungrounded(title, "", sources)
+        if made_up:
+            bad.append(f"not in the clip: {' '.join(made_up)}")
+        if not bad:
+            return title, "ai"
+        print(f"title rejected ({', '.join(bad)}): {title!r}")
+    # rules: a quote from the clip, else the episode title
+    quote = re.sub(r"[^\w' !?]", "", _clean(peak_line or transcript)).split()
+    if len(quote) >= 4:
+        cand = finish(f'"{_title_case(" ".join(quote[:8]))}"')
+        if not problems(cand, ""):
+            return cand, "rules"
+    ep = re.sub(r"[|:].*$", "", _clean(clip.get("title", ""))).strip()
+    if 16 <= len(ep) <= 60 and not problems(finish(ep), ""):
+        return finish(ep), "rules"
+    return finish(f"{clip['streamer'][:40]} Said This On The Podcast"), "rules"
+
+
+def make_podcast_metadata(clip: dict, base_tags: list[str], transcript: str = "", peak_line: str = "") -> dict:
+    show = clip["streamer"]
+    title, source = podcast_title(clip, transcript, peak_line)
+    plain, _ = _split_emojis(title)
+    prog = clip.get("program") or {}
+    if prog:
+        credit = [prog.get("credit") or f"Official clip from the {show} clipping program."]
+    else:
+        credit = [f"Used under the Creative Commons Attribution license (CC BY). Credit: {show}"
+                  + (f" ({clip['channel_url']})" if clip.get("channel_url") else "")]
+    show_tag = "#" + re.sub(r"[^A-Za-z0-9]", "", show)[:30]
+    specific = [t for t in (prog.get("hashtags") or [])][:2] or [show_tag]
+    lines = [plain, "", f"Clip from {show}: {_clean(clip['title'])}", f"Full episode: {clip['url']}", *credit, "",
+             hashtag_line((specific + ["#Podcast"])[:3], "podcast")]
+    tags = list(dict.fromkeys(base_tags + [show, f"{show} clips", "podcast", "podcast clips", "interview"]))
+    return {"title": title[:100], "short_title": title, "description": "\n".join(lines), "tags": tags,
+            "title_source": source, "category": "22"}

@@ -2,8 +2,9 @@
 import argparse
 import json
 import shutil
-import time
+import re
 import sys
+import time
 import tempfile
 from pathlib import Path
 
@@ -47,10 +48,18 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
     if "clips" not in ctx:
         ctx["clips"] = {}
     if lane_name not in ctx["clips"]:
+        source = lane_cfg.get("source", "twitch")
         try:
-            found = ctx["twitch"]().find_clips(lane_cfg, cfg.get("blocklist", []))
+            if source == "kick":
+                from clipper import kick
+                found = kick.find_clips(lane_cfg, cfg.get("blocklist", []))
+            elif source == "youtube":
+                from clipper import podcasts
+                found = podcasts.find_moments(lane_cfg, cfg.get("blocklist", []))
+            else:
+                found = ctx["twitch"]().find_clips(lane_cfg, cfg.get("blocklist", []))
         except Exception as e:
-            print(f"[{lane_name}] Twitch failed, skipping lane this run: {e}", file=sys.stderr)
+            print(f"[{lane_name}] {source} failed, skipping lane this run: {e}", file=sys.stderr)
             ctx["clips"][lane_name] = []
             return None
         fresh = [
@@ -73,12 +82,20 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
         print(f"[{lane_name}] trying {clip['id']} {pretty_name(clip)} {clip['views']} views "
               f"{clip['duration']:.0f}s: {clip['title']!r}")
         try:
-            src = download_clip(clip["url"], ctx["work"], clip["id"], clip)
+            podcast = clip.get("platform") == "youtube"
+            if podcast:
+                from clipper import podcasts
+                src = podcasts.download_section(clip, ctx["work"])
+            else:
+                src = download_clip(clip["url"], ctx["work"], clip["id"], clip)
             info = render_short(
                 src, ctx["out"] / f"{lane_name}_{clip['id']}.mp4", v["width"], v["height"],
                 cfg["upload"]["max_seconds"], v.get("min_seconds", 12), v["loudness_normalize"],
-                hint=f"{pretty_name(clip)}, {NAME_HINT}", extra_text=clip["title"],
+                hint=f"{pretty_name(clip)}, {NAME_HINT}",
+                # "Episode 289" is how podcasts name uploads, not a sign of watching someone's show
+                extra_text=re.sub(r"\bepisodes?\b", "", clip["title"], flags=re.I) if podcast else clip["title"],
                 target_seconds=LENGTH_TARGET.get(st.load_trend_weights().get("length", ""), 34.0),
+                layout="podcast" if podcast else "", label=pretty_name(clip) if podcast else "",
             )
             meta = make_metadata(clip, cfg["tags"], info["transcript"], info["peak_line"])
             return info["path"], meta, False, clip, info
@@ -359,7 +376,7 @@ def run(args, cfg) -> int:
                 st.record_upload(state, f"dry_{done}", lane_name, meta["short_title"], streamer, features)
                 _record_choice(state, f"dry_{done}", info, True)
             else:
-                category = "24" if synthetic else "20"
+                category = meta.get("category") or ("24" if synthetic else "20")
                 try:
                     res = upload_video(yt, short, meta, up["privacy"], synthetic=synthetic, category=category)
                 except Exception as e:
