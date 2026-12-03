@@ -3,7 +3,9 @@
 Cloudflare Workers AI (CF_ACCOUNT_ID + CF_API_TOKEN, free account, 10,000 free units a day, no card):
   @cf/black-forest-labs/flux-2-klein-9b   multipart form (prompt, width, height, seed, input_image_0..),
                                           takes reference pictures, so a character keeps the same face
-  @cf/black-forest-labs/flux-1-schnell    JSON {prompt, steps, seed}, square only (fallback)
+  @cf/black-forest-labs/flux-1-schnell    JSON {prompt, steps} (no seed), square only (fallback)
+One animated story (2 portraits + about 12 shots on flux-2-klein) uses nearly all 10,000 free
+units, so the free plan makes 1 story a day; the units reset at 00:00 UTC.
   Both answer {"result": {"image": "<base64>"}}.
 POLLINATIONS_API_KEY (enter.pollinations.ai) is the second choice. The keyless Pollinations tier now
 returns small, watermarked photos, so it is never used here: no key, no animated story.
@@ -56,7 +58,7 @@ def _cf_flux2(prompt: str, w: int, h: int, seed: int, refs: list) -> bytes:
 
 def _cf_schnell(prompt: str, seed: int) -> bytes:
     r = requests.post(_cf_url("flux-1-schnell"), headers=_cf_headers(), timeout=180,
-                      json={"prompt": prompt[:2000], "steps": 8, "seed": seed})
+                      json={"prompt": prompt[:2000], "steps": 8})  # this model rejects a seed
     return _decode(r)
 
 
@@ -95,6 +97,8 @@ def make(prompt: str, out: Path, seed: int, refs: list | None = None, w: int = 8
                 return out
             except Exception as e:
                 errors.append(f"{name}: {e}")
+                if "daily free allocation" in str(e):  # nothing left today on any Cloudflare model
+                    raise RuntimeError("Cloudflare free units used up for today (reset 00:00 UTC)")
                 if "429" in str(e):
                     time.sleep(10 * (attempt + 1))
                     continue
