@@ -1,39 +1,44 @@
 {
   "weights": {
-    "gta6": 0.0919,
-    "streamers": 0.0919,
-    "ranking": 0.515,
-    "choice": 0.0919,
-    "ai_story": 0.0919,
-    "cartoon": 0.1176
+    "gta6": 0.0911,
+    "streamers": 0.0911,
+    "ranking": 0.5215,
+    "choice": 0.0911,
+    "ai_story": 0.0911,
+    "cartoon": 0.1142
   },
   "streamers": {
     "CaseOh": 3.0,
-    "Dinah": 0.823,
-    "xQc": 0.48,
-    "IShowSpeed": 0.495,
+    "Dinah": 0.835,
+    "xQc": 0.426,
+    "IShowSpeed": 0.504,
     "Kai Cenat": 0.607,
-    "Jynxzi": 0.55,
-    "WoolieVersus": 1.097,
-    "lilypichu": 0.874,
-    "shroud": 0.882,
-    "Tminnzy": 0.816,
-    "Lacy": 0.691,
-    "Hasan": 1.374,
-    "BanksAtkin": 0.816,
-    "AleksLeVO": 0.834,
-    "Asmongold": 1.398,
-    "ohnePixel": 0.944,
-    "sashagrey": 0.94,
-    "ironmouse": 1.048,
-    "yourragegaming": 0.816,
-    "CohhCarnage": 0.816,
-    "Loserfruit": 0.894,
-    "PunkCafe": 0.816,
-    "SypherPK": 1.089,
-    "Swagg": 1.089,
-    "PatStaresAt": 1.089,
-    "MissMikkaa": 1.089
+    "Jynxzi": 0.487,
+    "WoolieVersus": 1.146,
+    "lilypichu": 0.888,
+    "shroud": 0.895,
+    "Tminnzy": 0.828,
+    "Lacy": 0.7,
+    "Hasan": 1.105,
+    "BanksAtkin": 0.828,
+    "AleksLeVO": 0.845,
+    "Asmongold": 1.4,
+    "ohnePixel": 0.953,
+    "sashagrey": 0.944,
+    "ironmouse": 1.09,
+    "yourragegaming": 0.828,
+    "CohhCarnage": 0.828,
+    "Loserfruit": 0.893,
+    "PunkCafe": 0.828,
+    "SypherPK": 0.901,
+    "Swagg": 0.828,
+    "PatStaresAt": 1.293,
+    "MissMikkaa": 0.922,
+    "Maximilian_DOOD": 1.104,
+    "Ryvandal": 1.104,
+    "Spite": 1.104,
+    "Stable Ronaldo": 1.104,
+    "saber2080": 1.104
   },
   "trends": {
     "game": {
@@ -42,9 +47,10 @@
       "Just Chatting": 0.5,
       "Rainbow Six Siege": 0.5,
       "Grand Theft Auto V": 0.5,
-      "Last Bake": 0.5
+      "Last Bake": 0.5,
+      "ROBLOX": 0.56
     },
     "length": "35s+"
   },
-  "updated": 1796422207.426954
+  "updated": 1796508006.4931617
 }
