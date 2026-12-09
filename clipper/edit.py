@@ -96,7 +96,23 @@ def render_short(
             raise SkipClip(f"streamer barely talks ({len(words)} words in {info['duration']:.0f}s), "
                            "likely watching a video or music")
 
-    if env is not None:
+    ai = None
+    if layout == "podcast" and words:
+        # AI reads the transcript and picks the moment and hook (open source clipper idea)
+        from . import moments
+        ai = moments.pick(words, info["duration"], lo=max(min_seconds + 6, 20.0), hi=max_seconds, log=log)
+        if ai and ai["score"] < moments.MIN_SCORE:
+            raise SkipClip(f"AI rated this moment {ai['score']}/10: {ai['reason']}")
+    if env is not None and ai:
+        # cut inside the AI's window only: shift words and loudness to start at 0, then back
+        a, b = ai["start"], ai["end"]
+        sub_env = env[int(a / analyze.HOP):int(b / analyze.HOP) + 1]
+        sub_words = [{**w, "s": w["s"] - a, "e": w["e"] - a} for w in words if a <= w["s"] and w["e"] <= b + 0.3]
+        plan = analyze.plan_cut(b - a, sub_env, sub_words, min_len=min_seconds, max_len=max_seconds,
+                                long_target=max_seconds)
+        plan = {"segments": [(x + a, y + a) for x, y in plan["segments"]],
+                "peak": plan["peak"] + a if plan["peak"] is not None else None}
+    elif env is not None:
         plan = analyze.plan_cut(info["duration"], env, words, min_len=min_seconds, max_len=max_seconds,
                                 long_target=min(target_seconds, max_seconds))
     else:
@@ -107,6 +123,11 @@ def render_short(
     vis = reframe.analyze(src)
     if layout:
         vis["force"] = layout  # e.g. "podcast": framed shot instead of a face crop
+    if layout == "podcast":
+        try:
+            vis["track"] = reframe.face_track(src, segs)  # the frame follows the speaker
+        except Exception as e:
+            log(f"Face tracking failed, using a fixed frame: {e}")
     if vis.get("static"):
         raise SkipClip(f"static or black screen (change {vis.get('change')}, dark {vis.get('dark')})")
     if vis.get("game_static", 0) > 0.4:
@@ -140,8 +161,14 @@ def render_short(
         ass = None
         if out_words and not burned:
             ass = captions.write_ass(out_words, tdir / "caps.ass", width, height, lay["caption_y"])
+            hook = (ai or {}).get("hook", "")
+            if ass and hook and lay.get("hook_y"):
+                captions.add_hook(ass, hook, width, int(lay["hook_y"]))
             if ass and label and lay.get("label_y"):
-                captions.add_label(ass, label, width, int(lay["label_y"]))
+                if hook or not lay.get("hook_y"):
+                    captions.add_label(ass, label, width, int(lay["label_y"]))
+                else:
+                    captions.add_label(ass, label, width, int(lay["hook_y"]), big=True)
         sel = analyze.select_expr(segs)
         graph = (
             f"[0:v]fps={fps:g},select='{sel}',setpts=N/{fps:g}/TB[base];"
@@ -183,6 +210,8 @@ def render_short(
         "burned_captions": bool(burned),
         "captioned": bool(ass),
         "punch_ins": punches,
+        "hook": (ai or {}).get("hook", ""),
+        "ai_score": (ai or {}).get("score"),
         "segments": segs,
         "peak_line": _peak_line(out_words, analyze.map_time(plan["peak"], segs) if plan["peak"] else None),
     }

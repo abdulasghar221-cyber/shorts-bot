@@ -256,6 +256,83 @@ def _up(w: int, h: int, sharp: float) -> str:
     return f"scale={w}:{h}:flags=lanczos,unsharp=5:5:{sharp}:5:5:0,setsar=1"
 
 
+def face_track(src: Path, segs: list[tuple[float, float]], step: float = 0.4) -> list[tuple[float, float]]:
+    """Where the speaker is over time, for a crop that follows them (idea from the open source
+    clippers). Returns [(output seconds, face center x in source pixels)], or [] when faces are
+    found too rarely to trust. One face on camera: center it. Two people side by side who fit in
+    the square together: center between them. Otherwise the biggest face, the one the camera is on."""
+    cap = cv2.VideoCapture(str(src))
+    W = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)) or 0
+    H = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)) or 0
+    if not W or not H or W <= H:
+        cap.release()
+        return []
+    det = _Faces()
+    crop_w = min(W, H)
+    raw, out_t = [], 0.0
+    for a, b in segs:
+        t = a
+        while t < b:
+            cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000)
+            ok, f = cap.read()
+            x = None
+            if ok:
+                faces = sorted((d for d in det.detect(f) if d[2] >= W * 0.03), key=lambda d: -d[2] * d[3])
+                if faces:
+                    x = faces[0][0] + faces[0][2] / 2
+                    if len(faces) > 1 and faces[1][2] * faces[1][3] >= 0.45 * faces[0][2] * faces[0][3]:
+                        lo = min(faces[0][0], faces[1][0])
+                        hi = max(faces[0][0] + faces[0][2], faces[1][0] + faces[1][2])
+                        if hi - lo < crop_w * 0.85:
+                            x = (lo + hi) / 2
+            raw.append((out_t + (t - a), x))
+            t += step
+        out_t += b - a
+    cap.release()
+    found = sum(x is not None for _, x in raw)
+    if found < max(4, 0.5 * len(raw)):
+        return []
+    # fill misses with the last known spot (the first known one at the start)
+    first = next(x for _, x in raw if x is not None)
+    filled, last = [], first
+    for t, x in raw:
+        last = x if x is not None else last
+        filled.append((t, last))
+    # steady camera: ignore small drift, follow real moves smoothly, jump on camera cuts
+    dead, cut = W * 0.04, W * 0.16
+    pts, cur = [], filled[0][1]
+    for i, (t, x) in enumerate(filled):
+        nxt = filled[i + 1][1] if i + 1 < len(filled) else x
+        if abs(x - cur) > cut and abs(nxt - cur) > cut:  # a new shot, and it holds for 2 samples
+            if pts:
+                pts.append((max(pts[-1][0] + 0.01, t - 0.04), cur))
+            cur = x
+        elif abs(x - cur) > dead:
+            cur += 0.35 * (x - cur)
+        pts.append((t, cur))
+    # keep only points where the motion changes, so the ffmpeg expression stays short
+    keep = [pts[0]]
+    for i in range(1, len(pts) - 1):
+        if abs(pts[i][1] - keep[-1][1]) > 6 or abs(pts[i + 1][1] - pts[i][1]) > 6:
+            keep.append(pts[i])
+    keep.append(pts[-1])
+    return [(round(t, 2), round(x, 1)) for t, x in keep[:120]]
+
+
+def _track_expr(track: list[tuple[float, float]], W: int, crop_w: int) -> str:
+    """ffmpeg crop x expression: straight lines between track points, clamped inside the frame."""
+    def left(cx: float) -> float:
+        return min(max(cx - crop_w / 2, 0), W - crop_w)
+
+    pts = [(t, left(x)) for t, x in track]
+    expr = f"{pts[-1][1]:.1f}"
+    for (t0, x0), (t1, x1) in reversed(list(zip(pts, pts[1:]))):
+        seg = f"{x0:.1f}+({x1 - x0:.1f})*(t-{t0:.2f})/{max(t1 - t0, 0.01):.2f}"
+        expr = f"if(lt(t,{t1:.2f}),{seg},{expr})"
+    expr = f"if(lt(t,{pts[0][0]:.2f}),{pts[0][1]:.1f},{expr})"
+    return f"2*trunc(({expr})/2)"
+
+
 def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], burned: dict | None) -> dict:
     """Filter graph from [base] (cut, constant fps video) to [v0].
     Returns {"graph", "caption_y" (fraction of height), "mode"}."""
@@ -264,22 +341,30 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
     k = out_w / 1080  # layout numbers below were tuned at 1080 wide
 
     if a.get("force") == "podcast":
-        # podcasts cut between cameras and often show two people: keep a 4:3 middle of the shot,
-        # framed above center on a blurred fill (show name above it, captions below it)
-        pw = min(W, H * 4 / 3)
+        # framed shot above center on a blurred fill: show name and hook above it, captions below.
+        # With a face track the frame is square and follows the speaker; without one it is the
+        # 4:3 middle of the shot (podcasts cut between cameras and often show two people)
+        track = a.get("track") or []
+        if track:
+            pw = min(W, H)
+            top = even(440 * k)
+        else:
+            pw = min(W, H * 4 / 3)
+            top = even(500 * k)
         pw_, ph_, px_, py_ = _clamp_rect((W - pw) / 2, 0, pw, H, W, H)
         panel_h = even(out_w * ph_ / pw_)
-        top = even(500 * k)
+        xexpr = _track_expr(track, W, pw_) if track else str(px_)
         g = (
-            f"[base]crop={pw_}:{ph_}:{px_}:{py_},split=2[f][b];"
+            f"[base]crop={pw_}:{ph_}:'{xexpr}':{py_},split=2[f][b];"
             f"[b]scale={out_w}:{out_h}:force_original_aspect_ratio=increase,crop={out_w}:{out_h},"
             f"boxblur=28:2,eq=brightness=-0.18,setsar=1[bg];"
             f"[f]{CLEAN},{_up(out_w, panel_h, 0.6)}[fg];"
             f"[bg][fg]overlay=0:{top}[w0];"
             + zoom_filter("w0", "v0", out_w, out_h, fps, 0.5, (top + panel_h / 2) / out_h, punches)
         )
-        return {"graph": g, "caption_y": (top + panel_h + 150 * k) / out_h, "mode": "podcast",
-                "label_y": top - 110 * k}
+        return {"graph": g, "caption_y": (top + panel_h + 150 * k) / out_h,
+                "mode": "podcast_track" if track else "podcast",
+                "label_y": 120 * k, "hook_y": (top + 120 * k) / 2 + 20 * k}
 
     if mode == "stack":
         fx, fy, fw = a["face_x"], a["face_y"], a["face_w"]

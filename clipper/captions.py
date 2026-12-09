@@ -118,14 +118,40 @@ def write_ass(words: list[dict], path: Path, w: int, h: int, y_frac: float, size
     return path
 
 
-def add_label(path: Path, text: str, w: int, y: int) -> None:
+def add_label(path: Path, text: str, w: int, y: int, big: bool = False) -> None:
     """A fixed line over the whole video (the podcast's name above the framed shot)."""
     text = re.sub(r"[{}\\]", "", text).strip().upper()
     if not text:
         return
-    size = round((92 if len(text) <= 18 else 72 if len(text) <= 26 else 58) * w / 1080)
+    if big:  # no hook line: the show name is the headline
+        size = round((92 if len(text) <= 18 else 72 if len(text) <= 26 else 58) * w / 1080)
+    else:  # small, the hook below it is the headline
+        size = round((66 if len(text) <= 26 else 54) * w / 1080)
     line = (f"Dialogue: 1,0:00:00.00,9:59:59.00,Cap,,0,0,0,,{{\\an5\\pos({w // 2},{y})\\fs{size}"
             f"\\1c&H1FA5FF&\\bord{round(8 * w / 1080)}}}{text}")
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+
+
+def add_hook(path: Path, text: str, w: int, y: int) -> None:
+    """Big white hook line over the whole video, up to 2 lines, centered on y."""
+    text = re.sub(r"[{}\\]", "", text).strip().upper()
+    if not text:
+        return
+    ws, lines, cur = text.split(), [], ""
+    per_line = max(10, (len(text) + 1) // 2 + 2) if len(text) > 16 else 99
+    for word in ws:
+        if cur and len(cur) + 1 + len(word) > per_line:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = f"{cur} {word}".strip()
+    lines.append(cur)
+    longest = max(len(x) for x in lines[:2])
+    size = round((116 if longest <= 12 else 100 if longest <= 17 else 84) * w / 1080)
+    body = r"\N".join(lines[:2])
+    line = (f"Dialogue: 1,0:00:00.00,9:59:59.00,Cap,,0,0,0,,{{\\an5\\pos({w // 2},{y})\\fs{size}"
+            f"\\bord{round(9 * w / 1080)}}}{body}")
     with open(path, "a", encoding="utf-8") as f:
         f.write(line + "\n")
 
