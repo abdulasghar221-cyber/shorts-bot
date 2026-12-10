@@ -88,7 +88,7 @@ lanes:
     type: clips
     source: youtube
     mode: creative_commons # ONLY videos whose YouTube license says Creative Commons (CC BY: reuse with credit)
-    enabled: true
+    enabled: false         # YouTube blocks downloads from GitHub's servers; the campaigns lane replaces this
     channels:              # official show channels only (reupload channels can fake a CC license)
       - https://www.youtube.com/channel/UChnbMXHvx7ttObiOWxaE9ow   # Neal Brennan (Blocks podcast)
       - https://www.youtube.com/channel/UCq0hKkwnW5Cw1wQqu455WrA   # Mind Pump Show
@@ -115,6 +115,20 @@ lanes:
     min_minutes: 10
     max_lookups: 10
     moments_per_episode: 2
+
+  campaigns:
+    type: clips
+    source: drive          # paid clipping campaigns (Whop Content Rewards, Clip Farm): raw episodes on Google Drive
+    enabled: false         # turn on after adding a campaign below; runs fully on GitHub
+    campaigns: []
+    # - name: Show Name
+    #   drive: https://drive.google.com/drive/folders/XXXX     # must be shared as "anyone with the link"
+    #   credit: "the exact credit line the campaign asks for"
+    #   caption: "text the campaign requires in every post"     # optional
+    #   hashtags: ["#ShowName"]                                 # optional
+    #   source_url: https://www.youtube.com/@ShowHandle         # optional, the show's own channel
+    scans_per_run: 1       # new episodes transcribed per run (a few minutes each)
+    moments_per_episode: 4
 
   ranking:
     type: ranking          # "Ranking X's Top Moments This Week": 4 best moments counted down

@@ -322,7 +322,7 @@ def hashtag_line(specific: list[str], kind: str, limit: int = 8) -> str:
 
 
 def make_metadata(clip: dict, base_tags: list[str], transcript: str = "", peak_line: str = "") -> dict:
-    if clip.get("platform") == "youtube":
+    if clip.get("platform") in ("youtube", "drive"):
         return make_podcast_metadata(clip, base_tags, transcript, peak_line)
     clip = {**clip, "streamer": pretty_name(clip)}
     title, source = best_title(clip, transcript, peak_line)
@@ -469,8 +469,12 @@ def make_podcast_metadata(clip: dict, base_tags: list[str], transcript: str = ""
                   + (f" ({clip['channel_url']})" if clip.get("channel_url") else "")]
     show_tag = "#" + re.sub(r"[^A-Za-z0-9]", "", show)[:30]
     specific = [t for t in (prog.get("hashtags") or [])][:2] or [show_tag]
-    lines = [plain, "", f"Clip from {show}: {_clean(clip['title'])}", f"Full episode: {clip['url']}", *credit, "",
-             hashtag_line((specific + ["#Podcast"])[:3], "podcast")]
+    lines = [plain, "", f"Clip from {show}: {_clean(clip['title'])}"]
+    if clip.get("url"):
+        lines.append(f"Full episode: {clip['url']}")
+    if prog.get("caption"):  # text a clipping campaign requires in every post
+        lines.append(str(prog["caption"]))
+    lines += [*credit, "", hashtag_line((specific + ["#Podcast"])[:3], "podcast")]
     tags = list(dict.fromkeys(base_tags + [show, f"{show} clips", "podcast", "podcast clips", "interview"]))
     return {"title": title[:100], "short_title": title, "description": "\n".join(lines), "tags": tags,
             "title_source": source, "category": "22"}

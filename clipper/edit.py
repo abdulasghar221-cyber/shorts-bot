@@ -68,6 +68,7 @@ def render_short(
     target_seconds: float = 34.0,
     layout: str = "",
     label: str = "",
+    pick: dict | None = None,
 ) -> dict:
     """Render the Short. Raises SkipClip if the clip should never be posted.
     Returns facts about the edit (used for titles and the preview report)."""
@@ -96,8 +97,8 @@ def render_short(
             raise SkipClip(f"streamer barely talks ({len(words)} words in {info['duration']:.0f}s), "
                            "likely watching a video or music")
 
-    ai = None
-    if layout == "podcast" and words:
+    ai = pick  # already chosen (campaign episodes are scanned whole), times relative to src
+    if ai is None and layout == "podcast" and words:
         # AI reads the transcript and picks the moment and hook (open source clipper idea)
         from . import moments
         ai = moments.pick(words, info["duration"], lo=max(min_seconds + 6, 20.0), hi=max_seconds, log=log)

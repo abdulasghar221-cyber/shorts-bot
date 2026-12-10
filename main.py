@@ -53,6 +53,9 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
             if source == "kick":
                 from clipper import kick
                 found = kick.find_clips(lane_cfg, cfg.get("blocklist", []))
+            elif source == "drive":
+                from clipper import drive
+                found = drive.find_moments(lane_cfg, state, ctx["work"], cfg.get("blocklist", []))
             elif source == "youtube":
                 from clipper import podcasts
                 found = podcasts.find_moments(lane_cfg, cfg.get("blocklist", []))
@@ -82,8 +85,11 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
         print(f"[{lane_name}] trying {clip['id']} {pretty_name(clip)} {clip['views']} views "
               f"{clip['duration']:.0f}s: {clip['title']!r}")
         try:
-            podcast = clip.get("platform") == "youtube"
-            if podcast:
+            podcast = clip.get("platform") in ("youtube", "drive")
+            if clip.get("platform") == "drive":
+                from clipper import drive
+                src = drive.download_section(clip, ctx["work"])
+            elif podcast:
                 from clipper import podcasts
                 src = podcasts.download_section(clip, ctx["work"])
             else:
@@ -96,6 +102,7 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
                 extra_text=re.sub(r"\bepisodes?\b", "", clip["title"], flags=re.I) if podcast else clip["title"],
                 target_seconds=LENGTH_TARGET.get(st.load_trend_weights().get("length", ""), 34.0),
                 layout="podcast" if podcast else "", label=pretty_name(clip) if podcast else "",
+                pick=clip.get("pick"),
             )
             meta = make_metadata(clip, cfg["tags"], info["transcript"], info["peak_line"])
             return info["path"], meta, False, clip, info

@@ -66,19 +66,27 @@ def clean_hook(h: str) -> str:
     return " ".join(w if (i and w.lower() in small) else w[:1].upper() + w[1:] for i, w in enumerate(ws))
 
 
+def ask(lines: list[tuple[float, str]], lo: float, hi: float, log=print) -> dict | None:
+    """Raw AI answer for timed transcript lines: {"start", "end", "score", "hook", "reason"} or None."""
+    text = "\n".join(f"[{t:.1f}] {s}" for t, s in lines)
+    try:
+        d = _json(llm.complete(PROMPT.format(lines=text, lo=int(lo), hi=int(hi)), SYSTEM, max_tokens=400))
+        return {"start": float(d["start"]), "end": float(d["end"]), "score": int(round(float(d["score"]))),
+                "hook": clean_hook(str(d.get("hook", ""))), "reason": str(d.get("reason", ""))[:200]}
+    except Exception as ex:
+        log(f"AI moment pick failed: {str(ex)[:160]}")
+        return None
+
+
 def pick(words: list[dict], duration: float, lo: float = 20.0, hi: float = 45.0, log=print) -> dict | None:
     """{"start", "end", "score", "hook", "reason"} in source seconds, or None if the AI could not
     answer (the caller then cuts the old way). Raises nothing."""
     if len(words) < 25:
         return None
-    lines = _lines(words)
-    text = "\n".join(f"[{t:.1f}] {s}" for t, s in lines)
-    try:
-        d = _json(llm.complete(PROMPT.format(lines=text, lo=int(lo), hi=int(hi)), SYSTEM, max_tokens=400))
-        s, e, score = float(d["start"]), float(d["end"]), int(round(float(d["score"])))
-    except Exception as ex:
-        log(f"AI moment pick failed, cutting the usual way: {str(ex)[:160]}")
+    d = ask(_lines(words), lo, hi, log)
+    if not d:
         return None
+    s, e, score = d["start"], d["end"], d["score"]
     # snap to real word edges: start on the first word at or after s, end on the last word at or before e
     starts = [w for w in words if w["s"] >= s - 0.6]
     ends = [w for w in words if w["e"] <= e + 0.6]
@@ -91,7 +99,6 @@ def pick(words: list[dict], duration: float, lo: float = 20.0, hi: float = 45.0,
         return None
     if e - s > hi:
         e = s + hi
-    out = {"start": round(s, 2), "end": round(e, 2), "score": score,
-           "hook": clean_hook(str(d.get("hook", ""))), "reason": str(d.get("reason", ""))[:200]}
+    out = {"start": round(s, 2), "end": round(e, 2), "score": score, "hook": d["hook"], "reason": d["reason"]}
     log(f"AI pick {out['start']}s to {out['end']}s, score {score}/10, hook {out['hook']!r}: {out['reason']}")
     return out
