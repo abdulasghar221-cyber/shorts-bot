@@ -96,12 +96,20 @@ def download_vod_section(clip: dict, clip_path: Path, out_dir: Path) -> Path | N
     # near lossless trim: the real encode happens later in edit.py
     r = subprocess.run(
         ["ffmpeg", "-y", "-v", "error", "-ss", f"{lag:.3f}", "-i", str(raw), "-t", f"{dur:.3f}",
-         "-c:v", "libx264", "-preset", "veryfast", "-crf", "10", "-c:a", "aac", "-b:a", "256k", str(out)],
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "10",
+         "-af", "aresample=async=1:first_pts=0", "-c:a", "aac", "-b:a", "256k", str(out)],
         capture_output=True, text=True,
     )
     if r.returncode != 0 or not out.exists():
         print(f"VOD trim failed, using the clip file: {r.stderr[-200:]}")
         return None
+    from . import avsync
+    sync = avsync.source_offset(out, clip_path)
+    if sync is None or abs(sync) > avsync.MAX_SOURCE_OFF:
+        why = "cannot be checked" if sync is None else f"is {sync * 1000:+.0f} ms off"
+        print(f"VOD sound and picture sync {why}, using the clip file")
+        return None
+    print(f"VOD sync checked against the clip: {sync * 1000:+.0f} ms")
     print(f"Using VOD source quality ({height}p, strength {strength:.2f}, "
           f"real start {start + lag - int(off):+.1f}s from Twitch's offset)")
     return out
