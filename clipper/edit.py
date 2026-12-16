@@ -13,7 +13,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from . import analyze, burned as burned_mod, captions, reframe, safety
+from . import analyze, avsync, burned as burned_mod, captions, reframe, safety
 from .analyze import SkipClip
 
 FONT_CANDIDATES = [
@@ -44,8 +44,14 @@ def probe(path: Path) -> dict:
         fps = float(n) / float(d) if float(d) else 30.0
     except (ValueError, ZeroDivisionError):
         pass
+    total = float(data["format"].get("duration", 0))
+    try:
+        picture_end = min(total, float(v.get("start_time") or 0) + float(v["duration"]))
+    except (KeyError, ValueError):
+        picture_end = total
     return {
-        "duration": float(data["format"].get("duration", 0)),
+        "duration": total,
+        "picture_end": picture_end,  # sound often runs a little longer than the picture
         "has_audio": any(s["codec_type"] == "audio" for s in streams),
         "fps": 60.0 if fps > 45 else 30.0,
         "W": int(v.get("width", 0)),
@@ -99,7 +105,11 @@ def render_short(
                                 long_target=min(target_seconds, max_seconds))
     else:
         plan = {"segments": [(0.0, min(info["duration"], max_seconds))], "peak": None}
-    segs = plan["segments"]
+    # whole frames from here on: picture, sound and captions all use these exact cut points
+    frames = avsync.snap(plan["segments"], fps, info["picture_end"])
+    if not frames:
+        raise SkipClip("nothing left after cutting")
+    segs = [(i / fps, j / fps) for i, j in frames]
     out_len = analyze.kept_length(segs)
 
     vis = reframe.analyze(src)
@@ -136,19 +146,21 @@ def render_short(
         ass = None
         if out_words and not burned:
             ass = captions.write_ass(out_words, tdir / "caps.ass", width, height, lay["caption_y"])
-        sel = analyze.select_expr(segs)
+        sel = analyze.select_expr(frames)
         graph = (
-            f"[0:v]fps={fps:g},select='{sel}',setpts=N/{fps:g}/TB[base];"
+            f"[0:v]fps={fps:g}:start_time=0,select='{sel}',settb=1/{fps:g},setpts=N[base];"
             + lay["graph"]
-            + (f";[v0]{captions.subtitles_filter(ass)},format=yuv420p[v]" if ass else ";[v0]format=yuv420p[v]")
+            + f";[v0]settb=1/{fps:g},setpts=N,"
+            + (f"{captions.subtitles_filter(ass)},format=yuv420p[v]" if ass else "format=yuv420p[v]")
         )
         cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(src)]
         maps = ["-map", "[v]"]
+        sound = None
         if info["has_audio"]:
-            a = f"[0:a]aselect='{sel}',asetpts=N/SR/TB"
-            if loudnorm:
-                a += ",loudnorm=I=-14:TP=-1.5:LRA=11"
-            a += ",aresample=48000[a]"
+            # cut the sound ourselves, never with ffmpeg's aselect (see avsync.py)
+            sound = avsync.cut_audio(avsync.read_audio(src), frames, fps)
+            cmd += ["-i", str(avsync.write_wav(tdir / "sound.wav", sound))]
+            a = "[1:a]" + ("loudnorm=I=-14:TP=-1.5:LRA=11," if loudnorm else "") + "aresample=48000[a]"
             graph += ";" + a
             maps += ["-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2"]
         else:
@@ -158,10 +170,18 @@ def render_short(
         # high quality master: YouTube re-encodes anyway, and gives 1440p+ uploads its better codec
         cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "17", "-profile:v", "high", "-level:v", "5.1",
                 "-pix_fmt", "yuv420p", "-r", f"{fps:g}",
-                "-movflags", "+faststart", "-shortest", str(dst)]
+                "-movflags", "+faststart", str(dst)]
         r = subprocess.run(cmd, capture_output=True, text=True)
         if r.returncode != 0:
             raise RuntimeError(f"ffmpeg failed: {r.stderr[-1500:]}")
+
+    if sound is not None:
+        try:
+            off = avsync.check_render(dst, sound, sum(j - i for i, j in frames), fps)
+        except avsync.OutOfSync as e:
+            dst.unlink(missing_ok=True)
+            raise SkipClip(f"voice and picture out of sync: {e}")
+        log(f"Sync check passed, sound within {off * 1000:.0f} ms")
 
     final = probe(dst)["duration"]
     if final < min_seconds - 0.5:
