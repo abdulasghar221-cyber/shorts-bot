@@ -18,11 +18,12 @@ class SkipClip(Exception):
 
 
 def decode_audio(src: Path, max_seconds: float | None = None) -> np.ndarray:
-    """ffmpeg decode to 16 kHz mono float32 (no PyAV version problems)."""
+    """ffmpeg decode to 16 kHz mono float32 (no PyAV version problems). Sample 0 is time 0 of the
+    file: sound that starts late is padded, so word times match the picture (see avsync.py)."""
     cmd = ["ffmpeg", "-v", "error", "-i", str(src)]
     if max_seconds:
         cmd += ["-t", str(max_seconds)]
-    cmd += ["-vn", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"]
+    cmd += ["-vn", "-af", "aresample=async=1:first_pts=0", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"]
     raw = subprocess.run(cmd, capture_output=True, check=True).stdout
     return np.frombuffer(raw, dtype=np.float32).copy()
 
@@ -213,5 +214,6 @@ def map_time(t: float, segs: list[tuple[float, float]]) -> float | None:
     return None
 
 
-def select_expr(segs: list[tuple[float, float]]) -> str:
-    return "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in segs)
+def select_expr(frames: list[tuple[int, int]]) -> str:
+    """ffmpeg select expression for whole frames [first, last + 1), see avsync.snap."""
+    return "+".join(f"between(n,{i},{j - 1})" for i, j in frames)

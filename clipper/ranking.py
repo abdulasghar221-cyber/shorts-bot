@@ -49,8 +49,6 @@ def assemble(parts: list[Path], dst: Path, width: int, height: int) -> float:
         starts.append((t, d))
         t += d
     dst.parent.mkdir(parents=True, exist_ok=True)
-    lst = dst.with_suffix(".txt")
-    lst.write_text("".join(f"file '{p.resolve().as_posix()}'\n" for p in parts))
     k = width / 1080
     n = len(parts)
     stamps = []
@@ -61,9 +59,12 @@ def assemble(parts: list[Path], dst: Path, width: int, height: int) -> float:
             f"borderw={int(12 * k)}:bordercolor=black:x=(w-text_w)/2:y=h*0.06:"
             f"enable='between(t,{s:.2f},{s + 1.4:.2f})'"
         )
-    vf = ",".join(stamps) if stamps else "null"
+    # concat FILTER, not the file list: it lines sound and picture up again at the start of every part
+    joined = "".join(f"[{i}:v:0][{i}:a:0]" for i in range(n)) + f"concat=n={n}:v=1:a=1[j][a]"
+    graph = f"{joined};[j]{','.join(stamps) if stamps else 'null'}[v]"
     r = subprocess.run(
-        ["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-vf", vf,
+        ["ffmpeg", "-y", "-v", "error", *[x for p in parts for x in ("-i", str(p))],
+         "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
          "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-profile:v", "high", "-level:v", "5.1",
          "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", str(dst)],
         capture_output=True, text=True,

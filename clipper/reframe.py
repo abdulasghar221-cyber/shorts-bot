@@ -226,6 +226,12 @@ def _fit_inside(L, T, R, B, ar, fx, fy):
     return x, y, w, h
 
 
+def clock(fps: float) -> str:
+    """Number frames 0, 1, 2... Panels must share this clock before they are stacked or overlaid:
+    when they differ by a hair ffmpeg repeats frames and the picture drifts behind the sound."""
+    return f"settb=1/{fps:g},setpts=N"
+
+
 def zoom_filter(label_in: str, label_out: str, w: int, h: int, fps: float, fx: float, fy: float,
                 punches: list[float], start_settle: bool = True) -> str:
     """Punch ins at the given output times (style guide section 5) plus a quick settle at t=0."""
@@ -244,7 +250,8 @@ def zoom_filter(label_in: str, label_out: str, w: int, h: int, fps: float, fx: f
         z += f"+0.10*clip(1-{T}/0.35,0,1)"
     x = f"max(0,min(iw-iw/zoom,{fx:.4f}*iw-iw/zoom/2))"
     y = f"max(0,min(ih-ih/zoom,{fy:.4f}*ih-ih/zoom/2))"
-    return f"[{label_in}]zoompan=z='{z}':x='{x}':y='{y}':d=1:s={w}x{h}:fps={fps:.3f}[{label_out}]"
+    return (f"[{label_in}]zoompan=z='{z}':x='{x}':y='{y}':d=1:s={w}x{h}:fps={fps:g},"
+            f"{clock(fps)}[{label_out}]")
 
 
 # Twitch clips are low bitrate (often 1 to 4 Mbps), so blowing up a small webcam region shows
@@ -357,8 +364,8 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
         g = (
             f"[base]crop={pw_}:{ph_}:'{xexpr}':{py_},split=2[f][b];"
             f"[b]scale={out_w}:{out_h}:force_original_aspect_ratio=increase,crop={out_w}:{out_h},"
-            f"boxblur=28:2,eq=brightness=-0.18,setsar=1[bg];"
-            f"[f]{CLEAN},{_up(out_w, panel_h, 0.6)}[fg];"
+            f"boxblur=28:2,eq=brightness=-0.18,setsar=1,{clock(fps)}[bg];"
+            f"[f]{CLEAN},{_up(out_w, panel_h, 0.6)},{clock(fps)}[fg];"
             f"[bg][fg]overlay=0:{top}[w0];"
             + zoom_filter("w0", "v0", out_w, out_h, fps, 0.5, (top + panel_h / 2) / out_h, punches)
         )
@@ -401,7 +408,7 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
             f"[base]split=2[c][g];"
             f"[c]crop={cw}:{ch}:{cx}:{cy},{CLEAN},{_up(out_w, top_h, 1.0)}[top0];"
             + zoom_filter("top0", "top", out_w, top_h, fps, rel_fx, rel_fy, punches) + ";"
-            f"[g]crop={gw_}:{gh_}:{gx_}:{gy_},{CLEAN},{_up(out_w, bot_h, 0.6)}[bot];"
+            f"[g]crop={gw_}:{gh_}:{gx_}:{gy_},{CLEAN},{_up(out_w, bot_h, 0.6)},{clock(fps)}[bot];"
             f"[top][bot]vstack=inputs=2[v0]"
         )
         return {"graph": g, "caption_y": top_h / out_h, "mode": "stack" if box else "stack_tight"}
@@ -421,8 +428,8 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
             g = (
                 f"[base]crop={pw}:{ph}:{px}:{py},split=2[f][b];"
                 f"[b]scale={out_w}:{out_h}:force_original_aspect_ratio=increase,crop={out_w}:{out_h},"
-                f"boxblur=24:2,eq=brightness=-0.10,setsar=1[bg];"
-                f"[f]{CLEAN},{_up(out_w, ph_out, 0.6)}[fg];"
+                f"boxblur=24:2,eq=brightness=-0.10,setsar=1,{clock(fps)}[bg];"
+                f"[f]{CLEAN},{_up(out_w, ph_out, 0.6)},{clock(fps)}[fg];"
                 f"[bg][fg]overlay=0:(H-h)/2[w0];"
                 + zoom_filter("w0", "v0", out_w, out_h, fps, 0.5, 0.5, punches)
             )

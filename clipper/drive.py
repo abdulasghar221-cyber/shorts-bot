@@ -158,7 +158,8 @@ def download_section(m: dict, out_dir) -> Path:
     s, e = m["section"]
     dst = Path(out_dir) / f"{m['id']}.mp4"
     r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{s:.2f}", "-i", str(src), "-t", f"{e - s:.2f}",
-                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-c:a", "aac", "-b:a", "192k",
+                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "16",
+                        "-af", "aresample=async=1:first_pts=0", "-c:a", "aac", "-b:a", "192k",
                         str(dst)], capture_output=True, text=True)
     if r.returncode != 0 or not dst.exists():
         raise RuntimeError(f"cutting the episode failed: {r.stderr[-300:]}")
