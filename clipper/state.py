@@ -30,7 +30,7 @@ def save(state: dict, path: Path = None) -> None:
     path = path or STATE_PATH
     path.parent.mkdir(parents=True, exist_ok=True)
     cutoff = time.time() - 30 * 86400
-    state["seen"] = {k: v for k, v in state["seen"].items() if v >= cutoff}
+    state["seen"] = {k: v for k, v in state["seen"].items() if v >= cutoff or k.startswith("camp_")}  # campaign clips: never twice
     state["uploads"] = [t for t in state["uploads"] if t >= cutoff]
     # keep 120 days of video records so reports can compare weeks
     vcut = time.time() - 120 * 86400

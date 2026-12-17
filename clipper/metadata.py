@@ -457,8 +457,22 @@ def podcast_title(clip: dict, transcript: str = "", peak_line: str = "") -> tupl
     return finish(f"{clip['streamer'][:40]} Said This On The Podcast"), "rules"
 
 
+def make_ready_metadata(clip: dict, base_tags: list[str]) -> dict:
+    """Paid campaign clip: title and caption were written by hand to the campaign's rules."""
+    c, prog = clip["ready"], clip["program"]
+    must = prog.get("must_say", "")
+    if must.lower() not in c["caption"].lower():
+        raise ValueError(f"caption of {clip['id']} does not say {must!r}, the campaign would reject it")
+    lines = [c["caption"], "", prog["credit"], "", hashtag_line(prog.get("hashtags") or [], "podcast")]
+    return {"title": c["title"][:100], "short_title": c["title"], "description": "\n".join(lines),
+            "tags": list(dict.fromkeys((prog.get("tags") or []) + ["podcast clips"])), "title_source": "hand",
+            "category": "28", "paid": True}
+
+
 def make_podcast_metadata(clip: dict, base_tags: list[str], transcript: str = "", peak_line: str = "") -> dict:
     show = clip["streamer"]
+    if clip.get("ready"):
+        return make_ready_metadata(clip, base_tags)
     title, source = podcast_title(clip, transcript, peak_line)
     plain, _ = _split_emojis(title)
     prog = clip.get("program") or {}

@@ -9,6 +9,7 @@ Pipeline:
   6. one ffmpeg pass: cut, layout, punch ins, captions, loudness
 """
 import json
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -75,9 +76,13 @@ def render_short(
     layout: str = "",
     label: str = "",
     pick: dict | None = None,
+    exact: dict | None = None,
 ) -> dict:
     """Render the Short. Raises SkipClip if the clip should never be posted.
-    Returns facts about the edit (used for titles and the preview report)."""
+    Returns facts about the edit (used for titles and the preview report).
+
+    exact: a cut chosen by hand (campaign clips): {"parts": [[start, end]], "screens": [[start, end]],
+    "hook", "fix": {heard word: right word}}, seconds in src. Used as is, nothing is trimmed."""
     dst.parent.mkdir(parents=True, exist_ok=True)
     info = probe(src)
     fps = fps_out or info["fps"]
@@ -90,10 +95,18 @@ def render_short(
             words, text = captions.transcribe(audio, hint)
         except Exception as e:  # captions are nice to have, the clip still works
             log(f"Transcription failed: {e}")
+    if exact:
+        if not words:  # these clips are all talk: no captions means something broke
+            raise RuntimeError("no transcript for a campaign clip")
+        words = [w for w in words if any(a - 0.05 <= (w["s"] + w["e"]) / 2 <= b + 0.05 for a, b in exact["parts"])]
+        fix = {k.lower(): v for k, v in (exact.get("fix") or {}).items()}
+        for w in words:
+            w["t"] = re.sub(r"[\w']+", lambda m: fix.get(m.group(0).lower(), m.group(0)), w["t"])
+        text = " ".join(w["t"] for w in words)
     unsafe = safety.clip_problem(text, extra_text) or safety.watching_media(extra_text)
     if unsafe:
         raise SkipClip(unsafe)
-    if info["has_audio"] and info["duration"] >= 12:
+    if info["has_audio"] and info["duration"] >= 12 and not exact:
         # a streamer who barely talks over constant sound is usually watching a trailer, video or
         # music: reposting that is someone else's content and gets Content ID claims
         rate = len(words) / info["duration"]
@@ -103,14 +116,16 @@ def render_short(
             raise SkipClip(f"streamer barely talks ({len(words)} words in {info['duration']:.0f}s), "
                            "likely watching a video or music")
 
-    ai = pick  # already chosen (campaign episodes are scanned whole), times relative to src
+    ai = {"hook": exact.get("hook", "")} if exact else pick  # already chosen (campaign episodes are scanned whole), times relative to src
     if ai is None and layout == "podcast" and words:
         # AI reads the transcript and picks the moment and hook (open source clipper idea)
         from . import moments
         ai = moments.pick(words, info["duration"], lo=max(min_seconds + 6, 20.0), hi=max_seconds, log=log)
         if ai and ai["score"] < moments.MIN_SCORE:
             raise SkipClip(f"AI rated this moment {ai['score']}/10: {ai['reason']}")
-    if env is not None and ai:
+    if exact:
+        plan = {"segments": [(float(a), float(b)) for a, b in exact["parts"]], "peak": None}
+    elif env is not None and ai:
         # cut inside the AI's window only: shift words and loudness to start at 0, then back
         a, b = ai["start"], ai["end"]
         sub_env = env[int(a / analyze.HOP):int(b / analyze.HOP) + 1]
@@ -130,6 +145,8 @@ def render_short(
         raise SkipClip("nothing left after cutting")
     segs = [(i / fps, j / fps) for i, j in frames]
     out_len = analyze.kept_length(segs)
+    if exact and out_len > max_seconds:
+        raise SkipClip(f"the chosen parts run {out_len:.1f}s, over {max_seconds}s")
 
     vis = reframe.analyze(src)
     if layout:
@@ -139,6 +156,15 @@ def render_short(
             vis["track"] = reframe.face_track(src, segs)  # the frame follows the speaker
         except Exception as e:
             log(f"Face tracking failed, using a fixed frame: {e}")
+    if exact and exact.get("screens"):
+        # when the answer box is on camera, in output time: it gets blown up so phones can read it
+        vis["screens"], t = [], 0.0
+        for a, b in segs:
+            vis["screens"] += [(t + max(a, x) - a, t + min(b, y) - a) for x, y in exact["screens"]
+                               if min(b, y) - max(a, x) > 0.1]
+            t += b - a
+        if not vis["screens"]:
+            raise SkipClip("the answer screen is not in the chosen parts")
     if vis.get("static"):
         raise SkipClip(f"static or black screen (change {vis.get('change')}, dark {vis.get('dark')})")
     if vis.get("game_static", 0) > 0.4:
@@ -154,7 +180,8 @@ def render_short(
     if out_len < min_seconds:
         raise SkipClip(f"only {out_len:.1f}s of real content")
 
-    burned = burned_mod.detect(src, words) if words else None
+    # text in a campaign clip is the sponsor's screen, not captions
+    burned = burned_mod.detect(src, words) if words and not exact else None
     lay = reframe.build(vis, width, height, fps, punches, burned)
     log(f"Layout {lay['mode']}, keep {len(segs)} part(s) {out_len:.1f}s of {info['duration']:.1f}s, "
         f"punch ins at {punches}, burned captions: {bool(burned)}")

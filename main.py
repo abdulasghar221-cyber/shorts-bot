@@ -45,6 +45,11 @@ def _moment_seen(clip: dict, state: dict) -> bool:
 def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
     from clipper.download import download_clip
 
+    cap = lane_cfg.get("daily_cap")
+    if cap and not ctx["dry_run"] and sum(
+            1 for v in state["videos"] if v["lane"] == lane_name and time.time() - v["ts"] < 86400) >= cap:
+        print(f"[{lane_name}] daily cap {cap} reached")
+        return None
     if "clips" not in ctx:
         ctx["clips"] = {}
     if lane_name not in ctx["clips"]:
@@ -101,8 +106,9 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
                 # "Episode 289" is how podcasts name uploads, not a sign of watching someone's show
                 extra_text=re.sub(r"\bepisodes?\b", "", clip["title"], flags=re.I) if podcast else clip["title"],
                 target_seconds=LENGTH_TARGET.get(st.load_trend_weights().get("length", ""), 34.0),
-                layout="podcast" if podcast else "", label=pretty_name(clip) if podcast else "",
-                pick=clip.get("pick"),
+                layout="podcast" if podcast else "",
+                label=(clip.get("program") or {}).get("label") or pretty_name(clip) if podcast else "",
+                pick=clip.get("pick"), exact=clip.get("exact"),
             )
             meta = make_metadata(clip, cfg["tags"], info["transcript"], info["peak_line"])
             return info["path"], meta, False, clip, info

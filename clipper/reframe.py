@@ -361,15 +361,31 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
         pw_, ph_, px_, py_ = _clamp_rect((W - pw) / 2, 0, pw, H, W, H)
         panel_h = even(out_w * ph_ / pw_)
         xexpr = _track_expr(track, W, pw_) if track else str(px_)
+        screens = a.get("screens") or []
+        src, box = "base", ""
+        fgout = "w0"
+        if screens:
+            # the show puts its Perplexity screen bottom right; show that whole box full width, over
+            # the small one, only while it is up
+            bx, by, bw, bh = (even(v) for v in (W * 1024 / 1920, H * 622 / 1080, W * 860 / 1920, H * 430 / 1080))
+            box_h = even(out_w * bh / bw)
+            box_y = even(top + panel_h * by / H)
+            when = "+".join(f"between(t,{s:.3f},{e:.3f})" for s, e in screens)
+            src, fgout = "base1", "w1"
+            box = (f"[base]split=2[base1][base2];"
+                   f"[base2]crop={bw}:{bh}:{bx}:{by},scale={out_w}:{box_h}:flags=lanczos,setsar=1,{clock(fps)}[box];")
+            punches = []  # zooming would cut the edges off the answer
         g = (
-            f"[base]crop={pw_}:{ph_}:'{xexpr}':{py_},split=2[f][b];"
+            box + f"[{src}]crop={pw_}:{ph_}:'{xexpr}':{py_},split=2[f][b];"
             f"[b]scale={out_w}:{out_h}:force_original_aspect_ratio=increase,crop={out_w}:{out_h},"
             f"boxblur=28:2,eq=brightness=-0.18,setsar=1,{clock(fps)}[bg];"
             f"[f]{CLEAN},{_up(out_w, panel_h, 0.6)},{clock(fps)}[fg];"
-            f"[bg][fg]overlay=0:{top}[w0];"
+            f"[bg][fg]overlay=0:{top}[{fgout}];"
+            + (f"[w1][box]overlay=0:{box_y}:enable='{when}'[w0];" if screens else "")
             + zoom_filter("w0", "v0", out_w, out_h, fps, 0.5, (top + panel_h / 2) / out_h, punches)
         )
-        return {"graph": g, "caption_y": (top + panel_h + 150 * k) / out_h,
+        bottom = max(top + panel_h, box_y + box_h) if screens else top + panel_h
+        return {"graph": g, "caption_y": (bottom + (120 if screens else 150) * k) / out_h,
                 "mode": "podcast_track" if track else "podcast",
                 "label_y": 120 * k, "hook_y": (top + 120 * k) / 2 + 20 * k}
 

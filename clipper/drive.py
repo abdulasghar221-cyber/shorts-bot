@@ -107,6 +107,9 @@ def find_moments(lane_cfg: dict, state: dict, work, blocklist=None, log=print) -
     out = []
     for camp in lane_cfg.get("campaigns") or []:
         name, link = camp.get("name", "").strip(), camp.get("drive", "").strip()
+        if camp.get("clips") and name.lower() not in block:
+            out += ready_clips(camp)
+            continue
         if not name or not link or name.lower() in block:
             continue
         try:
@@ -152,8 +155,43 @@ def find_moments(lane_cfg: dict, state: dict, work, blocklist=None, log=print) -
     return out
 
 
+def ready_clips(camp: dict) -> list[dict]:
+    """Campaigns that hand out finished clips: each one is listed in config.yaml with a direct link,
+    the parts to keep, the hook, title and caption, all checked by hand against the campaign rules."""
+    name, out = camp["name"].strip(), []
+    for i, c in enumerate(camp["clips"]):
+        out.append({
+            "id": f"camp_{c['id']}", "url": "", "title": c["title"], "views": 0,
+            "duration": round(sum(b - a for a, b in c["parts"]), 1),
+            "streamer": name, "streamer_login": f"camp_{re.sub(r'[^a-z0-9]', '', name.lower())}",
+            "channel_url": "", "game_id": "", "game_name": "Podcast", "creator": "", "created_at": "",
+            "permitted": True, "language": "en", "platform": "drive", "license": "program", "program": camp,
+            "direct": c["url"], "ready": c, "score": 100 - i,
+            "exact": {"parts": c["parts"], "screens": c.get("screens"), "hook": c["hook"], "fix": camp.get("fix")},
+        })
+    return out
+
+
+def download_ready(m: dict, out_dir) -> Path:
+    import requests
+
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    dst = out_dir / f"{m['id']}.mp4"
+    with requests.get(m["direct"], stream=True, timeout=60) as r:
+        r.raise_for_status()
+        with open(dst, "wb") as f:
+            for block in r.iter_content(1 << 20):
+                f.write(block)
+    if _duration(dst) < max(b for _, b in m["ready"]["parts"]) - 0.1:
+        raise RuntimeError("campaign clip is missing or shorter than expected")
+    return dst
+
+
 def download_section(m: dict, out_dir) -> Path:
     """Cut the moment out of the episode (re-encoded so the cut lands on the exact frame)."""
+    if m.get("direct"):
+        return download_ready(m, out_dir)
     src = fetch(m["file_id"], out_dir)
     s, e = m["section"]
     dst = Path(out_dir) / f"{m['id']}.mp4"

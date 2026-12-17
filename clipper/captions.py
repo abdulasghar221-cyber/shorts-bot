@@ -35,14 +35,18 @@ def transcribe(audio, hint: str = "") -> tuple[list[dict], str]:
     for s in segs:
         for w in s.words or []:
             t = w.word.strip()
-            if t and w.end > w.start:
-                out.append({"t": t, "s": float(w.start), "e": float(w.end), "p": float(w.probability)})
+            if out and re.match(r"[,.%-]\w|%", t):  # "661" + ",000" is one number
+                out[-1]["t"] += t
+                out[-1]["e"] = max(out[-1]["e"], float(w.end))
+                continue
+            if t:  # short words like "you" often come back with no length at all
+                out.append({"t": t, "s": float(w.start), "e": max(float(w.end), float(w.start) + 0.06), "p": float(w.probability)})
     return out, text
 
 
 def _clean_word(t: str) -> str:
     t = t.replace("’", "'").replace("‘", "'").replace("ʼ", "'")  # curly apostrophes (I’VE)
-    return re.sub(r"[^\w'!?]", "", t).upper()
+    return re.sub(r"(?<=\d)([,.])(?=\d)|[^\w'!?%]", r"\1", t).upper()
 
 
 def group(ws: list[dict], max_words: int = 3, max_chars: int = 16, max_len: float = 1.3) -> list[list[dict]]:

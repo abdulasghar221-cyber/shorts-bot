@@ -47,8 +47,12 @@ def upload_video(yt, path: Path, meta: dict, privacy: str = "public", synthetic:
     if synthetic:
         # YouTube altered or synthetic content disclosure
         body["status"]["containsSyntheticMedia"] = True
+    part = "snippet,status"
+    if meta.get("paid"):  # YouTube's "includes paid promotion" label, required for sponsored clips
+        body["paidProductPlacementDetails"] = {"hasPaidProductPlacement": True}
+        part += ",paidProductPlacementDetails"
     media = MediaFileUpload(str(path), mimetype="video/mp4", chunksize=8 * 1024 * 1024, resumable=True)
-    request = yt.videos().insert(part="snippet,status", body=body, media_body=media)
+    request = yt.videos().insert(part=part, body=body, media_body=media)
 
     response = None
     retries = 0
