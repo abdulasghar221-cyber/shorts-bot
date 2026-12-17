@@ -18,6 +18,8 @@ def load_env() -> None:
     for k, v in data.items():
         k = str(k).strip()
         v = str(v).strip().strip('"').strip() if v is not None else ""
+        if len(v) >= 8 and os.environ.get("GITHUB_ACTIONS"):
+            print(f"::add-mask::{v}")  # GitHub hides this value in the public run logs
         if v and not os.environ.get(k):
             os.environ[k] = v
     for k in ("TWITCH_CLIENT_ID", "TWITCH_CLIENT_SECRET", "YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"):
