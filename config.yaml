@@ -205,7 +205,7 @@ lanes:
 
   toon:
     type: toon             # AI animated story with people: fixed cast, narrator + character voices, twist ending
-    enabled: true          # needs CF_ACCOUNT_ID + CF_API_TOKEN (free Cloudflare Workers AI) and a writer key
+    enabled: false         # off until its preview is approved. Needs CF_ACCOUNT_ID + CF_API_TOKEN (free Cloudflare Workers AI) and a writer key
     daily_cap: 1           # one story uses nearly all of Cloudflare's 10,000 free daily units
     voices: [bm_george, am_michael, af_heart, bf_emma]   # narrator; characters get their own voices
 
