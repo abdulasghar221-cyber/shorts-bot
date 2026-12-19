@@ -14,3 +14,4 @@ numpy>=1.26
 kokoro-onnx>=0.6.1
 soundfile>=0.12
 nudenet>=3.4
+gdown>=5.2

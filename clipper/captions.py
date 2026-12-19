@@ -35,13 +35,18 @@ def transcribe(audio, hint: str = "") -> tuple[list[dict], str]:
     for s in segs:
         for w in s.words or []:
             t = w.word.strip()
-            if t and w.end > w.start:
-                out.append({"t": t, "s": float(w.start), "e": float(w.end), "p": float(w.probability)})
+            if out and re.match(r"[,.%-]\w|%", t):  # "661" + ",000" is one number
+                out[-1]["t"] += t
+                out[-1]["e"] = max(out[-1]["e"], float(w.end))
+                continue
+            if t:  # short words like "you" often come back with no length at all
+                out.append({"t": t, "s": float(w.start), "e": max(float(w.end), float(w.start) + 0.06), "p": float(w.probability)})
     return out, text
 
 
 def _clean_word(t: str) -> str:
-    return re.sub(r"[^\w'!?]", "", t).upper()
+    t = t.replace("’", "'").replace("‘", "'").replace("ʼ", "'")  # curly apostrophes (I’VE)
+    return re.sub(r"(?<=\d)([,.])(?=\d)|[^\w'!?%]", r"\1", t).upper()
 
 
 def group(ws: list[dict], max_words: int = 3, max_chars: int = 16, max_len: float = 1.3) -> list[list[dict]]:
@@ -115,6 +120,44 @@ def write_ass(words: list[dict], path: Path, w: int, h: int, y_frac: float, size
             )
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
+
+
+def add_label(path: Path, text: str, w: int, y: int, big: bool = False) -> None:
+    """A fixed line over the whole video (the podcast's name above the framed shot)."""
+    text = re.sub(r"[{}\\]", "", text).strip().upper()
+    if not text:
+        return
+    if big:  # no hook line: the show name is the headline
+        size = round((92 if len(text) <= 18 else 72 if len(text) <= 26 else 58) * w / 1080)
+    else:  # small, the hook below it is the headline
+        size = round((66 if len(text) <= 26 else 54) * w / 1080)
+    line = (f"Dialogue: 1,0:00:00.00,9:59:59.00,Cap,,0,0,0,,{{\\an5\\pos({w // 2},{y})\\fs{size}"
+            f"\\1c&H1FA5FF&\\bord{round(8 * w / 1080)}}}{text}")
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+
+
+def add_hook(path: Path, text: str, w: int, y: int) -> None:
+    """Big white hook line over the whole video, up to 2 lines, centered on y."""
+    text = re.sub(r"[{}\\]", "", text).strip().upper()
+    if not text:
+        return
+    ws, lines, cur = text.split(), [], ""
+    per_line = max(10, (len(text) + 1) // 2 + 2) if len(text) > 16 else 99
+    for word in ws:
+        if cur and len(cur) + 1 + len(word) > per_line:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = f"{cur} {word}".strip()
+    lines.append(cur)
+    longest = max(len(x) for x in lines[:2])
+    size = round((116 if longest <= 12 else 100 if longest <= 17 else 84) * w / 1080)
+    body = r"\N".join(lines[:2])
+    line = (f"Dialogue: 1,0:00:00.00,9:59:59.00,Cap,,0,0,0,,{{\\an5\\pos({w // 2},{y})\\fs{size}"
+            f"\\bord{round(9 * w / 1080)}}}{body}")
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(line + "\n")
 
 
 def subtitles_filter(ass: Path) -> str:

@@ -67,6 +67,123 @@ lanes:
     max_clip_seconds: 60
     language: en
 
+  kick:
+    type: clips
+    source: kick           # Kick clips, credited and linked like Twitch. Gambling streams are never used
+    enabled: false         # off: Kick's video servers block automated downloads (3 Dec 2026), and we do not
+                           # get around that. The clip list works, so this can come back if Kick allows it
+    streamers:
+      - xqc
+      - adinross
+      - iceposeidon
+      - n3on
+      - destiny
+    lookback_hours: 72
+    min_views: 300
+    min_clip_seconds: 15
+    max_clip_seconds: 60
+    language: en
+
+  podcasts:
+    type: clips
+    source: youtube
+    mode: creative_commons # ONLY videos whose YouTube license says Creative Commons (CC BY: reuse with credit)
+    enabled: false         # YouTube blocks downloads from GitHub's servers; the campaigns lane replaces this
+    channels:              # official show channels only (reupload channels can fake a CC license)
+      - https://www.youtube.com/channel/UChnbMXHvx7ttObiOWxaE9ow   # Neal Brennan (Blocks podcast)
+      - https://www.youtube.com/channel/UCq0hKkwnW5Cw1wQqu455WrA   # Mind Pump Show
+      - https://www.youtube.com/channel/UCtxo0nTZjzlKJq5-vJq6s6g   # The Dr. Gundry Podcast
+      - https://www.youtube.com/channel/UC9pQOZJsjiX7UMc_UZFjpLg   # Brilliant Idiots
+    per_channel: 15
+    min_views: 20000
+    min_minutes: 20
+    max_lookups: 10        # episodes checked per run (license + most replayed graph)
+    moments_per_episode: 2
+
+  programs:
+    type: clips
+    source: youtube
+    mode: program          # creators who pay for clips and gave permission; you join, then list them here
+    enabled: false         # turn on after adding at least one program below
+    programs: []
+    # - name: Show Name
+    #   channel: https://www.youtube.com/@ShowHandle
+    #   credit: "the exact credit line the program asks for"
+    #   hashtags: ["#ShowName"]
+    per_channel: 12
+    min_views: 0
+    min_minutes: 10
+    max_lookups: 10
+    moments_per_episode: 2
+
+  campaigns:
+    type: clips
+    source: drive          # paid clipping campaigns (Whop Content Rewards, Clip Farm): raw episodes on Google Drive
+    enabled: true          # runs fully on GitHub
+    daily_cap: 2           # sponsored Shorts a day at most, the channel is still a clips channel
+    campaigns:
+      # Clip Farm x Perplexity (Content Rewards, joined 16 Dec 2026): $2 per 1K views, $250 max a clip, 3K views min.
+      # Rules: only their clips, question and answer stay in, answer fully visible, caption says Perplexity plus
+      # a "try this" line, stays up 30 days, likes visible. Left out on purpose: veteran suicide, deportation,
+      # disease deaths, Ozempic, the swearing clip, and two clips our
+      # nudity filter wrongly flags (a microphone). Each post is submitted by hand on Content Rewards.
+      - name: Joe Rogan Experience
+        label: "Paid promotion"
+        must_say: Perplexity
+        credit: "Paid promotion for Perplexity. Clip from The Joe Rogan Experience, footage provided by the campaign."
+        hashtags: ["#Perplexity", "#JoeRogan", "#AI"]
+        tags: ["perplexity", "perplexity ai", "joe rogan", "jre clips", "ai"]
+        fix: {proplexity: Perplexity, perplexity: Perplexity, air: AI}
+        clips:
+          - id: perplexity_cougar
+            url: "https://www.dropbox.com/scl/fi/3eic3su2jhtuq8sffin4w/1.-Bob-Gymlan-Could-you-fight-a-160-pound-cougar.mp4?rlkey=bw4l8ldv8kiez46i4ctfggbud&dl=1"
+            parts: [[2.5, 11.35], [23.0, 34.15], [62.9, 86.75]]
+            screens: [[63.3, 86.75]]
+            hook: "Could You Beat A 160 Pound Cougar?"
+            title: "Joe Rogan Settles The Cougar Fight Debate 😳"
+            caption: "He thinks he could take a 160 pound cougar. Joe Rogan asks Perplexity. Got a debate to settle? You gotta try this."
+          - id: perplexity_cemetery
+            url: "https://www.dropbox.com/scl/fi/t1a4xew8k3kyaclxdniel/9.-Sam-Tripoli-Eddie-Bravo-More-cemetery-land-in-the-US-than-Rhode-Island.mp4?rlkey=bj8epza0fonl9plvuwkdtty7u&dl=1"
+            parts: [[11.3, 17.35], [22.4, 34.1], [42.2, 62.05]]
+            screens: [[11.3, 26.4], [42.2, 62.05]]
+            hook: "More Cemeteries Than Rhode Island?"
+            title: "Cemeteries Take Up How Much Land? 😱"
+            caption: "How much of the US is cemeteries? They guess, then check with Perplexity. Try this out with your own weird question."
+          - id: perplexity_raptor
+            url: "https://www.dropbox.com/scl/fi/hfw076iqoz81evyj41pob/5.-Kenneth-Lacovara-Jurassic-Park-Velociraptor-is-really-Deinonychus.mp4?rlkey=lziq4is0qf0skc3386pnu0cw2&dl=1"
+            parts: [[2.9, 42.03]]
+            screens: [[10.8, 23.0], [32.0, 40.8]]
+            hook: "Jurassic Park Used The Wrong Name"
+            title: "Jurassic Park Got The Velociraptor Wrong 😳"
+            caption: "The Jurassic Park raptor is really a different dinosaur. Perplexity explains the name swap. Gotta try this with your favorite films."
+          - id: perplexity_catacombs
+            url: "https://www.dropbox.com/scl/fi/vl7qvvbyc4p023rbmvlqe/11.-Sam-Tripoli-Eddie-Bravo-How-big-are-the-Paris-catacombs.mp4?rlkey=rkau9tinv0fp4hpfwqbti38op&dl=1"
+            parts: [[2.8, 4.4], [10.75, 14.7], [15.8, 28.95], [95.1, 102.2], [111.2, 121.1]]
+            screens: [[95.1, 102.2], [111.2, 121.1]]
+            hook: "How Big Are The Paris Catacombs?"
+            title: "Joe Rogan Guesses The Paris Catacombs Size 😱"
+            caption: "They guess how long the tunnels under Paris are. Perplexity has the real number. Take your own guess, then try it yourself."
+          - id: perplexity_computer
+            url: "https://www.dropbox.com/scl/fi/2arwtfkod3msidweuwe1o/8.-Derek-More-Plates-More-Dates-Joe-explains-Perplexity-Computer.mp4?rlkey=0ql7j2mapfbulp8eytj0mqrcf&dl=1"
+            parts: [[12.76, 46.6]]
+            hook: "AI Can Run Your Whole House Now"
+            title: "Joe Rogan On AI That Runs Your Life 🤯"
+            caption: "Joe Rogan talks about Perplexity Computer, an AI that does tasks for you. Gotta try this."
+          - id: perplexity_five_seconds
+            url: "https://www.dropbox.com/scl/fi/jyovulujywhl5pv8j8zht/2.-Derek-More-Plates-More-Dates-Within-five-seconds-it-gives-me-a-better-answer.mp4?rlkey=lj5542bo7n3c4qc49p3mnkxv2&dl=1"
+            parts: [[5.23, 30.1]]
+            hook: "Why Study When AI Is Faster?"
+            title: "Kids Are Scared AI Will Replace Them 😳"
+            caption: "Perplexity answers in five seconds. So why study for months? Try it with a question from your own field."
+    # - name: Show Name
+    #   drive: https://drive.google.com/drive/folders/XXXX     # must be shared as "anyone with the link"
+    #   credit: "the exact credit line the campaign asks for"
+    #   caption: "text the campaign requires in every post"     # optional
+    #   hashtags: ["#ShowName"]                                 # optional
+    #   source_url: https://www.youtube.com/@ShowHandle         # optional, the show's own channel
+    scans_per_run: 1       # new episodes transcribed per run (a few minutes each)
+    moments_per_episode: 4
+
   ranking:
     type: ranking          # "Ranking X's Top Moments This Week": 4 best moments counted down
     enabled: true
@@ -85,6 +202,12 @@ lanes:
     max_open: 2            # series waiting on votes at once
     daily_cap: 2           # one follow up plus one new series a day
     voices: [am_michael, am_fenrir, bm_george, af_heart]
+
+  toon:
+    type: toon             # AI animated story with people: fixed cast, narrator + character voices, twist ending
+    enabled: false         # off until its preview is approved. Needs CF_ACCOUNT_ID + CF_API_TOKEN (free Cloudflare Workers AI) and a writer key
+    daily_cap: 1           # one story uses nearly all of Cloudflare's 10,000 free daily units
+    voices: [bm_george, am_michael, af_heart, bf_emma]   # narrator; characters get their own voices
 
   ai_story:
     type: story

@@ -61,14 +61,17 @@ def _pollinations(prompt: str, w: int, h: int, seed: int) -> bytes:
     ]
     last = None
     for url in urls:
-        for _ in range(2):
+        for attempt in range(3):
             try:
                 r = requests.get(url, headers=headers, timeout=120)
                 if r.status_code == 200 and r.headers.get("content-type", "").startswith("image") and len(r.content) > 10_000:
                     return r.content
-                last = f"{url} -> {r.status_code}"
+                last = f"{url.split('?')[0][:60]} -> {r.status_code}"
+                if r.status_code == 429:  # free tier allows one image at a time: wait and retry
+                    import time
+                    time.sleep(12 * (attempt + 1))
             except Exception as e:
-                last = f"{url} -> {e}"
+                last = f"{url.split('?')[0][:60]} -> {e}"
     raise RuntimeError(f"Pollinations image failed: {last}")
 
 
@@ -175,24 +178,26 @@ def _word_times(k, text: str, lang: str, timings, offset: float) -> list[dict] |
 
 
 def narrate(lines: list[str], voice: str, out: Path, speed: float = 1.05, gap: float = 0.18,
-            words_out: list | None = None) -> list[float]:
+            words_out: list | None = None, voices: list | None = None) -> list[float]:
     """Read every line with ONE voice into ONE wav file (no per clip joins, so nothing drifts).
     Returns the start time of each line in seconds, measured from the audio itself.
     words_out: filled with [{t, s, e}] for every word in output time, straight from the voice
-    model, or left empty if any line could not be timed (callers then fall back to Whisper)."""
+    model, or left empty if any line could not be timed (callers then fall back to Whisper).
+    voices: optional voice per line (a narrator plus characters); defaults to `voice` for every line."""
     import numpy as np
     import soundfile as sf
 
     k = _kokoro_model()
-    lang = "en-gb" if voice.startswith("b") else "en-us"
     pieces, starts, t, sr = [], [], 0.0, 24000
     words, timed = [], True
-    for line in lines:
+    for li, line in enumerate(lines):
+        v = voices[li] if voices else voice
+        lang = "en-gb" if v.startswith("b") else "en-us"
         try:
-            samples, sr, timings = k.create_timed(line, voice=voice, speed=speed, lang=lang)
+            samples, sr, timings = k.create_timed(line, voice=v, speed=speed, lang=lang)
         except Exception as e:  # older model file without durations
             print(f"Timed voice failed ({e}), using plain voice")
-            samples, sr = k.create(line, voice=voice, speed=speed, lang=lang)
+            samples, sr = k.create(line, voice=v, speed=speed, lang=lang)
             timings = []
         # trim the model's leading/trailing near silence so pauses are ours, not random
         cut = 0

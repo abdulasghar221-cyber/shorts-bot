@@ -2,8 +2,9 @@
 import argparse
 import json
 import shutil
-import time
+import re
 import sys
+import time
 import tempfile
 from pathlib import Path
 
@@ -44,13 +45,29 @@ def _moment_seen(clip: dict, state: dict) -> bool:
 def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
     from clipper.download import download_clip
 
+    cap = lane_cfg.get("daily_cap")
+    if cap and not ctx["dry_run"] and sum(
+            1 for v in state["videos"] if v["lane"] == lane_name and time.time() - v["ts"] < 86400) >= cap:
+        print(f"[{lane_name}] daily cap {cap} reached")
+        return None
     if "clips" not in ctx:
         ctx["clips"] = {}
     if lane_name not in ctx["clips"]:
+        source = lane_cfg.get("source", "twitch")
         try:
-            found = ctx["twitch"]().find_clips(lane_cfg, cfg.get("blocklist", []))
+            if source == "kick":
+                from clipper import kick
+                found = kick.find_clips(lane_cfg, cfg.get("blocklist", []))
+            elif source == "drive":
+                from clipper import drive
+                found = drive.find_moments(lane_cfg, state, ctx["work"], cfg.get("blocklist", []))
+            elif source == "youtube":
+                from clipper import podcasts
+                found = podcasts.find_moments(lane_cfg, cfg.get("blocklist", []))
+            else:
+                found = ctx["twitch"]().find_clips(lane_cfg, cfg.get("blocklist", []))
         except Exception as e:
-            print(f"[{lane_name}] Twitch failed, skipping lane this run: {e}", file=sys.stderr)
+            print(f"[{lane_name}] {source} failed, skipping lane this run: {e}", file=sys.stderr)
             ctx["clips"][lane_name] = []
             return None
         fresh = [
@@ -73,12 +90,25 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
         print(f"[{lane_name}] trying {clip['id']} {pretty_name(clip)} {clip['views']} views "
               f"{clip['duration']:.0f}s: {clip['title']!r}")
         try:
-            src = download_clip(clip["url"], ctx["work"], clip["id"], clip)
+            podcast = clip.get("platform") in ("youtube", "drive")
+            if clip.get("platform") == "drive":
+                from clipper import drive
+                src = drive.download_section(clip, ctx["work"])
+            elif podcast:
+                from clipper import podcasts
+                src = podcasts.download_section(clip, ctx["work"])
+            else:
+                src = download_clip(clip["url"], ctx["work"], clip["id"], clip)
             info = render_short(
                 src, ctx["out"] / f"{lane_name}_{clip['id']}.mp4", v["width"], v["height"],
                 cfg["upload"]["max_seconds"], v.get("min_seconds", 12), v["loudness_normalize"],
-                hint=f"{pretty_name(clip)}, {NAME_HINT}", extra_text=clip["title"],
+                hint=f"{pretty_name(clip)}, {NAME_HINT}",
+                # "Episode 289" is how podcasts name uploads, not a sign of watching someone's show
+                extra_text=re.sub(r"\bepisodes?\b", "", clip["title"], flags=re.I) if podcast else clip["title"],
                 target_seconds=LENGTH_TARGET.get(st.load_trend_weights().get("length", ""), 34.0),
+                layout="podcast" if podcast else "",
+                label=(clip.get("program") or {}).get("label") or pretty_name(clip) if podcast else "",
+                pick=clip.get("pick"), exact=clip.get("exact"),
             )
             meta = make_metadata(clip, cfg["tags"], info["transcript"], info["peak_line"])
             return info["path"], meta, False, clip, info
@@ -233,7 +263,40 @@ def _record_choice(state: dict, video_id: str, info: dict, dry_run: bool) -> Non
         ser["parts"][-1]["ts"] -= 30 * 3600
 
 
-PRODUCERS = {"clips": produce_clip, "story": produce_story, "ranking": produce_ranking, "choice": produce_choice}
+def produce_toon(lane_name, lane_cfg, cfg, state, ctx):
+    """AI animated story with people: fixed cast, narrator plus character voices, moving shots."""
+    import random
+
+    from clipper import imagegen, llm, render_toon, toon
+
+    if not imagegen.available() or not llm.available():
+        print(f"[{lane_name}] needs CF_ACCOUNT_ID + CF_API_TOKEN (free Cloudflare) and a writer key, skipping")
+        return None
+    cap = lane_cfg.get("daily_cap", 2)
+    if st.ai_runs_last_24h(state, lane_name) >= cap and not ctx["dry_run"]:
+        print(f"[{lane_name}] daily cap reached ({cap})")
+        return None
+    try:
+        s = toon.generate(st.recent_titles(state, lane_name))
+        print(f"[{lane_name}] story: {s['title']} ({len(s['shots'])} shots, {s['words']} words, "
+              f"cast {', '.join(c['name'] for c in s['cast'])})")
+        st.record_ai_run(state, lane_name)
+        pool = lane_cfg.get("voices") or ["bm_george"]
+        last = state.setdefault("last_voice", {}).get(lane_name)
+        voice = random.choice([v for v in pool if v != last] or pool)
+        short = render_toon.render(s, {**lane_cfg, "voice": voice},
+                                   ctx["out"] / f"{lane_name}_{abs(hash(s['title'])) % 10**8}.mp4",
+                                   cfg["upload"]["max_seconds"])
+        meta = make_story_metadata(s, cfg["tags"], lane_name)
+        state["last_voice"][lane_name] = voice
+        return short, meta, True, None, {"layout": "ai", "voice": voice, "duration": s["duration"]}
+    except Exception as e:
+        print(f"[{lane_name}] animated story failed, nothing posted: {e}", file=sys.stderr)
+        return None
+
+
+PRODUCERS = {"clips": produce_clip, "story": produce_story, "ranking": produce_ranking, "choice": produce_choice,
+             "toon": produce_toon}
 
 
 def run(args, cfg) -> int:
@@ -326,7 +389,7 @@ def run(args, cfg) -> int:
                 st.record_upload(state, f"dry_{done}", lane_name, meta["short_title"], streamer, features)
                 _record_choice(state, f"dry_{done}", info, True)
             else:
-                category = "24" if synthetic else "20"
+                category = meta.get("category") or ("24" if synthetic else "20")
                 try:
                     res = upload_video(yt, short, meta, up["privacy"], synthetic=synthetic, category=category)
                 except Exception as e:

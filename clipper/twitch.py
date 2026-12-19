@@ -66,7 +66,7 @@ class Twitch:
     def _auth(self) -> None:
         r = self.session.post(
             TOKEN_URL,
-            params={
+            data={  # in the body, never in the URL: network errors print the URL
                 "client_id": self.client_id,
                 "client_secret": self.client_secret,
                 "grant_type": "client_credentials",
