@@ -152,7 +152,8 @@
     "2026-12-15": 5279,
     "2026-12-16": 5297,
     "2026-12-19": 5374,
-    "2026-12-20": 5406
+    "2026-12-20": 5406,
+    "2026-12-21": 5510
   },
   "drive": {},
   "fails": {},
@@ -358,7 +359,6 @@
     "FlaccidViscousCucumberEleGiggle-24q8KCzYG4ObAd40": 1797879269.217321,
     "FragileJazzyApeTheTarFu-LooMK45idLIC-1CD": 1796650771.7118802,
     "FragileLovelyClintBrokeBack-vdYnnZOqFsSImJTC": 1797879269.2173324,
-    "FragileTardySquidAMPEnergyCherry-sWGYVnxAPuBi_y1v": 1795297325.127848,
     "FrailClearMooseWutFace--E4U1krCyBakIn-E": 1797678310.2236958,
     "FreezingObliviousTapirKeyboardCat-PjXLN3G8sXAD0etD": 1797262591.5141103,
     "FreezingWimpyLorisArsonNoSexy-Z2wbgiZgsNbaSrwE": 1797811108.2276094,
@@ -1169,9 +1169,6 @@
     "m:nyanners:2951449338:360": 1796649380.5303319,
     "m:nyanners:2951449338:361": 1796649380.530333,
     "m:nyanners:2951449338:362": 1796649380.530334,
-    "m:ohnepixel:2934862154:821": 1795297325.1278539,
-    "m:ohnepixel:2934862154:822": 1795297325.1278546,
-    "m:ohnepixel:2934862154:823": 1795297325.127855,
     "m:ohnepixel:2943252066:36": 1795924771.443949,
     "m:ohnepixel:2943252066:37": 1795924771.4439492,
     "m:ohnepixel:2943252066:38": 1795924771.4439504,
@@ -1559,7 +1556,6 @@
     }
   ],
   "uploads": [
-    1795297325.1278315,
     1795314627.9068165,
     1795340850.751464,
     1795369915.6198943,
