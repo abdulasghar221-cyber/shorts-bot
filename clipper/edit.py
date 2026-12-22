@@ -129,7 +129,10 @@ def render_short(
     elif env is not None and ai:
         # cut inside the AI's window only: shift words and loudness to start at 0, then back
         from . import moments
-        a, b = moments.whole_sentences(words, ai["start"], ai["end"], min_seconds, max_seconds)
+        cut = moments.whole_sentences(words, ai["start"], ai["end"], min_seconds, max_seconds)
+        if not cut:
+            raise SkipClip("no clean sentence start and end near this moment")
+        a, b = cut
         sub_env = env[int(a / analyze.HOP):int(b / analyze.HOP) + 1]
         sub_words = [{**w, "s": w["s"] - a, "e": w["e"] - a} for w in words if a <= w["s"] and w["e"] <= b + 0.3]
         plan = analyze.plan_cut(b - a, sub_env, sub_words, min_len=min_seconds, max_len=max_seconds,

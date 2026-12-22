@@ -56,6 +56,7 @@ def _json(text: str) -> dict:
 
 
 def clean_hook(h: str) -> str:
+    h = re.sub(r"(?<=\w)[-\u2010-\u2015](?=\w)", " ", h or "")  # "12-person" is two words
     h = re.sub(r"[\"“”#*]|[^\w\s'’?!,.$%-]", "", h or "").replace("’", "'")
     h = " ".join(h.split()).strip(" .,-")
     n = len(h.split())
@@ -104,17 +105,17 @@ def pick(words: list[dict], duration: float, lo: float = 20.0, hi: float = 45.0,
     return out
 
 
-def whole_sentences(words: list[dict], start: float, end: float, lo: float, hi: float) -> tuple[float, float]:
+def whole_sentences(words: list[dict], start: float, end: float, lo: float, hi: float) -> tuple[float, float] | None:
     """Move the AI's cut points to real sentence edges, so a clip never starts or stops mid thought.
-    Times in seconds; keeps lo <= length <= hi, and leaves a cut alone if no edge is close."""
+    Times in seconds, lo <= length <= hi. None if there is no sentence edge close enough."""
     def done(w):
         return w["t"].strip().rstrip("\"')").endswith((".", "?", "!"))
 
-    a, b = start, end
     first = [w["s"] for i, w in enumerate(words) if i and done(words[i - 1])]
-    near = [s for s in first if abs(s - start) <= 4 and end - s >= lo]
-    if near:
-        a = max(0.0, min(near, key=lambda s: abs(s - start)) - 0.1)
+    near = [s for s in first if -9 <= s - start <= 5 and end - s >= lo]
+    if not near:
+        return None
+    a = max(0.0, min(near, key=lambda s: abs(s - start)) - 0.1)
     stops = []
     for i, w in enumerate(words):
         if done(w):  # a short breath after the last word, never into the next one
@@ -122,6 +123,31 @@ def whole_sentences(words: list[dict], start: float, end: float, lo: float, hi: 
             stops.append(min(w["e"] + 0.4, max(w["e"], nxt - 0.05)))
     stops = [t for t in stops if lo <= t - a <= hi and t <= end + 5]
     later = [t for t in stops if t >= end - 0.5]
-    if stops:
-        b = later[0] if later else stops[-1]
-    return a, min(b, a + hi)
+    if not stops:
+        return None
+    return a, later[0] if later else stops[-1]
+
+
+REVIEW = """A brand pays for this podcast clip. Check it before it is posted.
+
+Guest: {guest}
+Everything said in the clip (auto transcript, small errors are fine): {text!r}
+Title: {title!r}
+Text on the video: {hook!r}
+
+Answer ok=false if ANY of these is true:
+- the title or the text on the video says something the guest does not say, or drops a limit that changes
+  the meaning ("I prefer X in communication style" shown as "prefers X")
+- the title, the text or the clip compares, ranks or judges nationalities, ethnic groups, religions or genders
+- politics, sex, violence, insults at a named person, or anything else a careful brand would not pay for
+- the title or the text on the video has a broken word or makes no sense
+- a stranger could not follow the clip without the rest of the episode
+
+JSON: {{"ok": true or false, "reason": "one sentence"}}"""
+
+
+def review(guest: str, text: str, title: str, hook: str) -> tuple[bool, str]:
+    """Second look at a finished paid clip. Raises if the AI cannot answer: no review, no post."""
+    d = _json(llm.complete(REVIEW.format(guest=guest, text=text[:1500], title=title, hook=hook),
+                           "You are a strict brand safety reviewer. Answer with JSON only.", max_tokens=300))
+    return d.get("ok") is True, str(d.get("reason", ""))[:200]

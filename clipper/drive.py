@@ -25,7 +25,7 @@ from . import moments
 VIDEO_EXT = (".mp4", ".mov", ".mkv", ".m4v", ".webm")
 WINDOW = 360          # seconds of transcript the AI looks at per question
 SCAN_MODEL = "base.en"
-PAD = 6               # seconds kept around the AI's pick so the editor can trim cleanly
+PAD = 10               # seconds kept around the AI's pick so the editor can trim cleanly
 
 
 def _file_id(link: str) -> str | None:

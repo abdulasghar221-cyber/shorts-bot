@@ -117,6 +117,12 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
             if (clip.get("program") or {}).get("brand_safe") and safety.has_swear(info["transcript"]):
                 raise SkipClip("swearing, the campaign wants brand safe clips")
             meta = make_metadata(clip, cfg["tags"], info["transcript"], info["peak_line"])
+            if (clip.get("program") or {}).get("brand_safe"):
+                from clipper import moments
+                ok, why = moments.review(clip.get("guest", ""), info["transcript"], meta["title"], info["hook"])
+                print(f"[{lane_name}] review of {meta['title']!r}: {'ok' if ok else 'REJECTED'}, {why}")
+                if not ok:
+                    raise SkipClip(f"review said no: {why}")
             return info["path"], meta, False, clip, info
         except SkipClip as e:
             print(f"[{lane_name}] skipped {clip['id']} for good: {e}")

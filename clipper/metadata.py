@@ -76,7 +76,7 @@ def game_hashtags(game: str) -> list[str]:
 # ---- cleaning and checks ----------------------------------------------------
 def _clean(title: str) -> str:
     title = title.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
-    title = re.sub(r"[‒-―−]", " ", title)  # no long dashes
+    title = re.sub(r"[\u2010-\u2015\u2212]", " ", title)  # no long dashes, "12‑person" stays two words
     title = re.sub(r"\s[-_~]+\s|\s-|-\s", " ", title)       # no dashes used as separators
     title = re.sub(r"#\w+", "", title)                       # never hashtags in the title
     # keep ASCII plus our emoji set only
@@ -416,6 +416,7 @@ def _podcast_prompt(clip: dict, transcript: str, peak_line: str) -> str:
         "episode title names them\n"
         "- only claim what the transcript and episode title show; never invent people, events or numbers\n"
         "- never say someone won, beat or destroyed anybody unless the speaker says exactly that\n"
+        "- keep the speaker's limits: 'I prefer X in communication style' must not become 'prefers X'\n"
         "- 30 to 60 characters, Title Case, end with 1 or 2 of these emojis: " + " ".join(EMOJIS) + "\n"
         "- no hashtags, no dashes or hyphens, no quotes around the whole title, not all caps, no swear words\n"
         "- no vague bait like 'you won't believe' or 'insane moment'\n\n"
