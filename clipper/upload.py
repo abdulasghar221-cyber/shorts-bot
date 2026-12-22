@@ -19,10 +19,11 @@ GAMING_CATEGORY = "20"
 ENTERTAINMENT_CATEGORY = "24"
 
 
-def youtube_client():
+def youtube_client(token_env: str = "YT_REFRESH_TOKEN"):
+    """token_env: which channel's key to use. A missing key raises, it never falls back to another channel."""
     creds = Credentials(
         None,
-        refresh_token=os.environ["YT_REFRESH_TOKEN"],
+        refresh_token=os.environ[token_env],
         token_uri=TOKEN_URI,
         client_id=os.environ["YT_CLIENT_ID"],
         client_secret=os.environ["YT_CLIENT_SECRET"],

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import yaml
 
-from clipper import keys, lanes as lanes_mod, state as st
+from clipper import keys, lanes as lanes_mod, safety, state as st
 from clipper.analyze import SkipClip
 from clipper.edit import render_short
 from clipper.metadata import NAMES, make_metadata, make_story_metadata, pretty_name
@@ -90,10 +90,14 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
         print(f"[{lane_name}] trying {clip['id']} {pretty_name(clip)} {clip['views']} views "
               f"{clip['duration']:.0f}s: {clip['title']!r}")
         try:
-            podcast = clip.get("platform") in ("youtube", "drive")
+            podcast, mark = clip.get("platform") in ("youtube", "drive"), None
             if clip.get("platform") == "drive":
                 from clipper import drive
                 src = drive.download_section(clip, ctx["work"])
+                prog = clip["program"]
+                if prog.get("watermark"):
+                    from clipper import frameio
+                    mark = frameio.fetch(prog["link_env"], prog["watermark"], ctx["work"])
             elif podcast:
                 from clipper import podcasts
                 src = podcasts.download_section(clip, ctx["work"])
@@ -108,8 +112,10 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
                 target_seconds=LENGTH_TARGET.get(st.load_trend_weights().get("length", ""), 34.0),
                 layout="podcast" if podcast else "",
                 label=(clip.get("program") or {}).get("label") or pretty_name(clip) if podcast else "",
-                pick=clip.get("pick"), exact=clip.get("exact"),
+                pick=clip.get("pick"), exact=clip.get("exact"), watermark=mark,
             )
+            if (clip.get("program") or {}).get("brand_safe") and safety.has_swear(info["transcript"]):
+                raise SkipClip("swearing, the campaign wants brand safe clips")
             meta = make_metadata(clip, cfg["tags"], info["transcript"], info["peak_line"])
             return info["path"], meta, False, clip, info
         except SkipClip as e:
@@ -331,7 +337,7 @@ def run(args, cfg) -> int:
     yt = None
     if not args.dry_run:
         from clipper.upload import posted_clip_ids, upload_video, youtube_client
-        yt = youtube_client()
+        yt = youtube_client(up.get("token_env", "YT_REFRESH_TOKEN"))
         try:
             posted = posted_clip_ids(yt)
             new = [c for c in posted if c not in state["seen"]]

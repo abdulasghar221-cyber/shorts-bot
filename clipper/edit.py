@@ -77,6 +77,7 @@ def render_short(
     label: str = "",
     pick: dict | None = None,
     exact: dict | None = None,
+    watermark: Path | None = None,
 ) -> dict:
     """Render the Short. Raises SkipClip if the clip should never be posted.
     Returns facts about the edit (used for titles and the preview report).
@@ -212,7 +213,8 @@ def render_short(
             f"[0:v]fps={fps:g}:start_time=0,select='{sel}',settb=1/{fps:g},setpts=N[base];"
             + lay["graph"]
             + f";[v0]settb=1/{fps:g},setpts=N,"
-            + (f"{captions.subtitles_filter(ass)},format=yuv420p[v]" if ass else "format=yuv420p[v]")
+            + (f"{captions.subtitles_filter(ass)},format=yuv420p" if ass else "format=yuv420p")
+            + ("[vc]" if watermark else "[v]")
         )
         cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(src)]
         maps = ["-map", "[v]"]
@@ -226,6 +228,13 @@ def render_short(
             maps += ["-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2"]
         else:
             maps += ["-an"]
+        if watermark:  # the show's own logo, top right corner of the picture, there the whole time
+            n = cmd.count("-i")
+            cmd += ["-i", str(watermark)]
+            k = width / 1080
+            graph += (f";[{n}:v]format=rgba,scale={int(210 * k)}:-1[wm];"
+                      f"[vc][wm]overlay=W-w-{int(30 * k)}:{int(lay.get('top', 440 * k) + 26 * k)}:"
+                      "eof_action=repeat,format=yuv420p[v]")
         (tdir / "graph.txt").write_text(graph)  # kept for debugging
         cmd += ["-filter_complex", graph] + maps
         # high quality master: YouTube re-encodes anyway, and gives 1440p+ uploads its better codec

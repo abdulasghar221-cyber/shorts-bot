@@ -44,8 +44,14 @@ def list_videos(link: str) -> list[tuple[str, str]]:
     return sorted(out, key=lambda x: x[1])
 
 
+_SHARED = {}  # episode id -> (secret name, file name) for footage on a Frame.io share page
+
+
 def fetch(fid: str, out_dir) -> Path:
     """The whole episode, downloaded once per run into the work folder."""
+    if fid in _SHARED:
+        from . import frameio
+        return frameio.fetch(*_SHARED[fid], out_dir)
     import gdown
 
     out_dir = Path(out_dir)
@@ -110,10 +116,14 @@ def find_moments(lane_cfg: dict, state: dict, work, blocklist=None, log=print) -
         if camp.get("clips") and name.lower() not in block:
             out += ready_clips(camp)
             continue
-        if not name or not link or name.lower() in block:
+        eps = {}
+        if camp.get("link_env"):
+            eps = {f"fio_{re.sub(r'[^A-Za-z0-9]+', '_', x['file'])}": x for x in camp["episodes"]}
+            _SHARED.update({fid: (camp["link_env"], x["file"]) for fid, x in eps.items()})
+        if not name or not (link or eps) or name.lower() in block:
             continue
         try:
-            videos = list_videos(link)
+            videos = [(fid, x["title"]) for fid, x in eps.items()] or list_videos(link)
         except Exception as e:
             log(f"Campaign {name}: Drive listing failed: {str(e)[:150]}")
             continue
@@ -132,7 +142,8 @@ def find_moments(lane_cfg: dict, state: dict, work, blocklist=None, log=print) -
                 out.append({
                     "id": f"gd_{fid}_{int(d['start'])}",
                     "url": camp.get("source_url") or "",
-                    "title": Path(fname).stem.replace("_", " ") if fname else name,
+                    "title": fname if eps else Path(fname).stem.replace("_", " ") if fname else name,
+                    "guest": eps[fid]["guest"] if eps else "",
                     "views": 0,
                     "duration": round(e - s, 1),
                     "streamer": name,

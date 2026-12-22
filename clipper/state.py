@@ -1,11 +1,14 @@
 """JSON state: clips already seen, uploads, and which lane every video belongs to."""
 import json
+import os
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-STATE_PATH = ROOT / "state" / "state.json"
-WEIGHTS_PATH = ROOT / "state" / "weights.json"
+# a second channel keeps its own memory in its own folder
+STATE_DIR = ROOT / os.environ.get("SHORTS_STATE_DIR", "state")
+STATE_PATH = STATE_DIR / "state.json"
+WEIGHTS_PATH = STATE_DIR / "weights.json"
 WEEK = 7 * 86400
 
 

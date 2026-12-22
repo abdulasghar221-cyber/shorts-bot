@@ -407,7 +407,8 @@ def _podcast_prompt(clip: dict, transcript: str, peak_line: str) -> str:
         "You title YouTube Shorts for a podcast clip channel.\n\n"
         f"Podcast: {clip['streamer']}\n"
         f"Full episode title: {clip['title']!r}\n"
-        f"Everything said in the clip (auto transcript, may have errors): {transcript[:900]!r}\n"
+        + (f"Guest: {clip['guest']}\n" if clip.get("guest") else "")
+        + f"Everything said in the clip (auto transcript, may have errors): {transcript[:900]!r}\n"
         f"Line said at the loudest moment: {peak_line!r}\n\n"
         "Titles in the style that gets views:\n- " + "\n- ".join(PODCAST_EXAMPLES) + "\n\n"
         "Write 5 different titles for THIS clip:\n"
@@ -422,7 +423,7 @@ def _podcast_prompt(clip: dict, transcript: str, peak_line: str) -> str:
 
 
 def podcast_title(clip: dict, transcript: str = "", peak_line: str = "") -> tuple[str, str]:
-    sources = " ".join([clip.get("title", ""), clip.get("streamer", ""), transcript, peak_line])
+    sources = " ".join([clip.get("title", ""), clip.get("streamer", ""), clip.get("guest", ""), transcript, peak_line])
     try:
         from . import llm
 
@@ -481,6 +482,12 @@ def make_podcast_metadata(clip: dict, base_tags: list[str], transcript: str = ""
     else:
         credit = [f"Used under the Creative Commons Attribution license (CC BY). Credit: {show}"
                   + (f" ({clip['channel_url']})" if clip.get("channel_url") else "")]
+    if prog.get("ending"):  # the campaign wants a short caption that ends by pointing to the full episode
+        lines = [f"{plain}. {prog['ending']}" if plain[-1:] not in "?!." else f"{plain} {prog['ending']}", "",
+                 *credit, "", " ".join(prog["hashtags"])]
+        tags = list(dict.fromkeys(base_tags + [show, clip.get("guest") or show, "podcast clips"]))
+        return {"title": title[:100], "short_title": title, "description": "\n".join(lines), "tags": tags,
+                "title_source": source, "category": "22", "paid": bool(prog.get("paid"))}
     show_tag = "#" + re.sub(r"[^A-Za-z0-9]", "", show)[:30]
     specific = [t for t in (prog.get("hashtags") or [])][:2] or [show_tag]
     lines = [plain, "", f"Clip from {show}: {_clean(clip['title'])}"]

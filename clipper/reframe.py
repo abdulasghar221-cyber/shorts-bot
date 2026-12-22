@@ -387,7 +387,7 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
         bottom = max(top + panel_h, box_y + box_h) if screens else top + panel_h
         return {"graph": g, "caption_y": (bottom + (120 if screens else 150) * k) / out_h,
                 "mode": "podcast_track" if track else "podcast",
-                "label_y": 120 * k, "hook_y": (top + 120 * k) / 2 + 20 * k}
+                "label_y": 120 * k, "hook_y": (top + 120 * k) / 2 + 20 * k, "top": top}
 
     if mode == "stack":
         fx, fy, fw = a["face_x"], a["face_y"], a["face_w"]

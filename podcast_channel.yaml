@@ -1,0 +1,48 @@
+# The podcast channel. Same bot, separate channel: its own settings (this file), its own memory
+# (state_podcast/) and its own YouTube key, so it can never post to the streamer channel.
+upload:
+  privacy: public
+  max_per_run: 1
+  min_gap_hours: 5         # 3 a day at most, spread out
+  max_per_day: 3
+  max_seconds: 55
+  token_env: PODCAST_YT_REFRESH_TOKEN   # no fallback: without this key nothing is uploaded
+
+video:
+  width: 1440
+  height: 2560
+  min_seconds: 15
+  loudness_normalize: true
+
+experiment:
+  optimize: false
+
+blocklist: []
+tags: [business podcast, entrepreneurship, startup advice, founder stories]
+
+lanes:
+  founders:
+    type: clips
+    source: drive
+    enabled: true
+    scans_per_run: 1       # new episodes transcribed per run (several minutes each)
+    moments_per_episode: 6
+    campaigns:
+      # Sweep Clipping x Winning Friends (Content Rewards, joined 21 Dec 2026): $2.50 per 1K views,
+      # $5 minimum a clip, $125 max. Rules: only these four episodes, 15 to 120 s, their watermark on every
+      # clip, no other logos, never bend what the speaker means, brand safe, caption refers to the full
+      # episode, the three hashtags and the tag, post stays up 30 days, 70% of the audience from the EU,
+      # UK, US, Canada and a few more. Clips are submitted by hand on Content Rewards.
+      - name: Winning Friends Podcast
+        link_env: CAMPAIGN_FOOTAGE_URL
+        watermark: WATERMARK.png
+        brand_safe: true
+        paid: true
+        ending: "Full episode on the Winning Friends Podcast on YouTube, Spotify and Apple Podcasts. @WinningFriends"
+        credit: "Paid promotion. Footage provided by the podcast."
+        hashtags: ["#WinningFriendsPodcast", "#eResidency", "#eresidents"]
+        episodes:
+          - {file: WF_Max Malicki_EP3, guest: Max Malicki, title: "Bolt vs Uber: Taking on Uber With Creative Marketing, Not Money"}
+          - {file: WF_Michael Corcoran_EP1_PART1, guest: Michael Corcoran, title: "Do It and Ask for Forgiveness: How Ryanair Became Impossible to Ignore"}
+          - {file: WF_Michael Corcoran_EP1_PART2, guest: Michael Corcoran, title: "Lost Everything, Started Again: How to Choose Who You Build a Business With"}
+          - {file: WF_Sissel Hansen_EP2, guest: Sissel Hansen, title: "She Mapped 70 Startup Ecosystems, Then Started Questioning the Rules"}
