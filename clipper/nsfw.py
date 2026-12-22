@@ -23,6 +23,9 @@ BLOCK = {
     "BUTTOCKS_EXPOSED": 0.40,
     "ANUS_EXPOSED": 0.30,
 }
+# A channel can ask for more certainty (podcast_channel.yaml): studio podcasts set off false alarms at
+# 0.4 on hoodies and microphones. 0 keeps the strict limits above, which the streamer channel uses.
+MIN_SCORE = 0.0
 _det = {}
 
 
@@ -50,7 +53,7 @@ def scan(video: Path, fps: float = 3.0) -> list[dict]:
             for part in (img, img[: h // 2], img[h // 2:]):
                 for d in det.detect(part):
                     limit = BLOCK.get(d["class"])
-                    if limit is not None and d["score"] >= limit:
+                    if limit is not None and d["score"] >= max(limit, MIN_SCORE):
                         hits.append({"t": round(i / fps, 2), "class": d["class"], "score": round(d["score"], 2)})
     return hits
 

@@ -168,7 +168,7 @@ def render_short(
             raise SkipClip("the answer screen is not in the chosen parts")
     if vis.get("static"):
         raise SkipClip(f"static or black screen (change {vis.get('change')}, dark {vis.get('dark')})")
-    if vis.get("game_static", 0) > 0.4:
+    if layout != "podcast" and vis.get("game_static", 0) > 0.4:  # people on a podcast sit still
         raise SkipClip(f"gameplay is a frozen screen {vis['game_static']:.0%} of the time")
 
     punches = []
@@ -228,12 +228,13 @@ def render_short(
             maps += ["-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2"]
         else:
             maps += ["-an"]
-        if watermark:  # the show's own logo, top right corner of the picture, there the whole time
+        if watermark:  # the show's own logo, bottom right corner of the picture, there the whole time
             n = cmd.count("-i")
             cmd += ["-i", str(watermark)]
             k = width / 1080
-            graph += (f";[{n}:v]format=rgba,scale={int(210 * k)}:-1[wm];"
-                      f"[vc][wm]overlay=W-w-{int(30 * k)}:{int(lay.get('top', 440 * k) + 26 * k)}:"
+            graph += (f";[{n}:v]format=rgba,scale={int(210 * k)}:-1,split[wa][wb];"
+                      f"[wa]colorchannelmixer=rr=0:gg=0:bb=0:aa=0.8,boxblur=6:2[ws];[ws][wb]overlay=0:0[wm];"
+                      f"[vc][wm]overlay=W-w-{int(30 * k)}:{int(lay.get('bottom', 1520 * k) - 26 * k)}-h:"
                       "eof_action=repeat,format=yuv420p[v]")
         (tdir / "graph.txt").write_text(graph)  # kept for debugging
         cmd += ["-filter_complex", graph] + maps

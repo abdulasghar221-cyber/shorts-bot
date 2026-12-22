@@ -306,6 +306,8 @@ PRODUCERS = {"clips": produce_clip, "story": produce_story, "ranking": produce_r
 
 
 def run(args, cfg) -> int:
+    from clipper import nsfw
+    nsfw.MIN_SCORE = float(cfg["video"].get("nudity_min_score", 0))
     state = st.load()
     weights = st.load_weights()
     up = cfg["upload"]

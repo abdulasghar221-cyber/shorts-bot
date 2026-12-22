@@ -17,6 +17,7 @@ state, so later runs only download the episode again to cut the next moment.
 """
 import re
 import subprocess
+import time
 from pathlib import Path
 
 from . import moments
@@ -92,6 +93,9 @@ def scan(path: Path, per_episode: int = 4, log=print) -> list[dict]:
         chunk = [x for x in lines if t <= x[0] < t + WINDOW]
         if len(chunk) >= 15:
             d = moments.ask(chunk, 25, 55, log)
+            if d is None:  # free AI limits are per minute: wait and ask once more
+                time.sleep(45)
+                d = moments.ask(chunk, 25, 55, log)
             if d and d["score"] >= moments.MIN_SCORE and 15 <= d["end"] - d["start"] <= 70 \
                     and t - 5 <= d["start"] < d["end"] <= t + WINDOW + 30:
                 found.append(d)
