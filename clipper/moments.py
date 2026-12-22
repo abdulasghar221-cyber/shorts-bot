@@ -102,3 +102,26 @@ def pick(words: list[dict], duration: float, lo: float = 20.0, hi: float = 45.0,
     out = {"start": round(s, 2), "end": round(e, 2), "score": score, "hook": d["hook"], "reason": d["reason"]}
     log(f"AI pick {out['start']}s to {out['end']}s, score {score}/10, hook {out['hook']!r}: {out['reason']}")
     return out
+
+
+def whole_sentences(words: list[dict], start: float, end: float, lo: float, hi: float) -> tuple[float, float]:
+    """Move the AI's cut points to real sentence edges, so a clip never starts or stops mid thought.
+    Times in seconds; keeps lo <= length <= hi, and leaves a cut alone if no edge is close."""
+    def done(w):
+        return w["t"].strip().rstrip("\"')").endswith((".", "?", "!"))
+
+    a, b = start, end
+    first = [w["s"] for i, w in enumerate(words) if i and done(words[i - 1])]
+    near = [s for s in first if abs(s - start) <= 4 and end - s >= lo]
+    if near:
+        a = max(0.0, min(near, key=lambda s: abs(s - start)) - 0.1)
+    stops = []
+    for i, w in enumerate(words):
+        if done(w):  # a short breath after the last word, never into the next one
+            nxt = words[i + 1]["s"] if i + 1 < len(words) else w["e"] + 0.4
+            stops.append(min(w["e"] + 0.4, max(w["e"], nxt - 0.05)))
+    stops = [t for t in stops if lo <= t - a <= hi and t <= end + 5]
+    later = [t for t in stops if t >= end - 0.5]
+    if stops:
+        b = later[0] if later else stops[-1]
+    return a, min(b, a + hi)

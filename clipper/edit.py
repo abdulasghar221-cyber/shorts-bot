@@ -128,7 +128,8 @@ def render_short(
         plan = {"segments": [(float(a), float(b)) for a, b in exact["parts"]], "peak": None}
     elif env is not None and ai:
         # cut inside the AI's window only: shift words and loudness to start at 0, then back
-        a, b = ai["start"], ai["end"]
+        from . import moments
+        a, b = moments.whole_sentences(words, ai["start"], ai["end"], min_seconds, max_seconds)
         sub_env = env[int(a / analyze.HOP):int(b / analyze.HOP) + 1]
         sub_words = [{**w, "s": w["s"] - a, "e": w["e"] - a} for w in words if a <= w["s"] and w["e"] <= b + 0.3]
         plan = analyze.plan_cut(b - a, sub_env, sub_words, min_len=min_seconds, max_len=max_seconds,

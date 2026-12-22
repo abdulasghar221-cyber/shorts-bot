@@ -142,18 +142,15 @@ def add_hook(path: Path, text: str, w: int, y: int) -> None:
     text = re.sub(r"[{}\\]", "", text).strip().upper()
     if not text:
         return
-    ws, lines, cur = text.split(), [], ""
-    per_line = max(10, (len(text) + 1) // 2 + 2) if len(text) > 16 else 99
-    for word in ws:
-        if cur and len(cur) + 1 + len(word) > per_line:
-            lines.append(cur)
-            cur = word
-        else:
-            cur = f"{cur} {word}".strip()
-    lines.append(cur)
-    longest = max(len(x) for x in lines[:2])
-    size = round((116 if longest <= 12 else 100 if longest <= 17 else 84) * w / 1080)
-    body = r"\N".join(lines[:2])
+    # the most even split into two lines, so no word is ever dropped
+    ws = text.split()
+    lines = [text]
+    if len(text) > 16 and len(ws) > 1:
+        lines = min(([" ".join(ws[:i]), " ".join(ws[i:])] for i in range(1, len(ws))),
+                    key=lambda two: max(len(x) for x in two))
+    longest = max(len(x) for x in lines)
+    size = round((116 if longest <= 12 else 100 if longest <= 17 else min(84, 84 * 24 / longest)) * w / 1080)
+    body = r"\N".join(lines)
     line = (f"Dialogue: 1,0:00:00.00,9:59:59.00,Cap,,0,0,0,,{{\\an5\\pos({w // 2},{y})\\fs{size}"
             f"\\bord{round(9 * w / 1080)}}}{body}")
     with open(path, "a", encoding="utf-8") as f:

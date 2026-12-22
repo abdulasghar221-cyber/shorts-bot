@@ -379,10 +379,12 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
             box + f"[{src}]crop={pw_}:{ph_}:'{xexpr}':{py_},split=2[f][b];"
             f"[b]scale={out_w}:{out_h}:force_original_aspect_ratio=increase,crop={out_w}:{out_h},"
             f"boxblur=28:2,eq=brightness=-0.18,setsar=1,{clock(fps)}[bg];"
-            f"[f]{CLEAN},{_up(out_w, panel_h, 0.6)},{clock(fps)}[fg];"
-            f"[bg][fg]overlay=0:{top}[{fgout}];"
-            + (f"[w1][box]overlay=0:{box_y}:enable='{when}'[w0];" if screens else "")
-            + zoom_filter("w0", "v0", out_w, out_h, fps, 0.5, (top + panel_h / 2) / out_h, punches)
+            f"[f]{CLEAN},{_up(out_w, panel_h, 0.6)},{clock(fps)}[fg0];"
+            # zoom inside the picture only: its edges stay put, so it never slides under the headline
+            + zoom_filter("fg0", "fg", out_w, panel_h, fps, 0.5, 0.45, punches)
+            + f";[bg][fg]overlay=0:{top}[{fgout}]"
+            + (f";[w1][box]overlay=0:{box_y}:enable='{when}'[w0]" if screens else "")
+            + ";[w0]null[v0]"
         )
         bottom = max(top + panel_h, box_y + box_h) if screens else top + panel_h
         return {"graph": g, "caption_y": (bottom + (120 if screens else 150) * k) / out_h,

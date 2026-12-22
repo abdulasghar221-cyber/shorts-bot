@@ -415,6 +415,7 @@ def _podcast_prompt(clip: dict, transcript: str, peak_line: str) -> str:
         "- a curiosity hook about the one idea or story in the clip; name the guest or show only if the "
         "episode title names them\n"
         "- only claim what the transcript and episode title show; never invent people, events or numbers\n"
+        "- never say someone won, beat or destroyed anybody unless the speaker says exactly that\n"
         "- 30 to 60 characters, Title Case, end with 1 or 2 of these emojis: " + " ".join(EMOJIS) + "\n"
         "- no hashtags, no dashes or hyphens, no quotes around the whole title, not all caps, no swear words\n"
         "- no vague bait like 'you won't believe' or 'insane moment'\n\n"
