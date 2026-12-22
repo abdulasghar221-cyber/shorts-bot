@@ -22,7 +22,7 @@ def fetch(link_env: str, name: str, out_dir) -> Path:
         if p.stat().st_size > 1000 and p.suffix != ".part":
             return p
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(channel="chrome")  # already on GitHub's machines, nothing to install
         try:
             page = browser.new_context(accept_downloads=True, viewport={"width": 1600, "height": 900}).new_page()
             page.goto(link, wait_until="domcontentloaded", timeout=90_000)

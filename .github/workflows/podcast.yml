@@ -23,11 +23,18 @@ jobs:
         with:
           path: ~/.cache/huggingface
           key: whisper-podcast-v1
-      - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg tesseract-ocr fonts-dejavu-core > /dev/null
+      - name: Install tools
+        timeout-minutes: 15
+        run: |
+          # GitHub's package servers sometimes crawl (48 minutes once): give up fast and try again
+          for try in 1 2 3; do
+            timeout 240 sudo sh -c 'apt-get -o Acquire::http::Timeout=20 update -qq && apt-get -o Acquire::http::Timeout=20 install -y -qq ffmpeg tesseract-ocr fonts-dejavu-core > /dev/null' && break
+            echo "install try $try failed"; sleep 5
+          done
+          ffmpeg -version | head -1 && tesseract --version | head -1
           pip install -q -r requirements.txt playwright
-          playwright install --with-deps chromium > /dev/null
       - name: Preview (render only)
+        timeout-minutes: 45
         env:
           CLIPPER_KEYS: ${{ secrets.CLIPPER_KEYS }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY || secrets.GROQ }}
