@@ -23,11 +23,18 @@ def fetch(name: str, out_dir: str) -> Path:
             title.wait_for(timeout=60_000)
             print("Page opened, episode found")
             box = title.bounding_box()
-            # the tick box sits at the top left of the episode's card
-            page.mouse.click(box["x"] + 3, box["y"] - 157)
-            page.get_by_text("1 Asset selected").wait_for(timeout=15_000)
-            with page.expect_download(timeout=120_000) as d:
-                page.get_by_text("Download", exact=True).last.click()
+            page.mouse.click(box["x"] + 60, box["y"] - 90)  # the thumbnail opens the episode
+            page.get_by_text("Leave your comment").first.wait_for(timeout=30_000)
+            button = page.get_by_role("button", name="Download").first
+            with page.expect_download(timeout=90_000) as d:
+                button.click()
+                page.wait_for_timeout(3000)
+                menu = page.get_by_role("menuitem")
+                if menu.count():  # some shares offer several qualities, the original is listed
+                    names = [m.strip().replace("\n", " ") for m in menu.all_inner_texts()]
+                    print("Qualities offered:", names)
+                    pick = next((i for i, n in enumerate(names) if "1080" in n), 0)
+                    menu.nth(pick).click()
             dl = d.value
             print("Download started:", dl.suggested_filename)
             path = out / dl.suggested_filename
