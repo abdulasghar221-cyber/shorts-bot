@@ -1,18 +1,18 @@
 [
  {
   "name": "jynxzi",
-  "layout": "stack_tight",
+  "layout": "wide",
   "burned": true,
   "nudity_hits": 0,
   "worst": null,
   "chest": 0.0
  },
  {
-  "name": "cleavage",
-  "error": "SkipClip('close up of a chest for 91% of the Short')"
- },
- {
-  "name": "cleavage2",
-  "error": "SkipClip('nudity on screen (2 hits, e.g. FEMALE_BREAST_EXPOSED 0.63 at 19.0s)')"
+  "name": "hikaru",
+  "layout": "stack_tight",
+  "burned": true,
+  "nudity_hits": 0,
+  "worst": null,
+  "chest": 0.0
  }
 ]
