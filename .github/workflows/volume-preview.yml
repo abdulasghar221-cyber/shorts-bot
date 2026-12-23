@@ -68,7 +68,7 @@ jobs:
           PREVIEW_COUNT: "12"
           PREVIEW_LANE: trending
         run: |
-          python main.py --dry-run --out-dir out --count "${PREVIEW_COUNT:-4}" --lane "${PREVIEW_LANE}"
+          python scripts/clip_check.py
           mkdir -p previews && rm -f previews/*
           for f in out/*.mp4; do
             [ -e "$f" ] || continue
