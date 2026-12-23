@@ -1,0 +1,78 @@
+[
+{
+"id": "SwissWrongMangoMingLee-qzg_74UZ5BpdklK3",
+"who": null,
+"game": "",
+"was": "new",
+"mode": "stack",
+"box": false,
+"fw": 0.035999998450279236,
+"gs": 0.0,
+"change": 6.43,
+"why": null,
+"screen": {
+"get": 1,
+"subscribe": 1,
+"about": 3,
+"live": 3,
+"bits": 3,
+"chat": 3,
+"gift": 1,
+"followers": 3,
+"subs": 1,
+"search": 2
+},
+"burned": null,
+"face_in_game": 0.69
+},
+{
+"id": "oYlIQCfZOOY",
+"who": "xQc",
+"game": "Just Chatting",
+"was": "stack",
+"mode": "stack",
+"box": true,
+"fw": 0.050999999046325684,
+"gs": 0.27,
+"change": 22.38,
+"why": null,
+"screen": {
+"search": 4,
+"save": 3,
+"get": 1,
+"home": 1
+},
+"face_in_game": 0.0
+},
+{
+"id": "gV-F8TidOnA",
+"who": "Shylily",
+"game": "Grand Theft Auto VI",
+"was": "stack_tight",
+"mode": "stack",
+"box": false,
+"fw": 0.07100000232458115,
+"gs": 0.0,
+"change": 36.64,
+"why": null,
+"screen": {},
+"face_in_game": 0.31
+},
+{
+"id": "y1J5XjjXKe0",
+"who": "Lacy",
+"game": "Just Chatting",
+"was": "stack_tight",
+"mode": "face",
+"box": false,
+"fw": 0.08299999684095383,
+"gs": null,
+"change": 66.9,
+"why": "face in the middle, in the lower half too 69% of the time",
+"screen": {},
+"span": [
+0.07000000029802322,
+0.75
+]
+}
+]
