@@ -7,17 +7,22 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install -q -r requirements.txt
-      - run: rm -rf previews/layout && python scripts/layout_check.py
+      - run: rm -rf previews/layout && time python scripts/layout_check.py ${{ matrix.n }}
         env:
           CLIPPER_KEYS: ${{ secrets.CLIPPER_KEYS }}
           TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
       - run: |
           git config user.name shorts-bot
           git config user.email shorts-bot@users.noreply.github.com
-          git add -f previews/layout && git commit -qm "Layout check [skip ci]" && git push -q
+          cp -r previews/layout /tmp/l; git checkout -q -- . ; mkdir -p previews/layout; cp /tmp/l/*${{ matrix.n }}.* previews/layout/; git add -f previews/layout && git commit -qm "Layout check [skip ci]" 
+          for i in $(seq 12); do git pull -q --rebase && git push -q && break; sleep $((RANDOM % 5 + 1)); done

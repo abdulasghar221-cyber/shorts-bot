@@ -27,7 +27,8 @@ for _ in range(3):
     tok = r.get("nextPageToken")
     if not tok:
         break
-vids = [v for v in st.load()["videos"] if str(v.get("layout", "")).startswith(("stack", "face")) and v["id"] in clip][-60:]
+vids = [v for v in st.load()["videos"] if str(v.get("layout", "")).startswith(("stack", "face")) and v["id"] in clip][-50:]
+N = int(sys.argv[1]); vids = vids[N::10]
 
 
 def one(v):
@@ -65,10 +66,10 @@ def one(v):
         return {"id": v["id"], "error": str(e)[:150]}, None
 
 
-with ThreadPoolExecutor(4) as ex:
+with ThreadPoolExecutor(3) as ex:
     res = list(ex.map(one, vids))
-json.dump([r[0] for r in res], open(OUT / "info.json", "w"), indent=0)
+json.dump([r[0] for r in res], open(OUT / f"info{N}.json", "w"), indent=0)
 tiles = [t for _, t in res if t is not None]
-for i in range(0, len(tiles), 9):
-    part = tiles[i:i + 9] + [np.zeros((520, 900, 3), np.uint8)] * (9 - len(tiles[i:i + 9]))
-    cv2.imwrite(str(OUT / f"s{i // 9}.jpg"), cv2.resize(np.vstack([np.hstack(part[k:k + 3]) for k in (0, 3, 6)]), None, fx=.75, fy=.75), [1, 82])
+for i in range(0, len(tiles), 6):
+    part = tiles[i:i + 6] + [np.zeros((520, 900, 3), np.uint8)] * (6 - len(tiles[i:i + 6]))
+    cv2.imwrite(str(OUT / f"s{N}.jpg"), cv2.resize(np.vstack([np.hstack(part[k:k + 2]) for k in (0, 2, 4)]), None, fx=.75, fy=.75), [1, 82])
