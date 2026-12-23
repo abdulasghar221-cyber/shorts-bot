@@ -1,0 +1,92 @@
+[
+{
+"id": "SmoothRoughToothSaltBae--qjB6saDma_UHB2n",
+"who": null,
+"game": "",
+"was": "new",
+"mode": "face",
+"box": false,
+"fw": 0.03799999877810478,
+"gs": null,
+"change": 9.18,
+"why": "face in both halves 69% of the time",
+"screen": {
+"gift": 3,
+"bits": 4,
+"search": 4,
+"watch": 4,
+"live": 4,
+"twitch": 4,
+"following": 4,
+"save": 4,
+"subs": 3,
+"browse": 4,
+"viewers": 4,
+"raid": 4,
+"chat": 4,
+"subscribed": 2
+},
+"burned": {
+"box": [
+21,
+645,
+992,
+703
+],
+"hits": 7,
+"samples": 12
+}
+},
+{
+"id": "kcIUWOrMgBg",
+"who": "Melipastel",
+"game": "Grand Theft Auto VI",
+"was": "face",
+"mode": "face",
+"box": false,
+"fw": 0.08699999749660492,
+"gs": null,
+"change": 14.84,
+"why": null,
+"screen": {}
+},
+{
+"id": "eOya3gvnLOI",
+"who": "Stable Ronaldo",
+"game": "Just Chatting",
+"was": "face",
+"mode": "face",
+"box": false,
+"fw": 0.1420000046491623,
+"gs": null,
+"change": 6.96,
+"why": null,
+"screen": {}
+},
+{
+"id": "CzSvMHVKFo0",
+"who": "CaseOh",
+"game": "The Backrooms: Threshold",
+"was": "stack",
+"mode": "stack",
+"box": true,
+"fw": 0.05299999937415123,
+"gs": 0.4,
+"change": 17.37,
+"why": null,
+"screen": {
+"clip": 2,
+"subscribers": 1,
+"search": 1,
+"follow": 1,
+"watch": 1,
+"followers": 1,
+"subscribed": 1,
+"settings": 1,
+"viewers": 1,
+"sub": 1,
+"chat": 1
+},
+"face_in_game": 0.0
+}
+]
