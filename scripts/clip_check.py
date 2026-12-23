@@ -10,8 +10,7 @@ keys.load_env()
 T = "https://www.twitch.tv/"
 CLIPS = [
     ("jynxzi", T + "jynxzi/clip/DeterminedFurtiveEggplantNerfRedBlaster-X_lm5pyXD_cImjIt", "Chess"),
-    ("cleavage", T + "yololaryy/clip/SleepyVivaciousLobsterNotATK-nu0OtRLXqIRQ5Skb", "Just Chatting"),
-    ("cleavage2", T + "yololaryy/clip/HorriblePluckySmoothieSeemsGood-uXq3ta6fdJAdaPc-", "Just Chatting"),
+    ("hikaru", T + "gmhikaru/clip/AmazonianHonestTruffleDansGame-CJVlHHgkUZJ4QW3x", "Chess"),
 ]
 out = Path("out"); out.mkdir(exist_ok=True); rep = []
 for name, url, game in CLIPS:
