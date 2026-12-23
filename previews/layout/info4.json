@@ -1,0 +1,68 @@
+[
+{
+"id": "XhavRL2RUiY",
+"who": "Lacy",
+"game": "Just Chatting",
+"was": "stack_tight",
+"mode": "face",
+"box": false,
+"fw": 0.10100000351667404,
+"gs": null,
+"change": 50.01,
+"why": "face in the middle, in the lower half too 62% of the time",
+"span": [
+0.05999999865889549,
+0.7900000214576721
+]
+},
+{
+"id": "kcIUWOrMgBg",
+"who": "Melipastel",
+"game": "Grand Theft Auto VI",
+"was": "face",
+"mode": "face",
+"box": false,
+"fw": 0.08699999749660492,
+"gs": null,
+"change": 14.84,
+"why": null
+},
+{
+"id": "_QB50h7DvvA",
+"who": "Kai Cenat",
+"game": "Just Chatting",
+"was": "face",
+"mode": "face",
+"box": false,
+"fw": 0.1420000046491623,
+"gs": null,
+"change": 19.8,
+"why": null
+},
+{
+"id": "3FAIp1Fx4fU",
+"who": "Jynxzi",
+"game": "Rainbow Six Siege",
+"was": "stack_tight",
+"mode": "stack",
+"box": false,
+"fw": 0.10000000149011612,
+"gs": 0.0,
+"change": 34.87,
+"why": null,
+"face_in_game": 0.0
+},
+{
+"id": "i6psI7zX2uE",
+"who": "Stable Ronaldo",
+"game": "Just Chatting",
+"was": "stack",
+"mode": "stack",
+"box": true,
+"fw": 0.03799999877810478,
+"gs": 0.0,
+"change": 9.18,
+"why": null,
+"face_in_game": 0.19
+}
+]
