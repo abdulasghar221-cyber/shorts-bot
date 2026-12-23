@@ -156,9 +156,10 @@ def analyze(src: Path) -> dict:
     base["change"], base["dark"] = round(change, 2), round(dark, 2)
 
     det = _Faces()
-    boxes = []
+    boxes, all_faces = [], []
     for f in frames:
         faces = [b for b in det.detect(f) if b[2] >= W * 0.025]
+        all_faces.append(faces)
         if faces:
             boxes.append(max(faces, key=lambda b: b[2] * b[3] * b[4]))
     face = None
@@ -184,8 +185,43 @@ def analyze(src: Path) -> dict:
     if box and (box[2] - box[0]) * (box[3] - box[1]) > 0.45 * W * H:
         # the "webcam" is the whole stream (IRL): treat as face content
         return {**base, "mode": "face", "face_x": face["x"], "face_y": face["y"], "face_w": face["w"]}
+    found = {**base, "face_x": face["x"], "face_y": face["y"], "face_w": face["w"], "cam_box": box}
+    why = _one_camera(found, all_faces)
+    if why:
+        # no webcam overlay at all, the whole screen is one camera: a split would show the same
+        # person twice, so show the scene once
+        print(f"One camera scene ({why}), no split")
+        return {**base, "mode": "face", "face_x": face["x"], "face_y": face["y"], "face_w": face["w"],
+                "one_camera": why, "span": _people_span(all_faces, face["w"], W, H)}
     base["game_static"] = _region_static(frames, box)
     return {**base, "mode": "stack", "face_x": face["x"], "face_y": face["y"], "face_w": face["w"], "cam_box": box}
+
+
+def _one_camera(a: dict, all_faces: list) -> str:
+    """Why this is one camera filling the screen and not a webcam over gameplay ("" if it is a webcam).
+    Checked on 50 of our Shorts (23 Dec 2026): real webcams sit at the left or right edge, and the
+    streamer's face does not show up in the gameplay half."""
+    W = a["W"]
+    _, _, (gw, _, gx, _) = stack_rects(a, 1080, 1920)
+    twice = sum(any(b[2] >= 0.5 * a["face_w"] and b[0] < gx + gw and b[0] + b[2] > gx for b in faces)
+                for faces in all_faces) / max(1, len(all_faces))
+    middle = 0.25 * W < a["face_x"] < 0.75 * W
+    if middle and (not a.get("cam_box") or twice >= 0.3):
+        return f"face in the middle, in the lower half too {twice:.0%} of the time"
+    if not a.get("cam_box") and twice >= 0.6:
+        return f"face in both halves {twice:.0%} of the time"
+    return ""
+
+
+def _people_span(all_faces: list, face_w: float, W: int, H: int) -> tuple | None:
+    """Left and right edge that keep everyone in the picture, when a 9:16 crop would cut someone off."""
+    big = [b for faces in all_faces for b in faces if b[2] >= 0.6 * face_w]
+    if not big:
+        return None
+    pad = 0.6 * face_w
+    lo = max(0.0, float(np.percentile([b[0] for b in big], 10)) - pad)
+    hi = min(float(W), float(np.percentile([b[0] + b[2] for b in big], 90)) + pad)
+    return (lo, hi) if hi - lo > H * 9 / 16 else None
 
 
 def _region_static(frames, cam_box) -> float:
@@ -440,8 +476,11 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
         )
         return {"graph": g, "caption_y": top_h / out_h, "mode": "stack" if box else "stack_tight"}
 
-    if mode == "center" and burned and burned.get("box"):
-        bx0, _, bx1, _ = burned["box"]
+    span = a.get("span")
+    if (mode == "center" and burned and burned.get("box")) or span:
+        bx0, bx1 = span or (burned["box"][0], burned["box"][2])
+        if span and burned and burned.get("box"):
+            bx0, bx1 = min(bx0, burned["box"][0]), max(bx1, burned["box"][2])
         pad = W * 0.03
         crop_w = H * out_w / out_h
         c0 = (W - crop_w) / 2

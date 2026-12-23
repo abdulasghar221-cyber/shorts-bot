@@ -40,7 +40,7 @@ def one(v):
         H, W = f.shape[:2]
         info = {"id": v["id"], "who": v.get("streamer"), "game": v.get("game"), "was": v["layout"], "mode": a["mode"],
                 "box": bool(a.get("cam_box")), "fw": round(a.get("face_w", 0) / W, 3), "gs": a.get("game_static"),
-                "change": a.get("change"), "why": a.get("why")}
+                "change": a.get("change"), "why": a.get("one_camera")}
         panel = np.zeros((480, 270, 3), np.uint8)
         if a["mode"] == "stack":
             top, (cw, ch, cx, cy), (gw, gh, gx, gy) = reframe.stack_rects(a, 1080, 1920)
@@ -54,8 +54,16 @@ def one(v):
             cv2.rectangle(f, (gx, 4), (gx + gw, H - 4), (0, 0, 255), 6)
             cv2.rectangle(f, (cx, cy), (cx + cw, cy + ch), (0, 255, 0), 6)
         else:
+            sp = a.get("span")
+            if sp:  # same numbers as build()
+                pad = W * 0.03; pw = min(W, max(sp[1] - sp[0] + 2 * pad, H * 0.9))
+                x0 = int(min(max((sp[0] + sp[1]) / 2 - pw / 2, 0), W - pw)); ph = int(270 * H / pw)
+                info["span"] = [round(q / W, 2) for q in sp]
             cw = int(H * 9 / 16); x = int(min(max(a.get("face_x", W / 2) - cw / 2, 0), W - cw))
             panel = cv2.resize(f[:, x:x + cw], (270, 480))
+            if sp:
+                panel = cv2.GaussianBlur(panel, (0, 0), 12); y = (480 - ph) // 2
+                panel[y:y + ph] = cv2.resize(f[:, x0:x0 + int(pw)], (270, ph))
         tile = np.zeros((520, 900, 3), np.uint8)
         tile[:480, :270] = panel
         tile[60:60 + 349, 275:895] = cv2.resize(f, (620, 349))
