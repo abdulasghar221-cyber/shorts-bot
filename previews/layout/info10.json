@@ -1,0 +1,83 @@
+[
+{
+"id": "SincereRelievedBorkMau5-PdvqGGy6SOe2joAk",
+"who": null,
+"game": "",
+"was": "new",
+"mode": "face",
+"box": false,
+"fw": 0.0820000022649765,
+"gs": null,
+"change": 4.9,
+"why": null,
+"screen": {
+"sub": 4
+},
+"burned": {
+"box": [
+714,
+975,
+1229,
+1042
+],
+"hits": 8,
+"samples": 12
+}
+},
+{
+"id": "odMs04SgkLM",
+"who": "Jynxzi",
+"game": "Rainbow Six Siege",
+"was": "face",
+"mode": "stack",
+"box": false,
+"fw": 0.11400000005960464,
+"gs": 0.0,
+"change": 41.37,
+"why": null,
+"screen": {
+"live": 1
+},
+"face_in_game": 0.12
+},
+{
+"id": "XHysjZGkZ6E",
+"who": "Jynxzi",
+"game": "Chess",
+"was": "face",
+"mode": "face",
+"box": false,
+"fw": 0.0989999994635582,
+"gs": null,
+"change": 4.9,
+"why": null,
+"screen": {
+"watch": 4,
+"youtube": 4,
+"chat": 4,
+"search": 4,
+"get": 1
+}
+},
+{
+"id": "i6psI7zX2uE",
+"who": "Stable Ronaldo",
+"game": "Just Chatting",
+"was": "stack",
+"mode": "stack",
+"box": true,
+"fw": 0.03799999877810478,
+"gs": 0.0,
+"change": 9.18,
+"why": null,
+"screen": {
+"chat": 4,
+"search": 4,
+"live": 4,
+"ago": 4,
+"watch": 4,
+"home": 1
+},
+"face_in_game": 0.19
+}
+]
