@@ -149,6 +149,10 @@ def render_short(
     if exact and out_len > max_seconds:
         raise SkipClip(f"the chosen parts run {out_len:.1f}s, over {max_seconds}s")
 
+    if not exact and layout != "podcast":
+        page = burned_mod.watching_page(src)
+        if page:
+            raise SkipClip(f"streamer has someone else's stream or video open ({', '.join(sorted(page))})")
     vis = reframe.analyze(src, game)
     if layout:
         vis["force"] = layout  # e.g. "podcast": framed shot instead of a face crop

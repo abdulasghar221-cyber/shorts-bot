@@ -25,3 +25,12 @@ assert reframe._people_span([[(900, 0, 180, 200, .9)]] * 16, 180, W, H) is None,
 g = reframe.build({"W": W, "H": H, "mode": "face", "face_x": 1300, "span": (300, 1600)}, 1440, 2560, 30, [], None)
 assert g["mode"] == "wide"
 print("split layout OK")
+
+from clipper import burned
+
+# word sets measured on real clips
+assert burned.is_page({"twitch", "following", "watch", "live", "search", "save", "bits", "chat", "browse"})
+assert burned.is_page({"about", "live", "bits", "chat", "followers"})
+assert not burned.is_page({"chat", "search", "live", "watch"}), "Discord or chess.com open"
+assert not burned.is_page({"subs"}), "sub counter overlay"
+print("page check OK")

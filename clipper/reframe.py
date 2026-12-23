@@ -191,7 +191,10 @@ def analyze(src: Path, game: str = "") -> dict:
     if face["w"] > W * 0.11 and not corner:
         return {**base, "mode": "face", "face_x": face["x"], "face_y": face["y"], "face_w": face["w"]}
     box = _cam_box(frames, face["x"], face["y"], face["w"])
-    if box and (box[2] - box[0]) * (box[3] - box[1]) > 0.45 * W * H:
+    huge = box and (box[2] - box[0]) * (box[3] - box[1]) > 0.45 * W * H
+    if huge and corner:
+        box = None  # a cut out webcam on a plain page has no border: use the area around the face
+    elif huge:
         # the "webcam" is the whole stream (IRL): treat as face content
         return {**base, "mode": "face", "face_x": face["x"], "face_y": face["y"], "face_w": face["w"]}
     found = {**base, "face_x": face["x"], "face_y": face["y"], "face_w": face["w"], "cam_box": box}

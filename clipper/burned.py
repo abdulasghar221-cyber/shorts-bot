@@ -22,6 +22,49 @@ def _frame_at(cap, t: float):
     return f if ok else None
 
 
+# words on a Twitch or YouTube player page. Stream overlays use a few of them too, so one is never enough
+PAGE_ONLY = {"twitch", "following", "followers", "browse", "bits", "gift", "save", "subscribe", "autoplay", "views"}
+PAGE_ANY = PAGE_ONLY | {"about", "live", "watch", "search", "chat", "share", "clip", "viewers", "subs", "comments"}
+
+
+def page_words(texts: list[set]) -> set:
+    """Words that stay on screen in at least 3 of every 4 frames."""
+    need = max(2, round(len(texts) * 0.75))
+    return {w for w in PAGE_ANY if sum(w in t for t in texts) >= need}
+
+
+def is_page(stay: set) -> bool:
+    return len(stay & PAGE_ONLY) >= 2 and len(stay) >= 4
+
+
+def watching_page(src: Path, n: int = 4) -> set | None:
+    """The page words when the streamer has somebody else's stream or video open, else None.
+    Checked on 60 clips (23 Dec 2026): found all 3 bad ones and none of the good ones."""
+    if not shutil.which("tesseract"):
+        return None
+    try:
+        import pytesseract
+    except ImportError:
+        return None
+    cap = cv2.VideoCapture(str(src))
+    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or 0
+    texts = []
+    for i in range(n):
+        cap.set(cv2.CAP_PROP_POS_FRAMES, int(total * (i + 0.6) / n))
+        ok, f = cap.read()
+        if not ok:
+            continue
+        g = cv2.cvtColor(f, cv2.COLOR_BGR2GRAY)
+        found = set()
+        for im in (g, cv2.bitwise_not(g)):  # dark text and light text
+            im = cv2.resize(im, None, fx=1.5, fy=1.5)
+            found |= {w.lower().strip(".,:;|()") for w in pytesseract.image_to_string(im, config="--psm 11").split()}
+        texts.append(found)
+    cap.release()
+    stay = page_words(texts) if len(texts) >= 3 else set()
+    return stay if is_page(stay) else None
+
+
 def detect(src: Path, words: list[dict], max_samples: int = 12) -> dict | None:
     """Returns {"box": (x0, y0, x1, y1), "hits": n} in source pixels, or None."""
     if not words or not shutil.which("tesseract"):
