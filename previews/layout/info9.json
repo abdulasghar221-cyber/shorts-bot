@@ -1,0 +1,69 @@
+[
+{
+"id": "RepleteMushySandpiperDoggo-VmyG7OVOhMamd6LI",
+"who": null,
+"game": "",
+"was": "new",
+"mode": "face",
+"box": false,
+"fw": 0.10000000149011612,
+"gs": null,
+"change": 40.42,
+"why": null,
+"screen": {
+"subs": 4
+},
+"burned": {
+"box": [
+734,
+984,
+1126,
+1039
+],
+"hits": 4,
+"samples": 12
+}
+},
+{
+"id": "jAO7vv4pVA4",
+"who": "Luxlo",
+"game": "Grand Theft Auto VI",
+"was": "face",
+"mode": "face",
+"box": false,
+"fw": 0.12200000137090683,
+"gs": null,
+"change": 15.44,
+"why": null,
+"screen": {}
+},
+{
+"id": "Vvs2lCZbXRc",
+"who": "Jynxzi",
+"game": "Rainbow Six Siege",
+"was": "face",
+"mode": "face",
+"box": false,
+"fw": 0.12800000607967377,
+"gs": null,
+"change": 6.33,
+"why": null,
+"screen": {}
+},
+{
+"id": "wJ8xKRsHmGI",
+"who": "Aryssa614",
+"game": "Grand Theft Auto VI",
+"was": "stack_tight",
+"mode": "stack",
+"box": false,
+"fw": 0.04600000008940697,
+"gs": 0.0,
+"change": 40.74,
+"why": null,
+"screen": {
+"subs": 2
+},
+"face_in_game": 0.38
+}
+]
