@@ -1,0 +1,66 @@
+[
+{
+"id": "FqjUi0kJyT4",
+"who": "Hasan",
+"game": "Just Chatting",
+"was": "stack",
+"mode": "stack",
+"box": true,
+"fw": 0.054999999701976776,
+"gs": 0.07,
+"change": 6.98,
+"why": null,
+"face_in_game": 0.0
+},
+{
+"id": "Vd7N_XOEO4s",
+"who": "CaseOh",
+"game": "Games + Demos",
+"was": "stack",
+"mode": "stack",
+"box": true,
+"fw": 0.04899999871850014,
+"gs": 0.0,
+"change": 20.55,
+"why": null,
+"face_in_game": 0.0
+},
+{
+"id": "XHysjZGkZ6E",
+"who": "Jynxzi",
+"game": "Chess",
+"was": "face",
+"mode": "face",
+"box": false,
+"fw": 0.0989999994635582,
+"gs": null,
+"change": 4.9,
+"why": null
+},
+{
+"id": "ktT8OnGFYQE",
+"who": "AdrianaChechik",
+"game": "Grand Theft Auto VI",
+"was": "stack_tight",
+"mode": "stack",
+"box": false,
+"fw": 0.09700000286102295,
+"gs": 0.2,
+"change": 26.09,
+"why": null,
+"face_in_game": 0.0
+},
+{
+"id": "-yTV5tHcyqM",
+"who": "Chloe__IRL",
+"game": "Grand Theft Auto VI",
+"was": "stack",
+"mode": "stack",
+"box": true,
+"fw": 0.035999998450279236,
+"gs": 0.0,
+"change": 19.78,
+"why": null,
+"face_in_game": 0.25
+}
+]
