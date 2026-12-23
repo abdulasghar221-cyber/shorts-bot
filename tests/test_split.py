@@ -24,6 +24,11 @@ assert reframe._people_span([[(400, 0, 180, 200, .9), (1300, 0, 180, 200, .9)]] 
 assert reframe._people_span([[(900, 0, 180, 200, .9)]] * 16, 180, W, H) is None, "one person fits a 9:16 crop"
 g = reframe.build({"W": W, "H": H, "mode": "face", "face_x": 1300, "span": (300, 1600)}, 1440, 2560, 30, [], None)
 assert g["mode"] == "wide"
+cam = {"W": W, "H": H, "mode": "stack", "face_x": 1700, "face_y": 300, "face_w": 150, "cam_box": None}
+g = reframe.build(cam, 1440, 2560, 30, [], {"box": (800, 950, 1500, 1010)})
+assert g["mode"] == "wide", "their captions would be cut by the gameplay panel"
+g = reframe.build(cam, 1440, 2560, 30, [], {"box": (600, 950, 1000, 1010)})
+assert g["mode"] == "stack_tight", "their captions fit"
 print("split layout OK")
 
 from clipper import burned

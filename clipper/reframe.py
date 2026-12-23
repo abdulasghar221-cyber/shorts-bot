@@ -472,6 +472,13 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
                 "mode": "podcast_track" if track else "podcast",
                 "label_y": 120 * k, "hook_y": (top + 120 * k) / 2 + 20 * k}
 
+    span = a.get("span")
+    if mode == "stack" and burned and burned.get("box"):
+        _, _, (gw_, _, gx_, _) = stack_rects(a, out_w, out_h)
+        if burned["box"][0] < gx_ or burned["box"][2] > gx_ + gw_:
+            # the gameplay panel would cut their captions in half: show the whole picture instead
+            mode, span = "wide", (0, W)
+
     if mode == "stack":
         fx, fy = a["face_x"], a["face_y"]
         box = a.get("cam_box")
@@ -488,7 +495,6 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
         )
         return {"graph": g, "caption_y": top_h / out_h, "mode": "stack" if box else "stack_tight"}
 
-    span = a.get("span")
     if mode == "face" and not span and burned and burned.get("box"):
         crop_w = H * out_w / out_h
         c0 = min(max(a["face_x"] - crop_w / 2, 0), W - crop_w)
