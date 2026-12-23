@@ -1,0 +1,92 @@
+[
+{
+"id": "NastyKawaiiPorpoiseYee-WrJYlDudzrcwyzPZ",
+"who": null,
+"game": "",
+"was": "new",
+"mode": "stack",
+"box": false,
+"fw": 0.04100000113248825,
+"gs": 0.0,
+"change": 13.19,
+"why": null,
+"screen": {
+"twitch": 4,
+"following": 4,
+"watch": 4,
+"live": 4,
+"search": 4,
+"save": 4,
+"bits": 4,
+"chat": 4,
+"browse": 4,
+"follow": 1
+},
+"burned": {
+"box": [
+910,
+978,
+1234,
+1065
+],
+"hits": 7,
+"samples": 12
+},
+"face_in_game": 0.0
+},
+{
+"id": "1ADDIGT_1ek",
+"who": "J0SH",
+"game": "Grand Theft Auto VI",
+"was": "stack",
+"mode": "stack",
+"box": true,
+"fw": 0.03400000184774399,
+"gs": 0.0,
+"change": 10.21,
+"why": null,
+"screen": {
+"get": 3,
+"sub": 3,
+"chat": 1
+},
+"face_in_game": 0.56
+},
+{
+"id": "sVJEAHhMues",
+"who": "Hasan",
+"game": "Just Chatting",
+"was": "stack_tight",
+"mode": "stack",
+"box": false,
+"fw": 0.0430000014603138,
+"gs": 0.0,
+"change": 9.93,
+"why": null,
+"screen": {
+"get": 2,
+"about": 2,
+"views": 1,
+"home": 1,
+"live": 3,
+"chat": 1,
+"following": 2,
+"watch": 1
+},
+"face_in_game": 0.25
+},
+{
+"id": "ct90kPsrw84",
+"who": "Vinesauce",
+"game": "Grand Theft Auto VI",
+"was": "stack",
+"mode": "stack",
+"box": true,
+"fw": 0.041999999433755875,
+"gs": 0.0,
+"change": 28.61,
+"why": null,
+"screen": {},
+"face_in_game": 0.06
+}
+]
