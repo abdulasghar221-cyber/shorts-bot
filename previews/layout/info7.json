@@ -1,0 +1,66 @@
+[
+{
+"id": "7ezbo7-lWpE",
+"who": "Lacy",
+"game": "Just Chatting",
+"was": "stack_tight",
+"mode": "stack",
+"box": false,
+"fw": 0.07000000029802322,
+"gs": 0.0,
+"change": 35.71,
+"why": null,
+"face_in_game": 0.88
+},
+{
+"id": "hup-jmwnkHU",
+"who": "xQc",
+"game": "Just Chatting",
+"was": "stack",
+"mode": "stack",
+"box": true,
+"fw": 0.050999999046325684,
+"gs": 0.2,
+"change": 7.15,
+"why": null,
+"face_in_game": 0.0
+},
+{
+"id": "Vvs2lCZbXRc",
+"who": "Jynxzi",
+"game": "Rainbow Six Siege",
+"was": "face",
+"mode": "face",
+"box": false,
+"fw": 0.12800000607967377,
+"gs": null,
+"change": 6.33,
+"why": null
+},
+{
+"id": "Tbz4qhrA0PQ",
+"who": "AdrianaChechik",
+"game": "Grand Theft Auto VI",
+"was": "stack_tight",
+"mode": "stack",
+"box": false,
+"fw": 0.09000000357627869,
+"gs": 0.0,
+"change": 43.93,
+"why": null,
+"face_in_game": 0.0
+},
+{
+"id": "y1J5XjjXKe0",
+"who": "Lacy",
+"game": "Just Chatting",
+"was": "stack_tight",
+"mode": "stack",
+"box": false,
+"fw": 0.08299999684095383,
+"gs": 0.0,
+"change": 66.9,
+"why": null,
+"face_in_game": 0.69
+}
+]
