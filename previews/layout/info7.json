@@ -1,0 +1,71 @@
+[
+{
+"id": "MuddyRelievedEndiveOneHand-O5bB5WNffb58xlIr",
+"who": null,
+"game": "",
+"was": "new",
+"mode": "face",
+"box": false,
+"fw": 0.19900000095367432,
+"gs": null,
+"change": 37.03,
+"why": null,
+"screen": {
+"about": 3
+},
+"burned": {
+"box": [
+575,
+984,
+1660,
+1069
+],
+"hits": 12,
+"samples": 12
+}
+},
+{
+"id": "gBH503yprbU",
+"who": "AdrianaChechik",
+"game": "Grand Theft Auto VI",
+"was": "stack_tight",
+"mode": "stack",
+"box": false,
+"fw": 0.07000000029802322,
+"gs": 0.0,
+"change": 58.03,
+"why": null,
+"screen": {},
+"face_in_game": 0.06
+},
+{
+"id": "oKHy7UoTJa8",
+"who": "PERSEPHANII",
+"game": "Grand Theft Auto VI",
+"was": "stack_tight",
+"mode": "face",
+"box": false,
+"fw": 0.10700000077486038,
+"gs": null,
+"change": 10.22,
+"why": "face in the middle, in the lower half too 88% of the time",
+"screen": {}
+},
+{
+"id": "94cpvRH59Do",
+"who": "CaseOh",
+"game": "Games + Demos",
+"was": "stack_tight",
+"mode": "stack",
+"box": false,
+"fw": 0.05299999937415123,
+"gs": 0.07,
+"change": 8.08,
+"why": null,
+"screen": {
+"settings": 1,
+"get": 1
+},
+"face_in_game": 0.0
+}
+]
