@@ -1,0 +1,66 @@
+[
+{
+"id": "wBBag-oKBns",
+"who": "AmberrTyson",
+"game": "Grand Theft Auto VI",
+"was": "stack",
+"mode": "stack",
+"box": true,
+"fw": 0.032999999821186066,
+"gs": 0.0,
+"change": 19.11,
+"why": null,
+"face_in_game": 0.0
+},
+{
+"id": "oYlIQCfZOOY",
+"who": "xQc",
+"game": "Just Chatting",
+"was": "stack",
+"mode": "stack",
+"box": true,
+"fw": 0.050999999046325684,
+"gs": 0.27,
+"change": 22.38,
+"why": null,
+"face_in_game": 0.0
+},
+{
+"id": "oKHy7UoTJa8",
+"who": "PERSEPHANII",
+"game": "Grand Theft Auto VI",
+"was": "stack_tight",
+"mode": "face",
+"box": false,
+"fw": 0.10700000077486038,
+"gs": null,
+"change": 10.22,
+"why": "face in the middle, in the lower half too 88% of the time"
+},
+{
+"id": "YkaOUVbBoWs",
+"who": "Lacy",
+"game": "Just Chatting",
+"was": "stack",
+"mode": "stack",
+"box": true,
+"fw": 0.0430000014603138,
+"gs": 0.33,
+"change": 6.09,
+"why": null,
+"face_in_game": 0.62
+},
+{
+"id": "EHDFDSzHbLg",
+"who": "CaseOh",
+"game": "The Backrooms: Threshold",
+"was": "stack",
+"mode": "stack",
+"box": true,
+"fw": 0.05400000140070915,
+"gs": 0.2,
+"change": 12.25,
+"why": null,
+"face_in_game": 0.0
+}
+]
