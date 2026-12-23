@@ -41,3 +41,12 @@ assert safety.thirsty_title("SPIDERMAN SUIT AT 5k VIEWER..!cam2 !gooner !s")
 for fine in ("jynxzi cooks at chess", "keira fighting", "Goonies movie night", "GO TO YOUR ROOM!", "This is actually insane"):
     assert not safety.thirsty_title(fine), fine
 print("title check OK")
+
+from clipper import nsfw
+
+# chest share of the picture in 8 frames of real preview Shorts
+assert nsfw.chest_time([.12, .05, .06, .12, .09, .09, .12, .12]) >= nsfw.CHEST_TIME, "cleavage clip"
+assert nsfw.chest_time([.04, 0, 0, 0, 0, .04, 0, .04]) < nsfw.CHEST_TIME, "woman in a t shirt"
+assert nsfw.chest_time([.08, .06, 0, 0, 0, 0, 0, 0]) < nsfw.CHEST_TIME, "couple hugging"
+assert nsfw.chest_time([]) == 0
+print("chest check OK")
