@@ -1,0 +1,61 @@
+[
+{
+"id": "DignifiedInterestingDinosaurCharlieBitMe-9S4c8tRbMIg-L1ol",
+"who": null,
+"game": "",
+"was": "new",
+"mode": "face",
+"box": false,
+"fw": 0.13300000131130219,
+"gs": null,
+"change": 6.44,
+"why": null,
+"screen": {},
+"burned": null
+},
+{
+"id": "7ezbo7-lWpE",
+"who": "Lacy",
+"game": "Just Chatting",
+"was": "stack_tight",
+"mode": "face",
+"box": false,
+"fw": 0.07000000029802322,
+"gs": null,
+"change": 35.71,
+"why": "face in the middle, in the lower half too 88% of the time",
+"screen": {},
+"span": [
+0.20999999344348907,
+0.8199999928474426
+]
+},
+{
+"id": "tIuXs_VCkjY",
+"who": "kiara",
+"game": "Grand Theft Auto VI",
+"was": "face",
+"mode": "face",
+"box": false,
+"fw": 0.1080000028014183,
+"gs": null,
+"change": 5.31,
+"why": null,
+"screen": {
+"share": 1
+}
+},
+{
+"id": "FqCIWxpI11A",
+"who": "Lacy",
+"game": "Just Chatting",
+"was": "stack_tight",
+"mode": "face",
+"box": false,
+"fw": 0.10700000077486038,
+"gs": null,
+"change": 14.68,
+"why": "face in the middle, in the lower half too 69% of the time",
+"screen": {}
+}
+]
