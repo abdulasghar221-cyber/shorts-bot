@@ -109,6 +109,7 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
                 layout="podcast" if podcast else "",
                 label=(clip.get("program") or {}).get("label") or pretty_name(clip) if podcast else "",
                 pick=clip.get("pick"), exact=clip.get("exact"),
+                game=clip.get("game_name") or "",
             )
             meta = make_metadata(clip, cfg["tags"], info["transcript"], info["peak_line"])
             return info["path"], meta, False, clip, info

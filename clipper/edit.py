@@ -77,6 +77,7 @@ def render_short(
     label: str = "",
     pick: dict | None = None,
     exact: dict | None = None,
+    game: str = "",
 ) -> dict:
     """Render the Short. Raises SkipClip if the clip should never be posted.
     Returns facts about the edit (used for titles and the preview report).
@@ -148,7 +149,7 @@ def render_short(
     if exact and out_len > max_seconds:
         raise SkipClip(f"the chosen parts run {out_len:.1f}s, over {max_seconds}s")
 
-    vis = reframe.analyze(src)
+    vis = reframe.analyze(src, game)
     if layout:
         vis["force"] = layout  # e.g. "podcast": framed shot instead of a face crop
     if layout == "podcast":

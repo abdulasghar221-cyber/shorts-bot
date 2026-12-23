@@ -37,7 +37,7 @@ def detect(src: Path, words: list[dict], max_samples: int = 12) -> dict | None:
     times = [w["s"] + 0.8 for w in picks[::step]][:max_samples]
 
     cap = cv2.VideoCapture(str(src))
-    hits, boxes = 0, []
+    hits, boxes, lines = 0, [], []
     try:
         for t in times:
             f = _frame_at(cap, t)
@@ -68,10 +68,13 @@ def detect(src: Path, words: list[dict], max_samples: int = 12) -> dict | None:
             if len(matched) >= 2 or any(len(m) >= 4 for m in matched_words):
                 hits += 1
                 boxes += matched
+                lines.append(sorted((b[1] + b[3]) / 2 for b in matched)[len(matched) // 2])
     finally:
         cap.release()
     # several separate moments must agree, so a sign that happens to say a spoken word is not enough
-    if hits >= max(3, len(times) // 4) and boxes:
+    # two are enough when both sit on the same line, captions never move up and down
+    same_line = hits == 2 and abs(lines[0] - lines[1]) < 25
+    if (hits >= max(3, len(times) // 4) or same_line) and boxes:
         import numpy as np
 
         # keep the boxes near the typical caption line, so one stray hit (a sign, chat) is ignored
