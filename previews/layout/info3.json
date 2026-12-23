@@ -1,0 +1,72 @@
+[
+{
+"id": "CrepuscularDaintyMetalSuperVinlin--CqYKdgMt9KFYX4m",
+"who": null,
+"game": "",
+"was": "new",
+"mode": "center",
+"box": false,
+"fw": 0.0,
+"gs": null,
+"change": 56.05,
+"why": null,
+"screen": {
+"subs": 3
+},
+"burned": {
+"box": [
+773,
+964,
+1147,
+1080
+],
+"hits": 10,
+"samples": 12
+}
+},
+{
+"id": "wBBag-oKBns",
+"who": "AmberrTyson",
+"game": "Grand Theft Auto VI",
+"was": "stack",
+"mode": "stack",
+"box": true,
+"fw": 0.032999999821186066,
+"gs": 0.0,
+"change": 19.11,
+"why": null,
+"screen": {
+"subs": 3
+},
+"face_in_game": 0.0
+},
+{
+"id": "VgvgM9AROkI",
+"who": "Asmongold",
+"game": "Just Chatting",
+"was": "face",
+"mode": "face",
+"box": false,
+"fw": 0.17000000178813934,
+"gs": null,
+"change": 8.52,
+"why": null,
+"screen": {}
+},
+{
+"id": "Tbz4qhrA0PQ",
+"who": "AdrianaChechik",
+"game": "Grand Theft Auto VI",
+"was": "stack_tight",
+"mode": "stack",
+"box": false,
+"fw": 0.09000000357627869,
+"gs": 0.0,
+"change": 43.93,
+"why": null,
+"screen": {
+"get": 1
+},
+"face_in_game": 0.0
+}
+]
