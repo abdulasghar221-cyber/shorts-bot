@@ -104,7 +104,8 @@ def render_short(
         for w in words:
             w["t"] = re.sub(r"[\w']+", lambda m: fix.get(m.group(0).lower(), m.group(0)), w["t"])
         text = " ".join(w["t"] for w in words)
-    unsafe = safety.clip_problem(text, extra_text) or safety.watching_media(extra_text)
+    unsafe = (safety.clip_problem(text, extra_text) or safety.watching_media(extra_text)
+              or (None if exact else safety.thirsty_title(extra_text)))
     if unsafe:
         raise SkipClip(unsafe)
     if info["has_audio"] and info["duration"] >= 12 and not exact:

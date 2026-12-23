@@ -34,3 +34,10 @@ assert burned.is_page({"about", "live", "bits", "chat", "followers"})
 assert not burned.is_page({"chat", "search", "live", "watch"}), "Discord or chess.com open"
 assert not burned.is_page({"subs"}), "sub counter overlay"
 print("page check OK")
+
+from clipper import safety
+
+assert safety.thirsty_title("SPIDERMAN SUIT AT 5k VIEWER..!cam2 !gooner !s")
+for fine in ("jynxzi cooks at chess", "keira fighting", "Goonies movie night", "GO TO YOUR ROOM!", "This is actually insane"):
+    assert not safety.thirsty_title(fine), fine
+print("title check OK")
