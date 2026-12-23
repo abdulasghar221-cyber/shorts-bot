@@ -1,0 +1,16 @@
+name: Clip supply check
+on:
+  push:
+    branches: [fifty-a-day]
+    paths: [scripts/supply_check.py]
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests pyyaml
+      - run: python scripts/supply_check.py
+        env:
+          CLIPPER_KEYS: ${{ secrets.CLIPPER_KEYS }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
