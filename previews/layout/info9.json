@@ -1,0 +1,67 @@
+[
+{
+"id": "gBH503yprbU",
+"who": "AdrianaChechik",
+"game": "Grand Theft Auto VI",
+"was": "stack_tight",
+"mode": "stack",
+"box": false,
+"fw": 0.07000000029802322,
+"gs": 0.0,
+"change": 58.03,
+"why": null,
+"face_in_game": 0.06
+},
+{
+"id": "ojA9TuvWHvY",
+"who": "PERSEPHANII",
+"game": "Grand Theft Auto VI",
+"was": "stack",
+"mode": "stack",
+"box": true,
+"fw": 0.03700000047683716,
+"gs": 0.0,
+"change": 16.03,
+"why": null,
+"face_in_game": 0.0
+},
+{
+"id": "WKbK3s5po4s",
+"who": "CaseOh",
+"game": "MELISA",
+"was": "stack_tight",
+"mode": "stack",
+"box": false,
+"fw": 0.05000000074505806,
+"gs": 0.13,
+"change": 16.67,
+"why": null,
+"face_in_game": 0.0
+},
+{
+"id": "FqCIWxpI11A",
+"who": "Lacy",
+"game": "Just Chatting",
+"was": "stack_tight",
+"mode": "stack",
+"box": false,
+"fw": 0.10700000077486038,
+"gs": 0.0,
+"change": 14.68,
+"why": null,
+"face_in_game": 0.69
+},
+{
+"id": "uHBrIvJiq6s",
+"who": "Jacque",
+"game": "Grand Theft Auto VI",
+"was": "stack",
+"mode": "stack",
+"box": true,
+"fw": 0.050999999046325684,
+"gs": 0.0,
+"change": 5.18,
+"why": null,
+"face_in_game": 0.0
+}
+]
