@@ -1,0 +1,23 @@
+name: Layout check
+on:
+  push:
+    branches: [fix-split]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -q -r requirements.txt
+      - run: rm -rf previews/layout && python scripts/layout_check.py
+        env:
+          CLIPPER_KEYS: ${{ secrets.CLIPPER_KEYS }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+      - run: |
+          git config user.name shorts-bot
+          git config user.email shorts-bot@users.noreply.github.com
+          git add -f previews/layout && git commit -qm "Layout check [skip ci]" && git push -q

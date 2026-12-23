@@ -340,6 +340,41 @@ def _track_expr(track: list[tuple[float, float]], W: int, crop_w: int) -> str:
     return f"2*trunc(({expr})/2)"
 
 
+def stack_rects(a: dict, out_w: int, out_h: int) -> tuple:
+    """(top panel height, webcam crop, gameplay crop) for the split layout. Crops are (w, h, x, y)."""
+    W, H = a.get("W", 1920), a.get("H", 1080)
+    k = out_w / 1080
+    fx, fy, fw = a["face_x"], a["face_y"], a["face_w"]
+    box = a.get("cam_box")
+    if box:
+        L, T, R, B = box
+        cam_ar = (R - L) / (B - T)
+        top_h = even(min(max(out_w / cam_ar, 600 * k), 840 * k))
+        x, y, w, h = _fit_inside(L, T, R, B, out_w / top_h, fx, fy)
+    else:
+        # no clean border found: tight crop around the face so little gameplay leaks in
+        top_h = even(720 * k)
+        w = fw * 3.4
+        h = w / (out_w / top_h)
+        x, y = fx - w / 2, fy + fw * 0.25 - h / 2
+    cam_crop = cw, ch, cx, cy = _clamp_rect(x, y, w, h, W, H)
+    bot_h = out_h - top_h
+    gw = min(W, H * out_w / bot_h)
+    gx = (W - gw) / 2
+    cam = box or (cx, cy, cx + cw, cy + ch)
+    if cam[0] < gx + gw and cam[2] > gx and (cam[3] - cam[1]) > 0.15 * H:
+        # the webcam would show up again in the gameplay panel: slide the crop off it
+        right_room, left_room = W - cam[2], cam[0]
+        if right_room >= gw:
+            gx = max(gx, cam[2])
+        elif left_room >= gw:
+            gx = min(gx, cam[0] - gw)
+        else:
+            gx = cam[2] if right_room > left_room else cam[0] - gw
+    game_crop = _clamp_rect(gx, 0, gw, H, W, H)
+    return top_h, cam_crop, game_crop
+
+
 def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], burned: dict | None) -> dict:
     """Filter graph from [base] (cut, constant fps video) to [v0].
     Returns {"graph", "caption_y" (fraction of height), "mode"}."""
@@ -390,34 +425,10 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
                 "label_y": 120 * k, "hook_y": (top + 120 * k) / 2 + 20 * k}
 
     if mode == "stack":
-        fx, fy, fw = a["face_x"], a["face_y"], a["face_w"]
+        fx, fy = a["face_x"], a["face_y"]
         box = a.get("cam_box")
-        if box:
-            L, T, R, B = box
-            cam_ar = (R - L) / (B - T)
-            top_h = even(min(max(out_w / cam_ar, 600 * k), 840 * k))
-            x, y, w, h = _fit_inside(L, T, R, B, out_w / top_h, fx, fy)
-        else:
-            # no clean border found: tight crop around the face so little gameplay leaks in
-            top_h = even(720 * k)
-            w = fw * 3.4
-            h = w / (out_w / top_h)
-            x, y = fx - w / 2, fy + fw * 0.25 - h / 2
-        cw, ch, cx, cy = _clamp_rect(x, y, w, h, W, H)
+        top_h, (cw, ch, cx, cy), (gw_, gh_, gx_, gy_) = stack_rects(a, out_w, out_h)
         bot_h = out_h - top_h
-        gw = min(W, H * out_w / bot_h)
-        gx = (W - gw) / 2
-        cam = box or (cx, cy, cx + cw, cy + ch)
-        if cam[0] < gx + gw and cam[2] > gx and (cam[3] - cam[1]) > 0.15 * H:
-            # the webcam would show up again in the gameplay panel: slide the crop off it
-            right_room, left_room = W - cam[2], cam[0]
-            if right_room >= gw:
-                gx = max(gx, cam[2])
-            elif left_room >= gw:
-                gx = min(gx, cam[0] - gw)
-            else:
-                gx = cam[2] if right_room > left_room else cam[0] - gw
-        gw_, gh_, gx_, gy_ = _clamp_rect(gx, 0, gw, H, W, H)
         rel_fx = (fx - cx) / cw
         rel_fy = (fy - cy) / ch
         g = (

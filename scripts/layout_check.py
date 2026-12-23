@@ -1,0 +1,74 @@
+"""Test branch only: redo the framing of our recent split Shorts and draw it. Posts nothing."""
+import json
+import re
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from clipper import keys, reframe, state as st
+from clipper.download import CLIP_FORMAT, _ydl
+from clipper.upload import CLIP_RE, youtube_client
+
+keys.load_env()
+OUT = Path("previews/layout"); OUT.mkdir(parents=True, exist_ok=True)
+yt = youtube_client()
+pl = yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+clip, tok = {}, None
+for _ in range(3):
+    r = yt.playlistItems().list(part="snippet", playlistId=pl, maxResults=50, pageToken=tok).execute()
+    for it in r["items"]:
+        m = re.search(r"https://\S*twitch\.tv/[A-Za-z0-9_]+/clip/[A-Za-z0-9_-]+", it["snippet"].get("description", ""))
+        if m:
+            clip[it["snippet"]["resourceId"]["videoId"]] = m.group(0)
+    tok = r.get("nextPageToken")
+    if not tok:
+        break
+vids = [v for v in st.load()["videos"] if str(v.get("layout", "")).startswith(("stack", "face")) and v["id"] in clip][-60:]
+
+
+def one(v):
+    try:
+        src = _ydl({"format": CLIP_FORMAT, "outtmpl": f"/tmp/{v['id']}.%(ext)s"}, clip[v["id"]])
+        a = reframe.analyze(src)
+        fr = reframe._sample_frames(src, 16)
+        f = fr[len(fr) // 2].copy()
+        H, W = f.shape[:2]
+        info = {"id": v["id"], "who": v.get("streamer"), "game": v.get("game"), "was": v["layout"], "mode": a["mode"],
+                "box": bool(a.get("cam_box")), "fw": round(a.get("face_w", 0) / W, 3), "gs": a.get("game_static"),
+                "change": a.get("change"), "why": a.get("why")}
+        panel = np.zeros((480, 270, 3), np.uint8)
+        if a["mode"] == "stack":
+            top, (cw, ch, cx, cy), (gw, gh, gx, gy) = reframe.stack_rects(a, 1080, 1920)
+            det = reframe._Faces(); hit = 0
+            for g in fr:
+                hit += any(b[2] >= 0.5 * a["face_w"] and b[0] < gx + gw and b[0] + b[2] > gx for b in det.detect(g))
+            info["face_in_game"] = round(hit / len(fr), 2)
+            th = top // 4
+            panel[:th] = cv2.resize(f[cy:cy + ch, cx:cx + cw], (270, th))
+            panel[th:] = cv2.resize(f[gy:gy + gh, gx:gx + gw], (270, 480 - th))
+            cv2.rectangle(f, (gx, 4), (gx + gw, H - 4), (0, 0, 255), 6)
+            cv2.rectangle(f, (cx, cy), (cx + cw, cy + ch), (0, 255, 0), 6)
+        else:
+            cw = int(H * 9 / 16); x = int(min(max(a.get("face_x", W / 2) - cw / 2, 0), W - cw))
+            panel = cv2.resize(f[:, x:x + cw], (270, 480))
+        tile = np.zeros((520, 900, 3), np.uint8)
+        tile[:480, :270] = panel
+        tile[60:60 + 349, 275:895] = cv2.resize(f, (620, 349))
+        cv2.putText(tile, f"{v['id']} {v.get('streamer')} {a['mode']} box{int(info['box'])} fw{info['fw']} gs{info['gs']} f{info.get('face_in_game')}",
+                    (5, 508), 0, 0.6, (255, 255, 255), 1)
+        return info, tile
+    except Exception as e:
+        return {"id": v["id"], "error": str(e)[:150]}, None
+
+
+with ThreadPoolExecutor(4) as ex:
+    res = list(ex.map(one, vids))
+json.dump([r[0] for r in res], open(OUT / "info.json", "w"), indent=0)
+tiles = [t for _, t in res if t is not None]
+for i in range(0, len(tiles), 9):
+    part = tiles[i:i + 9] + [np.zeros((520, 900, 3), np.uint8)] * (9 - len(tiles[i:i + 9]))
+    cv2.imwrite(str(OUT / f"s{i // 9}.jpg"), cv2.resize(np.vstack([np.hstack(part[k:k + 3]) for k in (0, 3, 6)]), None, fx=.75, fy=.75), [1, 82])
