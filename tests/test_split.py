@@ -1,0 +1,27 @@
+"""The split layout is only for a webcam over gameplay, never for one camera filling the screen."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from clipper import reframe
+
+W, H = 1920, 1080
+
+
+def scene(cx, fw, box=None, extra=()):
+    face = (cx * W - fw * W / 2, 400, fw * W, fw * W * 1.2, 0.9)
+    return ({"W": W, "H": H, "face_x": cx * W, "face_y": 460, "face_w": fw * W, "cam_box": box},
+            [[face, *extra]] * 16)
+
+
+other = (0.45 * W, 500, 0.04 * W, 90, 0.9)  # a face in the game or on a web page
+assert reframe._one_camera(*scene(0.56, 0.107)), "one camera, person in the middle"
+assert reframe._one_camera(*scene(0.48, 0.097, (380, 240, 1130, 850))), "false border found in the room"
+assert not reframe._one_camera(*scene(0.10, 0.053)), "webcam on the left, no border"
+assert not reframe._one_camera(*scene(0.89, 0.053)), "webcam on the right, no border"
+assert not reframe._one_camera(*scene(0.86, 0.043, (1540, 100, 1760, 300), (other,))), "game face, real webcam"
+assert reframe._people_span([[(400, 0, 180, 200, .9), (1300, 0, 180, 200, .9)]] * 16, 180, W, H), "two people"
+assert reframe._people_span([[(900, 0, 180, 200, .9)]] * 16, 180, W, H) is None, "one person fits a 9:16 crop"
+g = reframe.build({"W": W, "H": H, "mode": "face", "face_x": 1300, "span": (300, 1600)}, 1440, 2560, 30, [], None)
+assert g["mode"] == "wide"
+print("split layout OK")
