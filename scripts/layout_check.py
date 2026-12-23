@@ -68,7 +68,7 @@ def one(v):
 
 with ThreadPoolExecutor(3) as ex:
     res = list(ex.map(one, vids))
-json.dump([r[0] for r in res], open(OUT / f"info{N}.json", "w"), indent=0)
+json.dump([r[0] for r in res], open(OUT / f"info{N}.json", "w"), indent=0, default=float)
 tiles = [t for _, t in res if t is not None]
 for i in range(0, len(tiles), 6):
     part = tiles[i:i + 6] + [np.zeros((520, 900, 3), np.uint8)] * (6 - len(tiles[i:i + 6]))

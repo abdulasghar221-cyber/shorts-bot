@@ -2,6 +2,7 @@ name: Layout check
 on:
   push:
     branches: [fix-split]
+concurrency: {group: layout-check, cancel-in-progress: true}
 permissions:
   contents: write
 jobs:
