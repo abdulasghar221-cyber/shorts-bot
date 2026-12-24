@@ -77,6 +77,7 @@ def render_short(
     label: str = "",
     pick: dict | None = None,
     exact: dict | None = None,
+    game: str = "",
 ) -> dict:
     """Render the Short. Raises SkipClip if the clip should never be posted.
     Returns facts about the edit (used for titles and the preview report).
@@ -103,7 +104,8 @@ def render_short(
         for w in words:
             w["t"] = re.sub(r"[\w']+", lambda m: fix.get(m.group(0).lower(), m.group(0)), w["t"])
         text = " ".join(w["t"] for w in words)
-    unsafe = safety.clip_problem(text, extra_text) or safety.watching_media(extra_text)
+    unsafe = (safety.clip_problem(text, extra_text) or safety.watching_media(extra_text)
+              or (None if exact else safety.thirsty_title(extra_text)))
     if unsafe:
         raise SkipClip(unsafe)
     if info["has_audio"] and info["duration"] >= 12 and not exact:
@@ -148,7 +150,11 @@ def render_short(
     if exact and out_len > max_seconds:
         raise SkipClip(f"the chosen parts run {out_len:.1f}s, over {max_seconds}s")
 
-    vis = reframe.analyze(src)
+    if not exact and layout != "podcast":
+        page = burned_mod.watching_page(src)
+        if page:
+            raise SkipClip(f"streamer has someone else's stream or video open ({', '.join(sorted(page))})")
+    vis = reframe.analyze(src, game)
     if layout:
         vis["force"] = layout  # e.g. "podcast": framed shot instead of a face crop
     if layout == "podcast":

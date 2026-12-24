@@ -85,6 +85,18 @@ class Twitch:
         r.raise_for_status()
         return r.json()
 
+    def _clips(self, params: dict, pages: int) -> list[dict]:
+        """Clips, most viewed first, over several pages. One page is 100 clips in every language,
+        so stopping there hides most of the English ones."""
+        out, cursor = [], None
+        for _ in range(pages):
+            data = self._get("/clips", {**params, "first": 100, **({"after": cursor} if cursor else {})})
+            out += data.get("data", [])
+            cursor = (data.get("pagination") or {}).get("cursor")
+            if not cursor:
+                break
+        return out
+
     # lookups -----------------------------------------------------------
     def user_ids(self, logins: list[str]) -> dict[str, dict]:
         out: dict[str, dict] = {}
@@ -157,11 +169,7 @@ class Twitch:
         start = _since(cfg["lookback_hours"])
         clips = []
         for login, info in users.items():
-            data = self._get(
-                "/clips",
-                {"broadcaster_id": info["id"], "started_at": start, "first": 100},
-            )
-            for c in data.get("data", []):
+            for c in self._clips({"broadcaster_id": info["id"], "started_at": start}, 2):
                 if not any_game and c["game_id"] not in games:
                     continue
                 if c["view_count"] < cfg["min_views"] or not _length_ok(c, cfg):
@@ -178,8 +186,7 @@ class Twitch:
         start = _since(cfg["lookback_hours"])
         clips = []
         for gid in games:
-            data = self._get("/clips", {"game_id": gid, "started_at": start, "first": 100})
-            for c in data.get("data", []):
+            for c in self._clips({"game_id": gid, "started_at": start}, 10):
                 if c["view_count"] < cfg["min_views"] or not _length_ok(c, cfg):
                     continue
                 if c["broadcaster_name"].lower() in blocklist:

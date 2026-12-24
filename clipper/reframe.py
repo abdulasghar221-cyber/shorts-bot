@@ -146,7 +146,13 @@ def _static_score(frames) -> tuple[float, float]:
     return (stats.median(diffs) if diffs else 0.0), dark
 
 
-def analyze(src: Path) -> dict:
+# categories where one camera is the whole show, so a face at the side is not a webcam over a game
+NOT_GAMES = {"", "just chatting", "irl", "special events", "podcasts", "music", "asmr", "food & drink", "art",
+             "travel & outdoors", "sports", "talk shows & podcasts", "pools, hot tubs, and beaches",
+             "fitness & health", "always on", "politics", "crypto"}
+
+
+def analyze(src: Path, game: str = "") -> dict:
     frames = _sample_frames(src)
     if not frames:
         return {"mode": "center", "static": True}
@@ -179,10 +185,16 @@ def analyze(src: Path) -> dict:
     base["static"] = static
     if face is None:
         return {**base, "mode": "center"}
-    if face["w"] > W * 0.11:
+    # a big webcam in the corner of a game (chess, Siege): a plain crop would cut the game off
+    corner = (face["w"] <= W * 0.16 and not 0.25 * W < face["x"] < 0.75 * W
+              and (game or "").strip().lower() not in NOT_GAMES)
+    if face["w"] > W * 0.11 and not corner:
         return {**base, "mode": "face", "face_x": face["x"], "face_y": face["y"], "face_w": face["w"]}
     box = _cam_box(frames, face["x"], face["y"], face["w"])
-    if box and (box[2] - box[0]) * (box[3] - box[1]) > 0.45 * W * H:
+    huge = box and (box[2] - box[0]) * (box[3] - box[1]) > 0.45 * W * H
+    if huge and corner:
+        box = None  # a cut out webcam on a plain page has no border: use the area around the face
+    elif huge:
         # the "webcam" is the whole stream (IRL): treat as face content
         return {**base, "mode": "face", "face_x": face["x"], "face_y": face["y"], "face_w": face["w"]}
     found = {**base, "face_x": face["x"], "face_y": face["y"], "face_w": face["w"], "cam_box": box}
@@ -460,6 +472,13 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
                 "mode": "podcast_track" if track else "podcast",
                 "label_y": 120 * k, "hook_y": (top + 120 * k) / 2 + 20 * k}
 
+    span = a.get("span")
+    if mode == "stack" and burned and burned.get("box"):
+        _, _, (gw_, _, gx_, _) = stack_rects(a, out_w, out_h)
+        if burned["box"][0] < gx_ or burned["box"][2] > gx_ + gw_:
+            # the gameplay panel would cut their captions in half: show the whole picture instead
+            mode, span = "wide", (0, W)
+
     if mode == "stack":
         fx, fy = a["face_x"], a["face_y"]
         box = a.get("cam_box")
@@ -476,7 +495,12 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
         )
         return {"graph": g, "caption_y": top_h / out_h, "mode": "stack" if box else "stack_tight"}
 
-    span = a.get("span")
+    if mode == "face" and not span and burned and burned.get("box"):
+        crop_w = H * out_w / out_h
+        c0 = min(max(a["face_x"] - crop_w / 2, 0), W - crop_w)
+        if burned["box"][0] < c0 or burned["box"][2] > c0 + crop_w:
+            # the face crop would cut their captions in half: go wide enough for both
+            span = (max(0, a["face_x"] - a["face_w"]), min(W, a["face_x"] + a["face_w"]))
     if (mode == "center" and burned and burned.get("box")) or span:
         bx0, bx1 = span or (burned["box"][0], burned["box"][2])
         if span and burned and burned.get("box"):

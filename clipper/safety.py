@@ -18,6 +18,17 @@ SWEARS = re.compile(r"(\*{2,}|\b(fuck\w*|f\w*\*+|shit\w*|bitch\w*|ass(hole)?s?|d
                     r"cunt\w*|bastard\w*|moron\w*|slut\w*|whore\w*)\b)", re.I)
 
 
+# a clip titled like this is about the body, not a funny moment: one hit in the Twitch title and it is out
+THIRST = re.compile(r"(\b|!)(goon(er|ers|ing)?|gyat\w*|thirst ?trap\w*|cleavage|bikini|lingerie|twerk\w*|"
+                    r"feet ?pics?|onlyfans|boobs?|tits|titties|booty|thicc|sexy)\b", re.I)
+
+
+def thirsty_title(title: str) -> str | None:
+    """Reason to skip a clip whose title says it is sexual, even with clothes on, or None."""
+    hit = THIRST.search(title or "")
+    return f"sexual clip title ({hit.group(0).strip('!')})" if hit else None
+
+
 def clip_problem(*texts: str) -> str | None:
     """Reason to never post this clip, or None."""
     text = " ".join(t for t in texts if t)

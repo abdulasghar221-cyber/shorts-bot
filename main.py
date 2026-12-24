@@ -109,6 +109,7 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
                 layout="podcast" if podcast else "",
                 label=(clip.get("program") or {}).get("label") or pretty_name(clip) if podcast else "",
                 pick=clip.get("pick"), exact=clip.get("exact"),
+                game=clip.get("game_name") or "",
             )
             meta = make_metadata(clip, cfg["tags"], info["transcript"], info["peak_line"])
             return info["path"], meta, False, clip, info
@@ -345,8 +346,12 @@ def run(args, cfg) -> int:
 
     done = 0
     report = []
+    stop_at = time.time() + up.get("max_run_hours", 4) * 3600
     try:
         for _ in range(budget):
+            if time.time() > stop_at:
+                print("Time limit for this run reached, the next run carries on.")
+                break
             produced = None
             order = lanes_mod.pick_order(cfg, state, weights)
             if args.lane:
@@ -393,6 +398,10 @@ def run(args, cfg) -> int:
                 try:
                     res = upload_video(yt, short, meta, up["privacy"], synthetic=synthetic, category=category)
                 except Exception as e:
+                    if "uploadLimitExceeded" in str(e) or "quotaExceeded" in str(e):
+                        # YouTube's own daily limit: keep the clip for later, more tries only waste clips
+                        print(f"[{lane_name}] YouTube says the daily upload limit is reached, stopping: {e}")
+                        break
                     # a failed upload must not kill the run: the videos already posted still get saved
                     print(f"[{lane_name}] upload failed, skipping this video: {e}")
                     for c in info.get("clips") or ([clip] if clip else []):

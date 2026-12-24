@@ -4,9 +4,10 @@
 
 upload:
   privacy: public          # public, unlisted or private
-  max_per_run: 5           # uploads per run; GitHub only starts a few of the hourly runs, so each run does more
+  max_per_run: 14          # GitHub starts only 4 to 6 runs a day, so 50 a day needs about 12 per run
   min_gap_hours: 0.8       # at least this long between runs that upload, so posts spread over the day
-  max_per_day: 25          # videos.insert has its own bucket of 100 calls a day (1 unit each, checked 27 Nov 2026)
+  max_per_day: 55          # videos.insert has its own bucket of 100 calls a day (1 unit each, checked 27 Nov 2026)
+  max_run_hours: 4         # start no new video after this long, so the job ends cleanly before its time limit
   max_seconds: 45          # longest Short we make (style guide: one moment, 15 to 45 s)
 
 video:
@@ -40,7 +41,7 @@ lanes:
       - Grand Theft Auto VI
     active_from: 2026-11-19  # launch day. Before that the category is junk
     lookback_hours: 24
-    min_views: 300         # big moments only
+    min_views: 200
     min_clip_seconds: 15
     max_clip_seconds: 60
     language: en
@@ -63,6 +64,29 @@ lanes:
       - sketch
     lookback_hours: 48
     min_views: 500
+    min_clip_seconds: 15
+    max_clip_seconds: 60
+    language: en
+
+  trending:
+    type: clips            # top English clips of the day in the biggest categories: the volume for 50 a day
+    enabled: true
+    mode: game             # any streamer, best scoring clips first
+    game_names:
+      - Just Chatting
+      - IRL
+      - League of Legends
+      - Fortnite
+      - Minecraft
+      - Chess
+      - World of Warcraft
+      - Grand Theft Auto V
+      - "Call of Duty: Warzone"
+      - VALORANT
+      - Counter-Strike
+      - Special Events
+    lookback_hours: 24
+    min_views: 200
     min_clip_seconds: 15
     max_clip_seconds: 60
     language: en
