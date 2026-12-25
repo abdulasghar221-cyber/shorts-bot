@@ -174,7 +174,7 @@ def add_hook(path: Path, text: str, w: int, y: int, until: float | None = None) 
     body = r"\N".join(lines[:2])
     style, end, look = "Cap", "9:59:59.00", f"\\fs{size}\\bord{round(9 * w / 1080)}"
     if until:
-        style, end, look = "Open", _ts(until), f"\\fs{round(size * 0.8)}\\fad(0,150)"
+        style, end, look = "Open", _ts(until), f"\\fs{round(size * 1.15)}\\fad(0,150)"
     line = f"Dialogue: 1,0:00:00.00,{end},{style},,0,0,0,,{{\\an5\\pos({w // 2},{y}){look}}}{body}"
     with open(path, "a", encoding="utf-8") as f:
         f.write(line + "\n")
