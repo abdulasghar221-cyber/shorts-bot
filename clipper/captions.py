@@ -160,18 +160,13 @@ def add_hook(path: Path, text: str, w: int, y: int, until: float | None = None) 
     text = re.sub(r"[{}\\]", "", text).strip().upper()
     if not text:
         return
-    ws, lines, cur = text.split(), [], ""
-    per_line = max(10, (len(text) + 1) // 2 + 2) if len(text) > 16 else 99
-    for word in ws:
-        if cur and len(cur) + 1 + len(word) > per_line:
-            lines.append(cur)
-            cur = word
-        else:
-            cur = f"{cur} {word}".strip()
-    lines.append(cur)
-    longest = max(len(x) for x in lines[:2])
+    ws, lines = text.split(), [text]
+    if len(text) > 16 and len(ws) > 1:  # the two most even lines, never a third one: it would be lost
+        lines = min(([" ".join(ws[:i]), " ".join(ws[i:])] for i in range(1, len(ws))),
+                    key=lambda two: max(len(x) for x in two))
+    longest = max(len(x) for x in lines)
     size = round((116 if longest <= 12 else 100 if longest <= 17 else 84) * w / 1080)
-    body = r"\N".join(lines[:2])
+    body = r"\N".join(lines)
     style, end, look = "Cap", "9:59:59.00", f"\\fs{size}\\bord{round(9 * w / 1080)}"
     if until:
         style, end, look = "Open", _ts(until), f"\\fs{round(size * 1.15)}\\fad(0,150)"

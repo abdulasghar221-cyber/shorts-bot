@@ -57,4 +57,8 @@ with tempfile.TemporaryDirectory() as t:
     captions.add_opening(f, "Did He Steal It", 1440, 900)
     last = f.read_text(encoding="utf-8").strip().splitlines()[-1]
     assert ",0:00:03.00,Open," in last and "DID HE STEAL IT" in last.replace("\\N", " "), last
+    for text in ("Strange Outfit Glitch!", "Cutoff Announcement Mystery!", "One Two Three Four Five Six Seven Eight"):
+        captions.add_opening(f, text, 1440, 900)
+        last = f.read_text(encoding="utf-8").strip().splitlines()[-1].replace("\\N", " ")
+        assert last.endswith(text.upper()), last  # every word is on screen
 print("watch OK")
