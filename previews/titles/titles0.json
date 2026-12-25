@@ -1,0 +1,142 @@
+[
+ {
+  "yt": "eVM-CVSm018",
+  "old": "Vinesauce Asks How to Parachute in GTA 6 😳",
+  "twitch": "Death by parachute",
+  "new": "Vinesauce asks how to parachute, then gets WASTED 😭",
+  "hook": "Can I Parachute?",
+  "score": 8,
+  "what": "Vinesauce tries to parachute off a rooftop in GTA 6 and instantly dies.",
+  "from": 6.133333333333334,
+  "len": 17.0,
+  "layout": "stack",
+  "sec": 144,
+  "log": [
+   "AI sees: Here are the descriptions of each frame: **2s**: A man is on screen, standing on a rooftop with a cityscape at night. He is facing away from the camera. There is a small inset image in the corner. **7s**: The same man is on screen, now holding a gun and aiming it. **12s**: The screen is blurry, but there are various game UI elements visible, including a health bar and an inventory. **17s**: The man is on screen again, now jumping off the rooftop. **22s**: The screen is red and distorted, with the word \"wasted\" appearing in large letters. **27s**: The same red screen is visible, with the inset image still present. MAIN: game",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea 'Vinesauce attempts a rooftop parachute, instantly dies 💀'",
+   "title idea 'Vinesauce asks how to parachute, then gets WASTED 😭'",
+   "title idea 'Vinesauce jumps off a roof, parachute fails spectacularly 😳'",
+   "title idea 'Vinesauce tries a GTA 6 parachute, meets instant death 😭'",
+   "title idea 'Vinesauce discovers parachutes are useless in GTA 6 😭'",
+   "title idea \"Vinesauce's parachute experiment ends in WASTED screen 😭\"",
+   "title check: 2 of 6, 9/10, curious 8, safe True, hook ok True: Title 2 accurately shows the streamer asking about parachuting and then instantly getting the WASTED screen, clearly describing the clip and sparking interest.",
+   "AI on other people's videos: NO The image shows a streamer's gameplay with a small inset of another person, but no recorded video, stream or show made by somebody else is visible.",
+   "AI watched it, 8/10, 6.14 to 23.14: Vinesauce tries to parachute off a rooftop in GTA 6 and instantly dies.",
+   "bot: LLM model: @cf/meta/llama-4-scout-17b-16e-instruct",
+   "bot: LLM model: @cf/openai/gpt-oss-120b"
+  ]
+ },
+ {
+  "yt": "EFkLziPTgLc",
+  "old": "Zoil sings Every Breath You Take by The Police 😂",
+  "twitch": "Zoil riding wide",
+  "skip": "somebody else's video or song: Zoil plays a music quiz and tries to name the youngest member of Cat's Eye.",
+  "log": [
+   "AI sees: Here are the descriptions of each frame: **5s**: Zoil is in a car, with his feet visible. He is playing a game on a screen that says \"FINISH THE SONG\". The song is \"Thriller\". **15s**: Same as 5s, but the screen now shows \"Every Breath You Take\" and Zoil's face is visible. **25s**: Same as 5s and 15s, but the screen now shows a different song and Zoil's time is 18:45:13. **35s**: Same as previous frames, but now the screen shows \"Every Breath You Take\" again and Zoil's time is 18:45:03. **45s**: Zoil is still in the car, and the screen shows a song called \"Careless Whisper\". **55s**: A hand is now pointing at a screen that asks \"WHO IS THE YOUNGEST MEMBER OF KATSEYE?\" The game being played appears to be a music game where players finish song lyrics. The main focus changes from the streamer's face and car to the game screen throughout the frames. MAIN: game",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea \"Zoil guesses the youngest Cat's Eye member 😭\"",
+   "title idea \"Zoil tackles a tricky Cat's Eye quiz question 😭\"",
+   "title idea \"Zoil tries to name Cat's Eye's youngest singer 😭\"",
+   "title idea \"Zoil battles a music quiz over Cat's Eye ages 😭\"",
+   "title idea \"Zoil reveals who the youngest Cat's Eye is 👀\"",
+   "title idea \"Zoil struggles with a Cat's Eye trivia challenge 😭\"",
+   "AI watched it, 6/10, 41.32 to 58.32: Zoil plays a music quiz and tries to name the youngest member of Cat's Eye."
+  ]
+ },
+ {
+  "yt": "QfsiggPtDlc",
+  "old": "IndoorScream Reacts With Heads Up As Magnus Hits Ground 😱",
+  "twitch": "heads up",
+  "new": "IndoorScream Leads Fight Across Pier and Parking Lot 😳",
+  "hook": "Snowy Pier Shootout",
+  "score": 7,
+  "what": "A gunfight erupts on a snowy pier in GTA 5, with the streamer shooting at a red‑jacketed player as chaos spreads.",
+  "from": 0.3333333333333333,
+  "len": 19.6,
+  "layout": "wide",
+  "sec": 198,
+  "log": [
+   "AI sees: Here are the descriptions of the frames: **2s**: A person with gray hair in a black outfit is on screen, aiming a gun at another person in a red jacket on a snowy pier at Del Perro Beach. The other person is running. **5s**: The same two people are on screen, the person in black is still aiming the gun. **9s**: The person in black is still on screen, now walking away from the camera, still on the pier. **12s**: Multiple people are on screen, including the person in black and the person in red, and a woman in a pink dress. They are on the pier, and some are fighting. **16s**: One person in black is on screen, walking away from the camera, in a parking lot. **19s**: Multiple people are on screen, including the person in black, a person in red, and others. They are on the pier and in the parking lot, some are fighting or running. MAIN: game",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea 'IndoorScream Starts Snowy Pier Shootout 😳'",
+   "title idea 'IndoorScream Triggers Chaos on Del Perro Beach 😳' rejected (says nothing)",
+   "title idea 'IndoorScream Fires at Red Jacket on Pier 😳'",
+   "title idea 'IndoorScream Sparks Massive GTA 5 Brawl 😳'",
+   "title idea 'IndoorScream Engages in Pier Gunfight 😳'",
+   "title idea 'IndoorScream Leads Fight Across Pier and Parking Lot 😳'",
+   "title check: 5 of 5, 8/10, curious 8, safe True, hook ok True: Title 5 accurately describes the fight moving from the snowy pier to a parking lot, is clear and enticing.",
+   "AI on other people's videos: NO The images appear to be screenshots from a video game, specifically Grand Theft Auto, being played by IndoorScream, with no visible content from another source.",
+   "AI watched it, 7/10, 0.34 to 19.89: A gunfight erupts on a snowy pier in GTA 5, with the streamer shooting at a red‑jacketed player as chaos spreads.",
+   "bot: nudity second look: NO. The image shows a person in a black outfit and a hood walking on a snowy deck with no visible inappropriate content."
+  ]
+ },
+ {
+  "yt": "VgdyWxPjijU",
+  "old": "Pikabooirl Reacts to \"Daughter Impersonation\" Line 😳",
+  "twitch": "12000 dmg pvp sapper",
+  "new": "Pikabooirl lands 12k damage in PvP 😭",
+  "hook": "12000 Dmg PvP Sapper",
+  "score": 8,
+  "what": "Pikabooirl deals massive damage in a PvP fight inside Oonxila's Lair, shouting commands as the opponent is stunned and killed.",
+  "from": 5.216666666666667,
+  "len": 19.9,
+  "layout": "stack",
+  "sec": 233,
+  "log": [
+   "AI sees: 2s: The streamer is on screen, and so is the game. The streamer is in a small box in the corner. The game shows a character in a location called \"Oonxila's Lair\". The streamer waves. MAIN: game 7s: The streamer is still waving. The game shows damage numbers and \"Go go go\" on screen. MAIN: game 11s: The game shows more damage numbers and \"Welp. Jeffrey THE MOVE\". The character moves. MAIN: game 16s: The game shows damage numbers and \"you Quick quick\" on screen. The character moves. MAIN: game 20s: The game shows a different view and some green. MAIN: game 25s: The game shows damage numbers and \"kill this guy\" on screen. The character moves and fights. MAIN: game",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea 'Pikabooirl lands 12k damage in PvP 😭'",
+   "title idea 'Pikabooirl smashes opponent with 12000 dmg 😭'",
+   "title idea 'Pikabooirl unleashes massive PvP burst 😭' rejected (says nothing)",
+   "title idea 'Pikabooirl pulls off 12k damage combo 😭'",
+   "title idea \"Pikabooirl devastates enemy in Oonxila's Lair 😭\"",
+   "title idea 'Pikabooirl shatters PvP with huge damage 😭'",
+   "title check: 1 of 5, 8/10, curious 7, safe True, hook ok True: Title 1 accurately reflects the on‑screen 12000 Dmg PvP label and is clear to new viewers.",
+   "AI on other people's videos: NO. The image only shows the streamer's gameplay and himself, with no visible recorded video, stream or show made by somebody else.",
+   "AI watched it, 8/10, 5.22 to 26.9: Pikabooirl deals massive damage in a PvP fight inside Oonxila's Lair, shouting commands as the opponent is stunned and killed."
+  ]
+ },
+ {
+  "yt": "MfWMk2WMK1o",
+  "old": "sunnys asks \"what is wrong with you\" after candy 😂",
+  "twitch": "kandi",
+  "new": "sunnys describes odd candy named daddy 😭",
+  "hook": "Crazy Rave Candy Tale",
+  "score": 7,
+  "what": "Sunnys tells a wild rave story while holding a candy.",
+  "from": 0.0,
+  "len": 35.0,
+  "layout": "face",
+  "sec": 220,
+  "log": [
+   "AI sees: Here are the descriptions of each frame: **3s**: Sunnys is on screen, sitting in a white chair in her room. She has blonde hair and is wearing a black shirt. Her hands are clasped together. There is a chat window on the left side of the screen. **10s**: Same as 3s, but Sunnys' mouth is open and she appears to be speaking or reacting to something. **17s**: Sunnys is still sitting in the white chair, but now she is holding an object in her hands. Her expression has changed slightly. **24s**: Same as 17s, with no noticeable changes. **30s**: Sunnys is still holding the object and appears to be talking or reacting. Her hands are moving slightly. **37s**: Sunnys is now touching her hair or ear with one hand, while still holding the object with the other. The main content of the stream is: MAIN: streamer.",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea 'sunnys shares bizarre rave candy story 😭'",
+   "title idea 'sunnys narrates wild rave candy incident 😭'",
+   "title idea 'sunnys tells crazy candy at rave tale 😭'",
+   "title idea 'sunnys describes odd candy named daddy 😭'",
+   "title idea 'sunnys recounts strange rave candy moment 😭' rejected (says nothing)",
+   "title idea 'sunnys reveals weird candy from a rave 👀'",
+   "title check: 4 of 5, 9/10, curious 9, safe True, hook ok True: Title 4 mentions the odd candy called “daddy,” which is explicitly described in the stream and is the most eye‑catching detail.",
+   "AI on other people's videos: NO, There is no recorded video, stream or show made by somebody else visible in the image.",
+   "AI watched it, 7/10, 0.0 to 36.05: Sunnys tells a wild rave story while holding a candy."
+  ]
+ },
+ {
+  "yt": "zlmwt6cfmjg",
+  "old": "NattyNattLoL: \"His Name Was Tor\" 😂",
+  "twitch": "W TOR",
+  "skip": "weak clip, 2/10: Streamer gives a shout‑out and thanks a viewer named Tor (or Thur) for staying up late watching the stream.",
+  "log": [
+   "AI sees: 3s: The streamer's game screen is visible, showing a chat log with many messages. The streamer is not visible. There is no big text on the screen. 10s: The streamer's game screen is still visible, but now the streamer is also visible in a small window, wearing headphones and looking to the side. 17s: The streamer's game screen is visible, with the streamer visible in a small window, wearing headphones and looking at the camera. 24s: The streamer's game screen is visible, with the streamer visible in a small window, wearing headphones and looking down. 30s: The streamer's game screen is black, with the streamer visible in a small window, wearing headphones and looking at the camera. 37s: The streamer's game screen is visible, showing a League of Legends game in progress, with the streamer visible in a small window, wearing headphones and looking at the camera, and another person visible in a smaller window. MAIN: game",
+   "title idea 'NattyNattLoL thanks a latenight viewer 😂'",
+   "title idea 'NattyNattLoL gives a shoutout to Tor 😂'",
+   "title idea 'NattyNattLoL reads a cute fan story 😂'",
+   "title idea \"NattyNattLoL talks about a brother's friend 😂\"",
+   "title idea 'NattyNattLoL acknowledges a sleepy subscriber 😂'",
+   "title idea 'NattyNattLoL shares a random thankyou 😂'",
+   "AI watched it, 2/10, 18.66 to 35.39: Streamer gives a shout‑out and thanks a viewer named Tor (or Thur) for staying up late watching the stream."
+  ]
+ }
+]
