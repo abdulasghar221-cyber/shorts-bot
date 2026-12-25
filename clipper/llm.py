@@ -24,32 +24,34 @@ OPENAI_COMPAT = [
 ]
 SKIP = ("whisper", "guard", "tts", "embed", "vision", "image", "audio", "compound", "lite")
 # models that can look at pictures, best first
-SEES = {"GROQ_API_KEY": ["llama-4-maverick", "llama-4-scout", "vl", "vision"],
+SEES = {"GROQ_API_KEY": ["qwen3.8", "llama-4", "-vl", "vision"],
         "GEMINI_API_KEY": ["gemini-flash-latest", "gemini-2.5-flash", "flash"]}
-_picked: dict = {}
+CF_SEES = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct"]
+_listed: dict = {}
+_spent: set = set()  # models whose free limit for today is used up (each model has its own)
 
 
-def _pick_model(base: str, key: str, prefs: list, sees: bool = False) -> str:
-    """Providers retire model names often, so ask which ones exist and take the best match."""
-    if (base, sees) in _picked:
-        if not _picked[base, sees]:
-            raise RuntimeError("no model that can see")
-        return _picked[base, sees]
-    r = requests.get(f"{base}/models", headers={"Authorization": f"Bearer {key}"}, timeout=30)
-    r.raise_for_status()
-    ids = [m["id"].removeprefix("models/") for m in r.json().get("data", [])]
-    usable = [i for i in ids if not any(x in i.lower() for x in SKIP if not (sees and x == "vision"))]
+class Spent(RuntimeError):
+    """This model's free limit is used up for now."""
+
+
+def _models(base: str, key: str, prefs: list, sees: bool = False) -> list[str]:
+    """Providers retire model names often, so ask which ones exist. Best match first, then the next
+    best ones: every model has its own free limit, so one being used up does not stop us."""
+    if base not in _listed:
+        r = requests.get(f"{base}/models", headers={"Authorization": f"Bearer {key}"}, timeout=30)
+        r.raise_for_status()
+        _listed[base] = [m["id"].removeprefix("models/") for m in r.json().get("data", [])]
+    skip = [x for x in SKIP if not (sees and x == "vision")]
+    usable = [i for i in _listed[base] if not any(x in i.lower() for x in skip)]
+    found = []
     for pref in prefs:
-        hit = next((i for i in usable if pref in i.lower()), None)
-        if hit:
-            break
-    else:
-        hit = usable[0] if usable and not sees else None
-    _picked[base, sees] = hit or ""
-    if not hit:
-        raise RuntimeError("no usable chat model listed")
-    print(f"LLM model{' for pictures' if sees else ''}: {hit}")
-    return hit
+        found += [i for i in usable if pref in i.lower() and i not in found][:1]
+    if not found and not sees:
+        found = usable[:1]
+    if not found:
+        raise RuntimeError("no usable model listed")
+    return [m for m in found if (base, m) not in _spent][:4]
 
 
 def _messages(prompt: str, system: str) -> list:
@@ -72,6 +74,8 @@ def _openai_compat(base: str, key: str, model: str, prompt: str, system: str, ma
         if pause > 65:
             break
         time.sleep(pause + 1)
+    if r.status_code == 429:
+        raise Spent(f"HTTP 429 {r.text[:160]}")
     if r.status_code >= 400:
         raise RuntimeError(f"HTTP {r.status_code} {r.text[:200]}")
     return r.json()["choices"][0]["message"]["content"]
@@ -87,8 +91,30 @@ def _anthropic(prompt: str, system: str, max_tokens: int) -> str:
     return msg.content[0].text
 
 
+def _first_answer(base: str, key: str, models: list, prompt, system: str, max_tokens: int) -> str:
+    errors = []
+    for model in models:
+        try:
+            out = _openai_compat(base, key, model, prompt, system, max_tokens)
+            out = re.sub(r"(?s)<think>.*?</think>", "", out or "").strip()
+            if out:
+                return out
+            errors.append(f"{model}: empty answer")
+        except Spent as e:
+            _spent.add((base, model))
+            errors.append(f"{model}: {e}")
+        except Exception as e:
+            errors.append(f"{model}: {str(e)[:160]}")
+    raise RuntimeError("; ".join(errors) or "every model is used up for today")
+
+
+def _cloudflare() -> tuple[str, str] | None:
+    acct, key = os.environ.get("CF_ACCOUNT_ID"), os.environ.get("CF_API_TOKEN")
+    return (f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/v1", key) if acct and key else None
+
+
 def see(prompt: str, jpeg: bytes, system: str = "") -> str:
-    """Answer about a picture, from the first writer that can look at one. Raises if none can."""
+    """Answer about a picture, from the first free model that can look at one. Raises if none can."""
     data = base64.b64encode(jpeg).decode()
     parts = [{"type": "text", "text": prompt},
              {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{data}"}}]
@@ -97,15 +123,15 @@ def see(prompt: str, jpeg: bytes, system: str = "") -> str:
         key = os.environ.get(env)
         if key:
             try:
-                return _openai_compat(base, key, _pick_model(base, key, SEES[env], sees=True), parts, system, 1200)
+                return _first_answer(base, key, _models(base, key, SEES[env], sees=True), parts, system, 1200)
             except Exception as e:
-                errors.append(f"{env.split('_')[0].title()}: {str(e)[:120]}")
-    if os.environ.get("ANTHROPIC_API_KEY"):
+                errors.append(f"{env.split('_')[0].title()}: {str(e)[:300]}")
+    cf = _cloudflare()
+    if cf:
         try:
-            return _anthropic([{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": data}},
-                               {"type": "text", "text": prompt}], system, 1200)
+            return _first_answer(*cf, [m for m in CF_SEES if (cf[0], m) not in _spent], parts, system, 1200)
         except Exception as e:
-            errors.append(f"Anthropic: {str(e)[:120]}")
+            errors.append(f"Cloudflare: {str(e)[:300]}")
     raise RuntimeError("; ".join(errors) or "no key for a model that can see")
 
 
@@ -152,8 +178,8 @@ def complete(prompt: str, system: str = "", max_tokens: int = 1800) -> str:
         key = os.environ.get(env)
         if key:
             try:
-                model = os.environ.get(model_env) or _pick_model(base, key, prefs)
-                return _openai_compat(base, key, model, prompt, system, max_tokens)
+                models = [os.environ[model_env]] if os.environ.get(model_env) else _models(base, key, prefs)
+                return _first_answer(base, key, models, prompt, system, max_tokens)
             except Exception as e:
                 print(f"{env.split('_')[0].title()} failed, falling back: {e}")
     if os.environ.get("ANTHROPIC_API_KEY"):

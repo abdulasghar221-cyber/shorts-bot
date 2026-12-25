@@ -124,13 +124,13 @@ def render_short(
         # the AI watches the clip first: what happens, where to start, is it any good, a true title
         from . import watch
         seen = watch.review(src, words, info["duration"], clip, log)
-        if seen and seen["others"]:
-            raise SkipClip(f"somebody else's video or song: {seen['what']}")
-        if seen and seen["score"] < watch.MIN_SCORE:
+        if seen["stop"]:
+            raise SkipClip(f"{seen['stop']}: {seen['what']}")
+        if seen["score"] < watch.MIN_SCORE:
             raise SkipClip(f"weak clip, {seen['score']}/10: {seen['what']}")
-        if seen and not seen["titles"]:
+        if not seen["titles"]:
             raise SkipClip(f"no title that is true and clear: {seen['what']}")
-        if seen and seen["start"] is not None:
+        if seen["start"] is not None:
             pick = {"start": seen["start"], "end": seen["end"], "score": seen["score"], "hook": ""}
 
     ai = {"hook": exact.get("hook", "")} if exact else pick  # already chosen (campaign episodes are scanned whole), times relative to src
@@ -149,6 +149,8 @@ def render_short(
         sub_words = [{**w, "s": w["s"] - a, "e": w["e"] - a} for w in words if a <= w["s"] and w["e"] <= b + 0.3]
         plan = analyze.plan_cut(b - a, sub_env, sub_words, min_len=min_seconds, max_len=max_seconds,
                                 long_target=max_seconds)
+        if seen and analyze.kept_length(plan["segments"]) < min_seconds + 0.5 <= b - a:
+            plan["segments"] = [(0.0, b - a)]  # cutting the pauses would make it too short: keep them
         plan = {"segments": [(x + a, y + a) for x, y in plan["segments"]],
                 "peak": plan["peak"] + a if plan["peak"] is not None else None}
     elif env is not None:

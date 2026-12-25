@@ -21,22 +21,36 @@ assert watch.window(5, 20, [], 40) is None and watch.window(20, 5, words, 40) is
 # the whole review with a fake AI
 good = {"what": "He is accused of stealing.", "others": False, "score": 8, "start": 6, "end": 24, "hook": "Did He Steal It",
         "titles": ["Lacy Gets Accused Of Stealing On Stream", "Someone Gets Accused Of Stealing", "Lacy: um"]}
+watch.frames_sheet = lambda src: b"jpg"
 
 
-def fake(first, second):
+def fake(first, second, looks="He sits at a desk.\nMAIN: streamer"):
     answers = [json.dumps(first), json.dumps(second)]
     llm.complete = lambda *a, **k: answers.pop(0)
-    llm.see = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("no eyes"))
+    llm.see = lambda *a, **k: looks
     llm.hear = lambda *a, **k: ""
     return watch.review(Path("none.mp4"), words, 40, {"name": "Lacy", "title": "{x}", "game_name": ""}, lambda *_: None)
 
 
-r = fake(good, {"best": 1, "hook_ok": True})
-assert r["titles"][0].startswith("Lacy Gets Accused") and r["hook"] == "Did He Steal It" and r["start"] == 5.88
-r = fake(good, {"best": 0, "hook_ok": False})
+r = fake(good, {"best": 1, "rating": 8, "hook_ok": True})
+assert r["titles"][0].startswith("Lacy Gets Accused") and r["hook"] == "Did He Steal It" and r["start"] == 5.88 and not r["stop"]
+assert fake(good, {"best": 1, "rating": 5, "hook_ok": True})["titles"] == [], "true but nobody understands it"
+r = fake(good, {"best": 0, "rating": 9, "hook_ok": False})
 assert r["titles"] == [] and r["hook"] == ""
-assert fake({**good, "others": True}, {})["titles"] == []
-assert fake({"nope": 1}, {}) is None, "a broken answer means: work the old way"
+assert fake({**good, "others": True}, {})["stop"] and fake({**good, "sensitive": True}, {})["stop"]
+assert fake(good, {}, "A page.\nMAIN: other")["stop"] and fake(good, {}, "Text.\n**MAIN:** waiting")["stop"]
+
+
+def broken(*a, **k):
+    raise RuntimeError("used up")
+
+
+llm.see = broken
+try:
+    watch.review(Path("x"), words, 40, {"name": "Lacy", "title": "", "game_name": ""}, lambda *_: None)
+    raise SystemExit("must stop when no AI can see")
+except watch.NoAI:
+    pass
 
 with tempfile.TemporaryDirectory() as t:
     f = captions.empty_ass(Path(t) / "a.ass", 1440, 2560)

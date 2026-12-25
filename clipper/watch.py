@@ -1,9 +1,11 @@
 """The bot watches a streamer clip before it edits it: frames plus the words that were said.
 
-One AI call says what happens, where the Short should start and end, how good it is, and writes
-titles and a short line for the opening. A second call plays a strict viewer: it throws out every
-title that is not true or that a stranger would not understand. A clip nobody can explain in one
-sentence is skipped, because it always ended up with a title like "But Let Me".
+1. A model that can see says what the frames show.
+2. A writer says what happens, where the Short should start and end, how good it is, and writes
+   titles and a short line for the opening.
+3. A strict viewer throws out every title that is not true or that a stranger would not understand.
+A clip nobody can explain in one sentence is skipped, because it always ended up with a title like
+"But Let Me". When the free AI is used up we stop: no Short goes out with a guessed title.
 """
 import json
 import re
@@ -15,8 +17,25 @@ import numpy as np
 from . import llm
 from .moments import _lines, clean_hook
 
-MIN_SCORE = 4        # out of 10
+MIN_SCORE = 5        # out of 10, for the clip
+MIN_TITLE = 7        # out of 10, for the title
 LO, HI = 15.0, 35.0  # Shorts under 35 s get about twice the daily views of longer ones
+
+
+
+class NoAI(RuntimeError):
+    """No AI can look at clips right now. Try again in the next run."""
+
+
+LOOK = """These are {n} frames from one Twitch clip of {name} ({game}), in order, each with its time in seconds.
+Say in 3 to 5 short plain sentences what is really visible and what changes from frame to frame: who is on
+screen, where they are, what they do, what happens in the game. Name people or places only if text on the
+screen names them. Mention big text on the screen if it matters.
+Then a last line, exactly one of:
+MAIN: streamer (a camera shot of the streamer or of people around them)
+MAIN: game (somebody playing a game)
+MAIN: other (the streamer is watching another person's video, stream, show or web page)
+MAIN: waiting (a waiting, starting soon or break screen)"""
 
 SYSTEM = ("You edit streamer clips for YouTube Shorts watched by people who have never seen this streamer. "
           "You only state what the pictures and the words clearly show. Answer with JSON only.")
@@ -25,7 +44,7 @@ ASK = """Streamer: {name}
 Game or category: {game}
 Name a viewer gave this clip on Twitch (often a joke or useless): {title!r}
 Clip length: {dur:.0f} seconds
-{pics}
+What the frames show: {looks}
 What was said, as [start seconds] text. It comes from speech recognition, so words can be wrong and
 several people can be talking:
 {lines}
@@ -57,12 +76,14 @@ Bad titles (nobody knows what they mean):
 
 6. "others": true if the main thing in this clip is somebody else's work: the streamer watches another
    person's video, stream, show or trailer, or a known song is sung or played. Playing a game is not.
+7. "sensitive": true if the clip is about suicide or wanting to die, sex or body parts, somebody's
+   sexuality, race or religion, a real tragedy, or makes fun of a child.
 
-JSON: {{"what": "...", "others": false, "score": 1-10, "start": seconds, "end": seconds, "hook": "...", "titles": ["..."]}}"""
+JSON: {{"what": "...", "others": false, "sensitive": false, "score": 1-10, "start": seconds, "end": seconds, "hook": "...", "titles": ["..."]}}"""
 
 CHECK = """Streamer: {name}
 Game or category: {game}
-{pics}
+What the frames show: {looks}
 What was said (speech recognition, can be wrong):
 {lines}
 {second}
@@ -74,9 +95,12 @@ Be strict. For each title: is every part of it clearly shown or said in the clip
 never seen this streamer understand it right away?
 "best": the number of the title that is true, clear and most makes you want to watch. 0 if none is both true
 and clear.
+"rating": 1 to 10 for that title. 9: true, and you want to see it. 7: true and clear. 5 or less: a stranger
+asks "what does that mean?", it uses stream slang or an unknown name as if everybody knows it, it is bad
+English, or it says something the clip does not show.
 "hook_ok": true only if the opening line is true and makes sense.
 
-JSON: {{"best": 0, "hook_ok": true, "reason": "one sentence"}}"""
+JSON: {{"best": 0, "rating": 1-10, "hook_ok": true, "reason": "one sentence"}}"""
 
 
 def frames_sheet(src: Path, n: int = 6, width: int = 512) -> bytes | None:
@@ -130,26 +154,38 @@ def window(start: float, end: float, words: list[dict], duration: float) -> tupl
     return (round(a, 2), round(b, 2)) if b - a >= lo - 0.6 else None
 
 
-def review(src: Path, words: list[dict], duration: float, clip: dict, log=print) -> dict | None:
+def review(src: Path, words: list[dict], duration: float, clip: dict, log=print) -> dict:
     """{"what", "score", "titles" (checked, best first, can be empty), "hook", "start", "end"}.
-    None when no AI answered: the caller then works the old way."""
+    "stop" says why the clip may never be posted. Raises NoAI when the free AI is used up."""
     from .metadata import finish, problems, short_game
 
     name = clip["name"]
     image = frames_sheet(src)
+    if not image:
+        return {"what": "no readable picture", "score": 0, "stop": "", "titles": [], "hook": "", "start": None, "end": None}
+    game = short_game(clip.get("game_name") or "") or "unknown"
+    try:
+        looks = llm.see(LOOK.format(n=6, name=name, game=game), image)[:1500]
+    except Exception as e:
+        raise NoAI(f"no AI can look at clips now: {str(e)[:600]}")
+    log(f"AI sees: {' '.join(looks.split())}")
     lines = "\n".join(f"[{t:.1f}] {s}" for t, s in _lines(words)) or "(nobody talks)"
     heard = llm.hear(src, log) if words else ""
-    base = {"name": name, "game": short_game(clip.get("game_name") or "") or "unknown", "lines": lines,
+    base = {"name": name, "game": game, "lines": lines, "looks": looks,
             "second": f"A second, better speech recognition heard: {heard!r}\n" if heard else ""}
-    pics = "The picture shows frames of the clip in order, each with its time in seconds.\n"
 
     def ask(prompt: str, **kw) -> dict:
-        if image:
+        text = prompt.format(**base, **kw)
+        for last in (False, True):
             try:
-                return _json(llm.see(prompt.format(**base, **kw, pics=pics), image, SYSTEM))
+                answer = llm.complete(text, SYSTEM, max_tokens=900)
             except Exception as e:
-                log(f"AI could not look at the clip, words only: {str(e)[:160]}")
-        return _json(llm.complete(prompt.format(**base, **kw, pics=""), SYSTEM, max_tokens=900))
+                raise NoAI(f"no AI writer now: {str(e)[:300]}")
+            try:
+                return _json(answer)
+            except ValueError:
+                if last:
+                    raise
 
     try:
         d = ask(ASK, title=clip.get("title", ""), dur=duration, lo=int(LO), hi=int(HI))
@@ -162,21 +198,29 @@ def review(src: Path, words: list[dict], duration: float, clip: dict, log=print)
             if not bad:
                 titles.append(t)
         hook = clean_hook(str(d.get("hook", "")))
-        out = {"what": str(d.get("what", ""))[:300], "score": score, "others": d.get("others") is True, "titles": [], "hook": "", "start": None, "end": None}
+        out = {"what": str(d.get("what", ""))[:300], "score": score, "stop": "", "titles": [], "hook": "", "start": None, "end": None}
         try:
             out["start"], out["end"] = window(float(d["start"]), float(d["end"]), words, duration) or (None, None)
         except (KeyError, TypeError, ValueError):
             pass
-        if titles and score >= MIN_SCORE and not out["others"]:
+        if d.get("sensitive") is True:
+            out["stop"] = "sensitive topic"
+        elif re.search(r"MAIN:\W*waiting", looks, re.I):
+            out["stop"] = "waiting screen"
+        elif d.get("others") is True or re.search(r"MAIN:\W*other", looks, re.I):
+            out["stop"] = "somebody else's video or song"
+        if titles and score >= MIN_SCORE and not out["stop"]:
             c = ask(CHECK, titles="\n".join(f"{i}. {t}" for i, t in enumerate(titles, 1)), hook=hook)
             best = int(c.get("best") or 0)
-            log(f"title check: {best} of {len(titles)}, hook ok {c.get('hook_ok')}: {str(c.get('reason', ''))[:160]}")
-            if 1 <= best <= len(titles):
+            rating = float(c.get("rating") or 0)
+            log(f"title check: {best} of {len(titles)}, {rating:g}/10, hook ok {c.get('hook_ok')}: {str(c.get('reason', ''))[:160]}")
+            if 1 <= best <= len(titles) and rating >= MIN_TITLE:
                 out["titles"] = [titles[best - 1]]
             if c.get("hook_ok") is True:
                 out["hook"] = hook
         log(f"AI watched it, {score}/10, {out['start']} to {out['end']}: {out['what']}")
         return out
-    except Exception as e:
-        log(f"AI review failed: {str(e)[:200]}")
-        return None
+    except NoAI:
+        raise
+    except Exception as e:  # an answer nobody can read: this clip gets another chance in the next run
+        raise RuntimeError(f"AI review failed: {str(e)[:200]}")

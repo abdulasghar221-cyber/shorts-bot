@@ -44,6 +44,7 @@ def _moment_seen(clip: dict, state: dict) -> bool:
 # one produce function per lane type. Each returns (short_path, meta, synthetic, clip or None, info) or None.
 def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
     from clipper.download import download_clip
+    from clipper.watch import NoAI
 
     cap = lane_cfg.get("daily_cap")
     if cap and not ctx["dry_run"] and sum(
@@ -115,6 +116,11 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
             meta = make_metadata(clip, cfg["tags"], info["transcript"], info["peak_line"],
                                  titles=info.get("titles"))
             return info["path"], meta, False, clip, info
+        except NoAI as e:
+            # never a Short with a guessed title: every clip stays for the next run
+            print(f"[{lane_name}] stopping this lane for now, {e}")
+            queue.clear()
+            return None
         except SkipClip as e:
             print(f"[{lane_name}] skipped {clip['id']} for good: {e}")
             st.mark_seen(state, clip["id"])  # never look at it again
