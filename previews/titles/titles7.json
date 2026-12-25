@@ -1,0 +1,84 @@
+[
+ {
+  "yt": "ScRP2g2vXOc",
+  "old": "cloudey Reacts To \"My Clove?\" And Goes Journey Short 😂",
+  "twitch": "Cloud、Meiyのサンタコスに脳を焼かれ思考停止する。(s0mにも見られていた模様)",
+  "skip": "somebody else's video or song: Cloudey’s Valorant game is interrupted by a blonde streamer in a Santa costume, leading to confused reactions and a sudden bonus round.",
+  "log": [
+   "AI sees: Here are the descriptions of each frame: **5s**: The streamer's game screen shows a first-person perspective of a character's hand holding a gun, with a staircase and brown wall in the background. The streamer's face is visible in the top-left corner. **15s**: The game screen still shows the character's hand holding a gun, but now a blonde woman appears on screen, likely another streamer. **25s**: The game screen shows the same scene as 5s, with the text \"That might be\" appearing on screen. **35s**: The game screen now shows a desert landscape with a large rock formation, and the character's hand is no longer visible. **45s**: The blonde woman is now the main focus, sitting in front of a computer screen with a game chat visible. **55s**: The blonde woman is still on screen, and a \"Bonus Round\" text appears on the game screen, with the streamer's face visible in a small window. The last line for each frame is: MAIN: game (5s, 15s, 25s, 35s) MAIN: game (45s, 55s) However, given the format requirement, here is a single classification for the set of frames: MAIN: game",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea 'cloudey reacts to Santa costume overload 😭'",
+   "title idea \"cloudey gets confused by blonde streamer's outfit 😭\"",
+   "title idea 'cloudey watches a surprise Santa cosplay in Valorant 😭'",
+   "title idea 'cloudey faces a chaotic bonus round with a guest 😭'",
+   "title idea \"cloudey's game interrupted by desert bonus round 😭\"",
+   "title idea \"cloudey watches a blonde's computer chat 😭\"",
+   "AI watched it, 6/10, 12.17 to 35.21: Cloudey’s Valorant game is interrupted by a blonde streamer in a Santa costume, leading to confused reactions and a sudden bonus round.",
+   "bot: LLM model: @cf/meta/llama-4-scout-17b-16e-instruct",
+   "bot: LLM model: @cf/openai/gpt-oss-120b"
+  ]
+ },
+ {
+  "yt": "8zw4rJwgQSg",
+  "old": "RealKatieB Reacts to Hourglass Clip 😂",
+  "twitch": "HOURGLASS😍",
+  "new": "RealKatieB mixes batter in Santa costume 👀",
+  "hook": "Is It Good From the Back?",
+  "score": 6,
+  "what": "RealKatieB, dressed as Santa, mixes batter in a kitchen while reacting to a viewer's 'Hourglass' comment and making odd jokes.",
+  "from": 1.9166666666666667,
+  "len": 24.5,
+  "layout": "center",
+  "sec": 173,
+  "log": [
+   "AI sees: Here are the descriptions of each frame: **2s**: RealKatieB, wearing a Santa suit, is in a kitchen, holding a black object. She is standing near a counter with a bag and a bowl on it. The kitchen has green cabinets and a stainless steel refrigerator. **7s**: RealKatieB is still in the kitchen, now facing away from the camera, and appears to be putting something in a cabinet. **12s**: RealKatieB is standing in the same kitchen, now facing the camera, and holding a yellow object. **17s**: RealKatieB is leaning over the counter, looking into a bowl. **22s**: RealKatieB is standing up straight, still in the kitchen, and appears to be holding a cup. **27s**: RealKatieB is pouring a yellow liquid from a measuring cup into a bowl on the counter. MAIN: streamer",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea 'RealKatieB mixes batter in Santa costume 👀'",
+   "title idea 'RealKatieB asks weird kitchen question 👀'",
+   "title idea \"RealKatieB reacts to 'Hourglass' comment while baking 👀\"",
+   "title idea 'RealKatieB shows off Santa BBL joke in kitchen 😂'",
+   "title idea 'RealKatieB pours yellow batter and laughs 😂'",
+   "title idea 'RealKatieB cooks and confuses viewers with odd jokes 😂'",
+   "title check: 1 of 6, 7/10, curious 6, safe True, hook ok True: Title 1 accurately shows the streamer in a Santa suit mixing batter, a clear and eye‑catching visual that a new viewer can instantly understand.",
+   "AI on other people's videos: NO, there is no recorded video, stream or show made by somebody else visible.",
+   "AI watched it, 6/10, 1.92 to 30.02: RealKatieB, dressed as Santa, mixes batter in a kitchen while reacting to a viewer's 'Hourglass' comment and making odd jokes."
+  ]
+ },
+ {
+  "yt": "NQJbPiQ1020",
+  "old": "DrDonutttttt Tries PVP With Eyes Closed 😂",
+  "twitch": "PvP with my eyes closed",
+  "skip": "streamer is watching somebody's TikTok or Reel",
+  "log": []
+ },
+ {
+  "yt": "aMkMK10w3LA",
+  "old": "Chatterbox Reacts As Kai Sneezes On Him 😂",
+  "twitch": "what did he just say?",
+  "error": "NoAI('no good AI writer now: Groq: every model is used up for today; Cloudflare: @cf/openai/gpt-oss-120b: HTTP 429 {\"errors\":[{\"message\":\"AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare\\'s Workers Paid plan if you ; @cf/meta/llama-3.3-70b-instruct-fp8-fast: HTTP 429 {\"errors\":[{\"message\":\"AiError: AiError: you have use')",
+  "log": [
+   "AI sees: Here are the descriptions of each frame: **5s**: A clown and two people in red and white outfits are in a diner. The clown has their back to the camera. The two people are talking. **15s**: The scene is the same as 5s. **25s**: A person in a red and white outfit is standing in the diner, with a counter and tables behind them. **35s**: The clown and one of the people in red and white outfits are standing in the diner, facing each other. **45s**: A person in a red and white outfit is standing in the diner, with a counter and a road visible through a window behind them. **55s**: The clown, a shirtless person, and a person in a red and white outfit are standing in the diner. The last line for each frame is: **5s**: MAIN: game **15s**: MAIN: game **25s**: MAIN: game **35s**: MAIN: game **45s**: MAIN: game **55s**: MAIN: game",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea 'Chatterbox discovers a talking clown in GTA diner 😭'",
+   "title idea 'Chatterbox gets confused by garbled GTA dialogue 😭'",
+   "title idea 'Chatterbox hears nonsense from a diner NPC 😭'",
+   "title idea 'Chatterbox watches a clown cause chaos in GTA 😭' rejected (says nothing)",
+   "title idea 'Chatterbox hears weird rant inside GTA restaurant 😭'",
+   "title idea 'Chatterbox encounters absurd chatter at the diner 😭'"
+  ]
+ },
+ {
+  "yt": "4rZyL_arsEQ",
+  "old": "PatStaresAt Reacts To No On Open Highway 😳",
+  "twitch": "Crazy Talk claims another victim",
+  "error": "NoAI('no AI can look at clips now: Groq: every model is used up for today; Cloudflare: @cf/meta/llama-4-scout-17b-16e-instruct: HTTP 429 {\"errors\":[{\"message\":\"AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare\\'s Workers Paid plan if you ; @cf/mistralai/mistral-small-3.1-24b-instruct: HTTP 429 {\"errors\":[{\"message\":\"AiError: A')",
+  "log": []
+ },
+ {
+  "yt": "EC6sk3jnpLQ",
+  "old": "Nexzou Asks Chat \"Am I a Better Driver?\" 😱",
+  "twitch": "i am a really good driver",
+  "error": "NoAI('no AI can look at clips now: Groq: every model is used up for today; Cloudflare: every model is used up for today')",
+  "log": []
+ }
+]
