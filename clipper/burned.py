@@ -37,6 +37,41 @@ def is_page(stay: set) -> bool:
     return len(stay & PAGE_ONLY) >= 2 and len(stay) >= 4
 
 
+def phone_video(frame) -> bool:
+    """A tall 9:16 video on a black screen: somebody's TikTok, Reel or Short open in a player."""
+    g = cv2.cvtColor(cv2.resize(frame, (320, 180)), cv2.COLOR_BGR2GRAY)
+    dark = (g < 18).mean(axis=0)       # per column, the part that is black
+    empty = dark > 0.45                # the sides: black, maybe with a webcam or chat on top
+    x = 0
+    while x < 320:
+        if empty[x]:
+            x += 1
+            continue
+        end = x
+        while end < 320 and not empty[end]:
+            end += 1
+        # 9:16 at full height is 101 of these 320 columns
+        if 88 <= end - x <= 114 and dark[x + 2:end - 2].mean() < 0.12:
+            left, right = dark[max(0, x - 12):max(0, x - 2)], dark[end + 2:end + 12]
+            sides = [s.mean() > 0.55 for s in (left, right) if len(s) >= 5]
+            if sides and all(sides) and empty.mean() > 0.4:
+                return True
+        x = end
+    return False
+
+
+def watching_phone_video(src: Path, n: int = 5) -> bool:
+    cap = cv2.VideoCapture(str(src))
+    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or 0
+    hits = 0
+    for i in range(n):
+        cap.set(cv2.CAP_PROP_POS_FRAMES, int(total * (i + 0.5) / n))
+        ok, f = cap.read()
+        hits += bool(ok and phone_video(f))
+    cap.release()
+    return hits >= 3
+
+
 def watching_page(src: Path, n: int = 4) -> set | None:
     """The page words when the streamer has somebody else's stream or video open, else None.
     Checked on 60 clips (23 Dec 2026): found all 3 bad ones and none of the good ones."""

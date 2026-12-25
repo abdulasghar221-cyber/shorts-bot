@@ -19,6 +19,7 @@ from .moments import _lines, clean_hook
 
 MIN_SCORE = 5        # out of 10, for the clip
 MIN_TITLE = 7        # out of 10, for the title
+MIN_CURIOUS = 6      # out of 10, does a stranger want to see it
 LO, HI = 17.0, 35.0  # Shorts under 35 s get about twice the daily views of longer ones
 
 
@@ -39,6 +40,7 @@ MAIN: waiting (a waiting, starting soon or break screen)"""
 
 OTHERS = """These are {n} frames from one Twitch clip of {name}. Is a recorded video, stream or show made by
 somebody else visible: a TikTok, YouTube or Instagram video or player, a clip with its own burned in caption,
+a TikTok logo or @name on the picture,
 or another person's camera shown bigger than the streamer's own small camera? Another person sitting next to
 the streamer, a call with friends, and a game the streamer plays are not that.
 Answer YES or NO first, then one short sentence."""
@@ -85,7 +87,7 @@ Bad titles (nobody knows what they mean):
    person's video, stream, show or trailer, or a known song is sung or played, also inside a
    music quiz or karaoke game. Not when they play any other game (browser games too), read chat, talk about something, or are outside with other people.
 7. "sensitive": true if the clip is about suicide or wanting to die, sex or body parts, somebody's
-   sexuality, race or religion, a real tragedy, or makes fun of a child.
+   sexuality, an insult about a race, country or religion, a real tragedy, or makes fun of a child.
 
 JSON: {{"what": "...", "others": false, "sensitive": false, "score": 1-10, "start": seconds, "end": seconds, "hook": "...", "titles": ["..."]}}"""
 
@@ -109,9 +111,14 @@ surprising, funny or tense.
 In Raid"), it reads like two titles glued together, a stranger
 asks "what does that mean?", it uses stream slang or an unknown name as if everybody knows it, it is bad
 English, or it says something the clip does not show.
+"curious": 1 to 10, how much a stranger who scrolls past wants to know what happens after reading that title.
+8: something surprising, funny or risky happens. 6: a clear little story. 4 or less: an ordinary thing
+("Pours Milk Into A Bowl", "Rushes Through A Cave"), nobody stops for that.
+"safe": false if that title or opening line repeats or hints at an insult about a race, country, religion or
+sexuality, sex, or suicide.
 "hook_ok": true only if the opening line is true and makes sense.
 
-JSON: {{"best": 0, "rating": 1-10, "hook_ok": true, "reason": "one sentence"}}"""
+JSON: {{"best": 0, "rating": 1-10, "curious": 1-10, "safe": true, "hook_ok": true, "reason": "one sentence"}}"""
 
 
 RETRY = """Streamer: {name}
@@ -140,7 +147,7 @@ def empty_title(title: str) -> list[str]:
     return []
 
 
-def frames_sheet(src: Path, n: int = 6, width: int = 512) -> bytes | None:
+def frames_sheet(src: Path, n: int = 6, width: int = 512, per_row: int = 2) -> bytes | None:
     """n frames spread over the clip on one picture, each with its time in seconds."""
     cap = cv2.VideoCapture(str(src))
     total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or 0
@@ -159,9 +166,9 @@ def frames_sheet(src: Path, n: int = 6, width: int = 512) -> bytes | None:
     cap.release()
     if len(tiles) < 2:
         return None
-    if len(tiles) % 2:
+    while len(tiles) % per_row:
         tiles.append(np.zeros_like(tiles[0]))
-    sheet = np.vstack([np.hstack(tiles[i:i + 2]) for i in range(0, len(tiles), 2)])
+    sheet = np.vstack([np.hstack(tiles[i:i + per_row]) for i in range(0, len(tiles), per_row)])
     ok, buf = cv2.imencode(".jpg", sheet, [cv2.IMWRITE_JPEG_QUALITY, 80])
     return buf.tobytes() if ok else None
 
@@ -262,15 +269,19 @@ def review(src: Path, words: list[dict], duration: float, clip: dict, log=print)
             c = ask(CHECK, titles="\n".join(f"{i}. {t}" for i, t in enumerate(titles, 1)), hook=hook)
             best = int(c.get("best") or 0)
             rating = float(c.get("rating") or 0)
-            log(f"title check: {best} of {len(titles)}, {rating:g}/10, hook ok {c.get('hook_ok')}: {str(c.get('reason', ''))[:160]}")
-            if 1 <= best <= len(titles) and rating >= MIN_TITLE:
+            curious = float(c.get("curious") or 0)
+            log(f"title check: {best} of {len(titles)}, {rating:g}/10, curious {curious:g}, safe {c.get('safe')}, hook ok {c.get('hook_ok')}: {str(c.get('reason', ''))[:160]}")
+            if c.get("safe") is not True and best:
+                out["stop"] = "sensitive topic"
+                break
+            if 1 <= best <= len(titles) and rating >= MIN_TITLE and curious >= MIN_CURIOUS:
                 out["titles"] = [titles[best - 1]]
             why = str(c.get("reason", ""))[:300]
             if c.get("hook_ok") is True:
                 out["hook"] = hook
         if out["titles"]:  # one careful look only for this: posting somebody else's video gets a strike
             try:
-                said = " ".join(llm.see(OTHERS.format(n=6, name=name), image).split())
+                said = " ".join(llm.see(OTHERS.format(n=2, name=name), frames_sheet(src, 2, 960, 1) or image).split())
             except Exception as e:
                 raise NoAI(f"no AI can look at clips now: {str(e)[:600]}")
             log(f"AI on other people's videos: {said[:200]}")

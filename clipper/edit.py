@@ -123,6 +123,8 @@ def render_short(
     if clip and not exact and not pick and layout != "podcast":
         # the AI watches the clip first: what happens, where to start, is it any good, a true title
         from . import watch
+        if burned_mod.watching_phone_video(src):  # before the AI, whose free answers are limited
+            raise SkipClip("streamer is watching somebody's TikTok or Reel")
         seen = watch.review(src, words, info["duration"], clip, log)
         if seen["stop"]:
             raise SkipClip(f"{seen['stop']}: {seen['what']}")

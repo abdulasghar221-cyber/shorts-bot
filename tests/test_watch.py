@@ -22,7 +22,7 @@ assert watch.window(5, 20, [], 40) is None and watch.window(20, 5, words, 40) is
 good = {"what": "He is accused of stealing.", "others": False, "score": 8, "start": 6, "end": 24, "hook": "Did He Steal It",
         "titles": ["Lacy Gets Accused Of Stealing On Stream", "Someone Gets Accused Of Stealing", "Lacy: um"]}
 strong = llm.strong
-watch.frames_sheet = lambda src: b"jpg"
+watch.frames_sheet = lambda src, *a: b"jpg"
 
 
 def fake(first, *rest, other="NO. Only a desk.", looks="He sits at a desk.\nMAIN: streamer"):
@@ -33,22 +33,27 @@ def fake(first, *rest, other="NO. Only a desk.", looks="He sits at a desk.\nMAIN
     return watch.review(Path("none.mp4"), words, 40, {"name": "Lacy", "title": "{x}", "game_name": ""}, lambda *_: None)
 
 
-r = fake(good, {"best": 1, "rating": 8, "hook_ok": True})
+r = fake(good, {"best": 1, "rating": 8, "curious": 7, "safe": True, "hook_ok": True})
 assert r["titles"][0].startswith("Lacy Gets Accused") and r["hook"] == "Did He Steal It" and r["start"] == 5.88 and not r["stop"]
-poor, none = {"best": 1, "rating": 5, "hook_ok": True, "reason": "slang"}, {"titles": []}
+poor, none = {"best": 1, "rating": 5, "curious": 7, "safe": True, "hook_ok": True, "reason": "slang"}, {"titles": []}
 assert fake(good, poor, none)["titles"] == [], "true but nobody understands it"
-r = fake(good, poor, {"titles": ["Lacy Is Blamed For A Missing Car"]}, {"best": 1, "rating": 8, "hook_ok": True})
+r = fake(good, poor, {"titles": ["Lacy Is Blamed For A Missing Car"]}, {"best": 1, "rating": 8, "curious": 7, "safe": True, "hook_ok": True})
 assert r["titles"][0].startswith("Lacy Is Blamed"), "a second try after a no"
-r = fake(good, {"best": 0, "rating": 9, "hook_ok": False}, none)
+r = fake(good, {"best": 0, "rating": 9, "curious": 7, "safe": True, "hook_ok": False}, none)
 assert r["titles"] == [] and r["hook"] == ""
 assert fake({**good, "others": True}, {})["stop"] and fake({**good, "sensitive": True}, {})["stop"]
 assert fake(good, looks="Text.\n**MAIN:** waiting")["stop"]
 
 
-ok = {"best": 1, "rating": 8, "hook_ok": True}
+ok = {"best": 1, "rating": 8, "curious": 7, "safe": True, "hook_ok": True}
 assert fake(good, ok, other="YES, a TikTok video.")["stop"] and fake(good, ok, other="Not sure")["stop"]
 assert not fake(good, ok, other="**NO**. Only a game.")["stop"]
 assert watch.empty_title("Pikabooirl Unleashes Chaos in Raid")
+
+
+assert fake(good, {**ok, "safe": False})["stop"], "an insult never goes in a title"
+dull = {**ok, "curious": 4, "reason": "ordinary"}
+assert fake(good, dull, {"titles": []})["titles"] == [], "true and boring is not enough"
 
 
 def broken(*a, **k):
@@ -100,4 +105,23 @@ try:
     raise SystemExit("must fail")
 except RuntimeError:
     assert asked == ["openai/gpt-oss-120b", "llama-3.3-70b-versatile"], asked
+# a TikTok on a black screen, and pictures that only look a bit like it
+import numpy as np
+from clipper import burned
+
+rng = np.random.default_rng(1)
+busy = lambda h, w: rng.integers(60, 220, (h, w, 3), dtype=np.uint8)
+tik = np.zeros((1080, 1920, 3), np.uint8)
+tik[:, 80:688] = busy(1080, 608)
+tik[:270, 1300:1780] = busy(270, 480)
+assert burned.phone_video(tik)
+mid = np.zeros_like(tik)
+mid[:, 656:1264] = busy(1080, 608)
+assert burned.phone_video(mid)
+wide = np.zeros_like(tik)
+wide[:, 200:1500] = busy(1080, 1300)
+cam = np.zeros_like(tik)  # dark game with a webcam in the corner
+cam[:270, :480] = busy(270, 480)
+for x in (busy(1080, 1920), wide, cam, np.zeros_like(tik)):
+    assert not burned.phone_video(x)
 print("watch OK")
