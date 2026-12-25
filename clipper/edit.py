@@ -78,6 +78,7 @@ def render_short(
     pick: dict | None = None,
     exact: dict | None = None,
     game: str = "",
+    clip: dict | None = None,
 ) -> dict:
     """Render the Short. Raises SkipClip if the clip should never be posted.
     Returns facts about the edit (used for titles and the preview report).
@@ -118,6 +119,22 @@ def render_short(
             raise SkipClip(f"streamer barely talks ({len(words)} words in {info['duration']:.0f}s), "
                            "likely watching a video or music")
 
+    seen = None
+    if clip and not exact and not pick and layout != "podcast":
+        # the AI watches the clip first: what happens, where to start, is it any good, a true title
+        from . import watch
+        if burned_mod.watching_phone_video(src):  # before the AI, whose free answers are limited
+            raise SkipClip("streamer is watching somebody's TikTok or Reel")
+        seen = watch.review(src, words, info["duration"], clip, log)
+        if seen["stop"]:
+            raise SkipClip(f"{seen['stop']}: {seen['what']}")
+        if seen["score"] < watch.MIN_SCORE:
+            raise SkipClip(f"weak clip, {seen['score']}/10: {seen['what']}")
+        if not seen["titles"]:
+            raise SkipClip(f"no title that is true and clear: {seen['what']}")
+        if seen["start"] is not None:
+            pick = {"start": seen["start"], "end": seen["end"], "score": seen["score"], "hook": ""}
+
     ai = {"hook": exact.get("hook", "")} if exact else pick  # already chosen (campaign episodes are scanned whole), times relative to src
     if ai is None and layout == "podcast" and words:
         # AI reads the transcript and picks the moment and hook (open source clipper idea)
@@ -134,6 +151,8 @@ def render_short(
         sub_words = [{**w, "s": w["s"] - a, "e": w["e"] - a} for w in words if a <= w["s"] and w["e"] <= b + 0.3]
         plan = analyze.plan_cut(b - a, sub_env, sub_words, min_len=min_seconds, max_len=max_seconds,
                                 long_target=max_seconds)
+        if seen and analyze.kept_length(plan["segments"]) < min_seconds + 0.5 <= b - a:
+            plan["segments"] = [(0.0, b - a)]  # cutting the pauses would make it too short: keep them
         plan = {"segments": [(x + a, y + a) for x, y in plan["segments"]],
                 "peak": plan["peak"] + a if plan["peak"] is not None else None}
     elif env is not None:
@@ -213,6 +232,10 @@ def render_short(
                     captions.add_label(ass, label, width, int(lay["label_y"]))
                 else:
                     captions.add_label(ass, label, width, int(lay["hook_y"]), big=True)
+        if seen and seen["hook"]:
+            # a line for strangers in the first seconds, also on clips without our captions
+            ass = ass or captions.empty_ass(tdir / "caps.ass", width, height)
+            captions.add_opening(ass, seen["hook"], width, int(height * lay["open_y"]))
         sel = analyze.select_expr(frames)
         graph = (
             f"[0:v]fps={fps:g}:start_time=0,select='{sel}',settb=1/{fps:g},setpts=N[base];"
@@ -262,9 +285,11 @@ def render_short(
         "duration": round(final, 1),
         "layout": lay["mode"],
         "burned_captions": bool(burned),
-        "captioned": bool(ass),
+        "captioned": bool(out_words and not burned and ass),
         "punch_ins": punches,
-        "hook": (ai or {}).get("hook", ""),
+        "hook": seen["hook"] if seen else (ai or {}).get("hook", ""),
+        "titles": seen["titles"] if seen else [],
+        "what": seen["what"] if seen else "",
         "ai_score": (ai or {}).get("score"),
         "segments": segs,
         "peak_line": _peak_line(out_words, analyze.map_time(plan["peak"], segs) if plan["peak"] else None),

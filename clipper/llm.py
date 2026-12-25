@@ -6,7 +6,11 @@ Order (first key that is set wins, each falls through to the next on error):
   ANTHROPIC_API_KEY Claude (paid, optional)
   Pollinations      keyless, often down (last resort)
 """
+import base64
 import os
+import re
+import subprocess
+import time
 
 import requests
 
@@ -19,28 +23,42 @@ OPENAI_COMPAT = [
      ["gemini-flash-latest", "gemini-2.5-flash", "flash"], "GEMINI_MODEL"),
 ]
 SKIP = ("whisper", "guard", "tts", "embed", "vision", "image", "audio", "compound", "lite")
-_picked: dict = {}
+# models that can look at pictures, best first
+SEES = {"GROQ_API_KEY": ["qwen3.8", "llama-4", "-vl", "vision"],
+        "GEMINI_API_KEY": ["gemini-flash-latest", "gemini-2.5-flash", "flash"]}
+CF_SEES = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct"]
+# the only models that may write a title: smaller ones called "Unleashes Chaos in Raid" a 9 out of 10
+STRONG = {"GROQ_API_KEY": ["gpt-oss-120b", "llama-4-maverick", "llama-3.3-70b"],
+          "GEMINI_API_KEY": ["gemini-flash-latest", "gemini-2.5-flash"]}
+CF_STRONG = ["@cf/openai/gpt-oss-120b", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"]
+_listed: dict = {}
+_spent: set = set()  # models whose free limit for today is used up (each model has its own)
 
 
-def _pick_model(base: str, key: str, prefs: list) -> str:
-    """Providers retire model names often, so ask which ones exist and take the best match."""
-    if base in _picked:
-        return _picked[base]
-    r = requests.get(f"{base}/models", headers={"Authorization": f"Bearer {key}"}, timeout=30)
-    r.raise_for_status()
-    ids = [m["id"].removeprefix("models/") for m in r.json().get("data", [])]
-    usable = [i for i in ids if not any(x in i.lower() for x in SKIP)]
+_used: set = set()
+
+
+class Spent(RuntimeError):
+    """This model's free limit is used up for now."""
+
+
+def _models(base: str, key: str, prefs: list, sees: bool = False, strict: bool = False) -> list[str]:
+    """Providers retire model names often, so ask which ones exist. Best match first, then the next
+    best ones: every model has its own free limit, so one being used up does not stop us."""
+    if base not in _listed:
+        r = requests.get(f"{base}/models", headers={"Authorization": f"Bearer {key}"}, timeout=30)
+        r.raise_for_status()
+        _listed[base] = [m["id"].removeprefix("models/") for m in r.json().get("data", [])]
+    skip = [x for x in SKIP if not (sees and x == "vision")]
+    usable = [i for i in _listed[base] if not any(x in i.lower() for x in skip)]
+    found = []
     for pref in prefs:
-        hit = next((i for i in usable if pref in i.lower()), None)
-        if hit:
-            break
-    else:
-        hit = usable[0] if usable else None
-    if not hit:
-        raise RuntimeError("no usable chat model listed")
-    print(f"LLM model: {hit}")
-    _picked[base] = hit
-    return hit
+        found += [i for i in usable if pref in i.lower() and i not in found][:1]
+    if not found and not sees and not strict:
+        found = usable[:1]
+    if not found:
+        raise RuntimeError("no usable model listed")
+    return [m for m in found if (base, m) not in _spent][:4]
 
 
 def _messages(prompt: str, system: str) -> list:
@@ -49,9 +67,22 @@ def _messages(prompt: str, system: str) -> list:
 
 
 def _openai_compat(base: str, key: str, model: str, prompt: str, system: str, max_tokens: int) -> str:
-    r = requests.post(f"{base}/chat/completions", headers={"Authorization": f"Bearer {key}"}, timeout=120,
-                      json={"model": model, "messages": _messages(prompt, system),
-                            "max_tokens": max(max_tokens, 4000)})  # reasoning models spend tokens thinking
+    for wait in (True, True, False):
+        r = requests.post(f"{base}/chat/completions", headers={"Authorization": f"Bearer {key}"}, timeout=120,
+                          json={"model": model, "messages": _messages(prompt, system),
+                                "max_tokens": max(max_tokens, 4000)})  # reasoning models spend tokens thinking
+        if r.status_code != 429 or not wait:
+            break
+        # free tiers count tokens per minute: wait for the next minute, but never for a daily limit
+        try:
+            pause = float(r.headers.get("retry-after") or 20)
+        except ValueError:
+            pause = 20.0
+        if pause > 65:
+            break
+        time.sleep(pause + 1)
+    if r.status_code == 429:
+        raise Spent(f"HTTP 429 {r.text[:160]}")
     if r.status_code >= 400:
         raise RuntimeError(f"HTTP {r.status_code} {r.text[:200]}")
     return r.json()["choices"][0]["message"]["content"]
@@ -65,6 +96,73 @@ def _anthropic(prompt: str, system: str, max_tokens: int) -> str:
     msg = client.messages.create(model=model, max_tokens=max_tokens, system=system or "You are a helpful writer.",
                                  messages=[{"role": "user", "content": prompt}])
     return msg.content[0].text
+
+
+def _first_answer(base: str, key: str, models: list, prompt, system: str, max_tokens: int) -> str:
+    errors = []
+    for model in models:
+        try:
+            out = _openai_compat(base, key, model, prompt, system, max_tokens)
+            out = re.sub(r"(?s)<think>.*?</think>", "", out or "").strip()
+            if out:
+                if model not in _used:
+                    _used.add(model)
+                    print(f"LLM model: {model}")
+                return out
+            errors.append(f"{model}: empty answer")
+        except Spent as e:
+            _spent.add((base, model))
+            errors.append(f"{model}: {e}")
+        except Exception as e:
+            errors.append(f"{model}: {str(e)[:160]}")
+    raise RuntimeError("; ".join(errors) or "every model is used up for today")
+
+
+def _cloudflare() -> tuple[str, str] | None:
+    acct, key = os.environ.get("CF_ACCOUNT_ID"), os.environ.get("CF_API_TOKEN")
+    return (f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/v1", key) if acct and key else None
+
+
+def see(prompt: str, jpeg: bytes, system: str = "") -> str:
+    """Answer about a picture, from the first free model that can look at one. Raises if none can."""
+    data = base64.b64encode(jpeg).decode()
+    parts = [{"type": "text", "text": prompt},
+             {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{data}"}}]
+    errors = []
+    for env, base, _, _ in OPENAI_COMPAT:
+        key = os.environ.get(env)
+        if key:
+            try:
+                return _first_answer(base, key, _models(base, key, SEES[env], sees=True), parts, system, 1200)
+            except Exception as e:
+                errors.append(f"{env.split('_')[0].title()}: {str(e)[:300]}")
+    cf = _cloudflare()
+    if cf:
+        try:
+            return _first_answer(*cf, [m for m in CF_SEES if (cf[0], m) not in _spent], parts, system, 1200)
+        except Exception as e:
+            errors.append(f"Cloudflare: {str(e)[:300]}")
+    raise RuntimeError("; ".join(errors) or "no key for a model that can see")
+
+
+def hear(src, log=print) -> str:
+    """Everything said, from the big Whisper model on Groq's free tier. Only used to understand the
+    clip (captions keep their own timing). "" when it is not available."""
+    key = os.environ.get("GROQ_API_KEY")
+    if not key:
+        return ""
+    try:
+        audio = subprocess.run(["ffmpeg", "-v", "error", "-i", str(src), "-vn", "-ac", "1", "-ar", "16000",
+                                "-b:a", "48k", "-f", "mp3", "-"], capture_output=True, check=True).stdout
+        r = requests.post("https://api.groq.com/openai/v1/audio/transcriptions", timeout=60,
+                          headers={"Authorization": f"Bearer {key}"},
+                          files={"file": ("clip.mp3", audio, "audio/mpeg")},
+                          data={"model": "whisper-large-v3-turbo", "language": "en", "temperature": "0"})
+        r.raise_for_status()
+        return re.sub(r"\s+", " ", r.json().get("text", "")).strip()[:1500]
+    except Exception as e:
+        log(f"Second speech check not available: {str(e)[:120]}")
+        return ""
 
 
 def _pollinations(prompt: str, system: str, max_tokens: int) -> str:
@@ -85,13 +183,33 @@ def available() -> bool:
     return any(os.environ.get(k) for k, *_ in OPENAI_COMPAT) or bool(os.environ.get("ANTHROPIC_API_KEY"))
 
 
+def strong(prompt: str, system: str = "", max_tokens: int = 900) -> str:
+    """Like complete(), but only from the best models. Raises when all of them are used up: no
+    weaker model takes over."""
+    errors = []
+    for env, base, _, _ in OPENAI_COMPAT:
+        key = os.environ.get(env)
+        if key:
+            try:
+                return _first_answer(base, key, _models(base, key, STRONG[env], strict=True), prompt, system, max_tokens)
+            except Exception as e:
+                errors.append(f"{env.split('_')[0].title()}: {str(e)[:300]}")
+    cf = _cloudflare()
+    if cf:
+        try:
+            return _first_answer(*cf, [m for m in CF_STRONG if (cf[0], m) not in _spent], prompt, system, max_tokens)
+        except Exception as e:
+            errors.append(f"Cloudflare: {str(e)[:300]}")
+    raise RuntimeError("; ".join(errors) or "no key for a strong model")
+
+
 def complete(prompt: str, system: str = "", max_tokens: int = 1800) -> str:
     for env, base, prefs, model_env in OPENAI_COMPAT:
         key = os.environ.get(env)
         if key:
             try:
-                model = os.environ.get(model_env) or _pick_model(base, key, prefs)
-                return _openai_compat(base, key, model, prompt, system, max_tokens)
+                models = [os.environ[model_env]] if os.environ.get(model_env) else _models(base, key, prefs)
+                return _first_answer(base, key, models, prompt, system, max_tokens)
             except Exception as e:
                 print(f"{env.split('_')[0].title()} failed, falling back: {e}")
     if os.environ.get("ANTHROPIC_API_KEY"):
@@ -99,4 +217,10 @@ def complete(prompt: str, system: str = "", max_tokens: int = 1800) -> str:
             return _anthropic(prompt, system, max_tokens)
         except Exception as e:
             print(f"Anthropic failed, falling back: {e}")
+    cf = _cloudflare()
+    if cf:
+        try:
+            return _first_answer(*cf, [m for m in CF_SEES if (cf[0], m) not in _spent], prompt, system, max_tokens)
+        except Exception as e:
+            print(f"Cloudflare failed, falling back: {e}")
     return _pollinations(prompt, system, max_tokens)

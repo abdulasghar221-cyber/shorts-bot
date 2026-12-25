@@ -321,11 +321,13 @@ def hashtag_line(specific: list[str], kind: str, limit: int = 8) -> str:
     return " ".join(out[:limit])
 
 
-def make_metadata(clip: dict, base_tags: list[str], transcript: str = "", peak_line: str = "") -> dict:
+def make_metadata(clip: dict, base_tags: list[str], transcript: str = "", peak_line: str = "",
+                  titles: list[str] | None = None) -> dict:
     if clip.get("platform") in ("youtube", "drive"):
         return make_podcast_metadata(clip, base_tags, transcript, peak_line)
     clip = {**clip, "streamer": pretty_name(clip)}
-    title, source = best_title(clip, transcript, peak_line)
+    # titles: already checked against the pictures and the words (clipper/watch.py)
+    title, source = (titles[0], "watched") if titles else best_title(clip, transcript, peak_line)
     name = clip["streamer"]
     kick = clip.get("platform") == "kick"
     tags_line = [HASHTAG.get(name, "#" + re.sub(r"[^A-Za-z0-9]", "", name))]
