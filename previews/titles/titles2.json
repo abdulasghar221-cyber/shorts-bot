@@ -1,0 +1,106 @@
+[
+ {
+  "yt": "aew60PL3Ycg",
+  "old": "Stormfall33 Yells Jynx About Christmas Love In Chat 😱",
+  "twitch": "momo loves christmas",
+  "skip": "nudity on screen (1 hits, e.g. FEMALE_BREAST_EXPOSED 0.36 at 5.33s)",
+  "log": [
+   "AI sees: In every frame, a female streamer wearing a red dress is the main person on screen, sitting in her room decorated for Christmas with a digital background of a fireplace and a gift tree. Initially, she holds a grey and white cat, petting it while talking to her audience. Around the 22-second mark, the cat stands up on her lap and licks her face, causing her to laugh and lean back. By the final frame, she has let the cat out of her lap to sit freely, and she has settled back into a resting posture. Small, unreadable text representing stream info like donation alerts is visible in the top left corner. MAIN: streamer",
+   "title idea 'Stormfall33 Makes Her Cat Talk About Christmas 😭'",
+   "title idea 'Stormfall33 Forces Momo To Stand Up On Stream 😭'",
+   "title idea 'Stormfall33 Asks Her Cat How Much It Loves Christmas 😭'",
+   "title idea 'Stormfall33 Gets Surprised When Her Cat Licks Her Face 😭'",
+   "title idea 'Stormfall33 Tells Her Cat To Show Everyone It Loves Xmas 😭'",
+   "title idea \"Stormfall33's Cat Goes Viral For Christmas Message 😭\"",
+   "title check: 3 of 6, 7/10, hook ok True: Title 3 accurately describes the streamer asking the cat about Christmas, which is clearly heard in the audio, while the other titles contain false claims like ",
+   "AI watched it, 6/10, 6.6 to 30.0: A streamer in a red dress holds a kitten, tells it to stand up and declare its love for Christmas, and the cat licks her face."
+  ]
+ },
+ {
+  "yt": "01xYxqMgezE",
+  "old": "sodapoppin Wuber App 400 Gph 😭",
+  "twitch": "WUBER App 400 GPH",
+  "new": "sodapoppin Explains Fake Porting App On Stream 😭",
+  "hook": "Fake App For WoW Ports",
+  "score": 5,
+  "what": "A streamer plays World of Warcraft while explaining a fake app called WUber for getting warlock client ports, claiming the character earns 400 gold per hour.",
+  "from": 1.6666666666666667,
+  "len": 22.9,
+  "layout": "stack",
+  "sec": 191,
+  "log": [
+   "AI sees: A bearded man is shown in a camera inset while playing World of Warcraft, with his character located in a crowded town plaza. At the start, the game displays a \"Start Software\" install screen for a \"WUber app\" which the streamer has \"not yet installed.\" The text says \"So let's open\" and \"WUber app.\" Subsequent frames show the streamer's character interacting with a golden bird statue and then looking at a glowing green vortex in a dark area. Finally, the character is seen standing near a fire pit as the text notes \"now doing summons.\" MAIN: game",
+   "title idea 'sodapoppin Invents Fake Uber App For WoW 😭'",
+   "title idea 'sodapoppin Jokes About WUber App In Game 😂'",
+   "title idea 'sodapoppin Explains Fake Porting App On Stream 😭'",
+   "title idea 'sodapoppin Jokes About 400 GPH Warlock Port 😂'",
+   "title idea 'sodapoppin Pranks Viewers With WUber Concept 😭'",
+   "title idea 'sodapoppin Jokes About Downloading WUber 😂'",
+   "title check: 3 of 6, 7/10, hook ok True: The titles are largely false or ambiguous because the streamer is genuinely attempting to use a real third-party tool (likely Uber or a similar service) rather ",
+   "AI watched it, 5/10, 1.66 to 30.87: A streamer plays World of Warcraft while explaining a fake app called WUber for getting warlock client ports, claiming the character earns 400 gold per hour."
+  ]
+ },
+ {
+  "yt": "vwO0bQQR6Ow",
+  "old": "MugmV2 says \"bro I'm more than happy\" 😳",
+  "twitch": "wyll cuteness overload",
+  "skip": "weak clip, 3/10: A Minecraft player compliments another player's blue eyes while chat reacts to their green gear.",
+  "log": [
+   "AI sees: The clip shows a Minecraft gameplay session from a first-person perspective of a player named \"blue_l\". The player is initially standing on a snow-covered slope looking at another player, \"hat bro\", who is wearing green gear. The camera then pans to the right, revealing a snowy area with a large tree in the center and a third player, \"Lucky G...\", visible on a distant ledge. As the clip progresses, the player holds up a purple potion bottle, and light blue liquid begins to appear in the foreground. Throughout the clip, large purple overlay text displays chat messages such as \"that bro! Hey\", \"pretty blue_l\", and \"They're so green\". MAIN: game",
+   "title idea 'MugmV2 Compliments Blue Eyes In Minecraft 😭'",
+   "title idea 'MugmV2 Reacts To Green Gear On Stream 😭'",
+   "title idea 'MugmV2 Gets Chat Reacting To Snowy Map 😭'",
+   "title idea 'MugmV2 Talks About Player Appearance 😭'",
+   "title idea 'MugmV2 Notices Blue Eyes In Game 👀'",
+   "AI watched it, 3/10, 0.0 to 15.73: A Minecraft player compliments another player's blue eyes while chat reacts to their green gear."
+  ]
+ },
+ {
+  "yt": "6aZP_aaREX4",
+  "old": "NateKarama reacts: You know what? I'm not even surprised 👀",
+  "twitch": "\"Then yeah, I'm Clowncist.\"",
+  "skip": "weak clip, 3/10: Nate claims he is a 'clowncist' because he wants nothing to do with clowns while driving a car in GTA 5.",
+  "log": [
+   "AI sees: The screen shows gameplay from GTA 5, with no view of the streamer. A player is driving a dark-colored sports car that arrives and parks in front of a large white building with \"ESSENTIALS\" written on it. As the car stops, three non-player characters (NPCs) are visible standing on the pavement nearby. The camera angle shifts to a third-person view from the rear of the car as it approaches the pedestrians, and subtitle text \"You know I'm\" appears briefly at the bottom of the screen. MAIN: game",
+   "title idea 'NateKarama Claims He Is A Coward 😭'",
+   "title idea 'NateKarama Explains His Weird Phobia 😭'",
+   "title idea 'NateKarama Says He Hates Clowns 😭'",
+   "title idea 'NateKarama Confesses To Being A Wimp 😭'",
+   "title idea 'NateKarama Defines His Dislike Of Clowns 😭'",
+   "title idea 'NateKarama Makes A Bad Excuse 😭'",
+   "AI watched it, 3/10, 4.12 to 19.12: Nate claims he is a 'clowncist' because he wants nothing to do with clowns while driving a car in GTA 5."
+  ]
+ },
+ {
+  "yt": "HZn3DuQgzb4",
+  "old": "xQc Says You Can Always Remake a Robot 😂",
+  "twitch": "DEGLOVED",
+  "skip": "somebody else's video or song: xQc plays a trolley problem browser game and chooses to hit a human with the trolley instead of saving five robots.",
+  "log": [
+   "AI sees: This is a Just Chatting stream featuring the streamer xQc in a small webcam window in the top left corner. The main screen displays a web game called \"Absurd Trolley Problems,\" which currently shows a scene where a trolley is approaching a choice between five robots and one human. From 2s to 12s, xQc selects the option to pull the lever, and the animation on the page changes to show the trolley spilling over the human. As he speaks, his facial expressions shift across the frames, and his chat box on the right updates with his commentary on the game's ethics. The displayed poll at the bottom of the web page remains the same, showing 19% of people agree with his 84% disagreeing choice. MAIN: other",
+   "title idea 'xQc Chooses To Kill A Human Instead of 5 Robots 😭'",
+   "title idea 'xQc Says We Can Always Make New Robots 😭'",
+   "title idea 'xQc Ignores 5 Robots To Save One Human 😭'",
+   "title idea 'xQc Plays Trolley Problem and Makes a Dark Choice 😭'",
+   "title idea 'xQc Discusses Why Human Life Beats Robots 😭'",
+   "title idea 'xQc Loses It Over Saving One Human 💀'",
+   "AI watched it, 6/10, 4.34 to 19.99: xQc plays a trolley problem browser game and chooses to hit a human with the trolley instead of saving five robots."
+  ]
+ },
+ {
+  "yt": "6VpUJEGv5Ng",
+  "old": "CaseOh talking about Stan Cheating 😭",
+  "twitch": "Caseoh talking about Stan Cheating",
+  "skip": "somebody else's video or song: CaseOh discusses the two perspectives on a partner cheating after a four-year relationship on a streaming screen.",
+  "log": [
+   "AI sees: The clip shows a streamer's computer screen where a Discord application is kept open in the background next to a small camera feed in the top left corner. While the small webcam view shows the streamer making subtle movements, their main focus is on the text lines visible on the website layout. Big white subtitles appear sequentially across the bottom of the screen, reading phrases like \"two ways \" and \"years deep and\". The streamer continues to watch the screen content without physically playing a game or switching to other windows. MAIN: other",
+   "title idea 'CaseOh Explains The Logic Behind Cheating After 4 Years 😭'",
+   "title idea 'CaseOh Breaks Down Why A 4 Year Relationship Ends 😭'",
+   "title idea 'CaseOh Offers A Positive Light On A Relationship Scam 😭'",
+   "title idea 'CaseOh Debates If 4 Years Is Worth Wasting On A Cheater 😭'",
+   "title idea 'CaseOh Analyzes The Math Of A Long Term Relationship 😭'",
+   "title idea 'CaseOh Tells Viewers How To View A Cheating Partner 😭'",
+   "AI watched it, 2/10, 0.25 to 24.7: CaseOh discusses the two perspectives on a partner cheating after a four-year relationship on a streaming screen."
+  ]
+ }
+]
