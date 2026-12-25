@@ -36,7 +36,7 @@ for v in vids:
     except SkipClip as e:
         row["skip"] = str(e)
     except Exception as e:
-        row["error"] = repr(e)[:300]; traceback.print_exc()
+        row["error"] = repr(e)[:1200]; traceback.print_exc()
     log += ["bot: " + x for x in said.getvalue().splitlines() if re.search("LLM model|failed|second look|speech", x)]
     row["log"] = [x for x in log if "title" in x or "AI" in x or "speech" in x or "bot:" in x]
     print(json.dumps(row, ensure_ascii=False), flush=True)
