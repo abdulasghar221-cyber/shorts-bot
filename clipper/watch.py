@@ -41,7 +41,8 @@ MAIN: waiting (a waiting, starting soon or break screen)"""
 OTHERS = """These are {n} frames from one Twitch clip of {name}. Is a recorded video, stream or show made by
 somebody else visible: a TikTok, YouTube or Instagram video or player, a clip with its own burned in caption,
 a TikTok logo or @name on the picture,
-or another person's camera shown bigger than the streamer's own small camera? Another person sitting next to
+another streamer's stream page
+or channel, or another person's camera shown bigger than the streamer's own small camera? Another person sitting next to
 the streamer, a call with friends, and a game the streamer plays are not that.
 Answer YES or NO first, then one short sentence."""
 
@@ -84,7 +85,8 @@ Bad titles (nobody knows what they mean):
 - flowtives Bang Baby Epax Down
 
 6. "others": true if the main thing in this clip is somebody else's work: the streamer watches another
-   person's video, stream, show or trailer, or a known song is sung or played, also inside a
+   person's video, stream, show or trailer, another streamer's stream is shown on the screen (the
+   picture switches to a different streamer, often with a name on it), or a known song is sung or played, also inside a
    music quiz or karaoke game. Not when they play any other game (browser games too), read chat, talk about something, or are outside with other people.
 7. "sensitive": true if the clip is about suicide or wanting to die, sex or body parts, somebody's
    sexuality, an insult about a race, country or religion, a real tragedy, or makes fun of a child.
@@ -281,7 +283,7 @@ def review(src: Path, words: list[dict], duration: float, clip: dict, log=print)
                 out["hook"] = hook
         if out["titles"]:  # one careful look only for this: posting somebody else's video gets a strike
             try:
-                said = " ".join(llm.see(OTHERS.format(n=2, name=name), frames_sheet(src, 2, 960, 1) or image).split())
+                said = " ".join(llm.see(OTHERS.format(n=6, name=name), frames_sheet(src, 6, 800) or image).split())
             except Exception as e:
                 raise NoAI(f"no AI can look at clips now: {str(e)[:600]}")
             log(f"AI on other people's videos: {said[:200]}")
