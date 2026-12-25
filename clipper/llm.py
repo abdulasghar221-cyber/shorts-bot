@@ -31,6 +31,9 @@ _listed: dict = {}
 _spent: set = set()  # models whose free limit for today is used up (each model has its own)
 
 
+_used: set = set()
+
+
 class Spent(RuntimeError):
     """This model's free limit is used up for now."""
 
@@ -98,6 +101,9 @@ def _first_answer(base: str, key: str, models: list, prompt, system: str, max_to
             out = _openai_compat(base, key, model, prompt, system, max_tokens)
             out = re.sub(r"(?s)<think>.*?</think>", "", out or "").strip()
             if out:
+                if model not in _used:
+                    _used.add(model)
+                    print(f"LLM model: {model}")
                 return out
             errors.append(f"{model}: empty answer")
         except Spent as e:
@@ -187,4 +193,10 @@ def complete(prompt: str, system: str = "", max_tokens: int = 1800) -> str:
             return _anthropic(prompt, system, max_tokens)
         except Exception as e:
             print(f"Anthropic failed, falling back: {e}")
+    cf = _cloudflare()
+    if cf:
+        try:
+            return _first_answer(*cf, [m for m in CF_SEES if (cf[0], m) not in _spent], prompt, system, max_tokens)
+        except Exception as e:
+            print(f"Cloudflare failed, falling back: {e}")
     return _pollinations(prompt, system, max_tokens)

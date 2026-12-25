@@ -24,8 +24,8 @@ good = {"what": "He is accused of stealing.", "others": False, "score": 8, "star
 watch.frames_sheet = lambda src: b"jpg"
 
 
-def fake(first, second, looks="He sits at a desk.\nMAIN: streamer"):
-    answers = [json.dumps(first), json.dumps(second)]
+def fake(first, *rest, looks="He sits at a desk.\nMAIN: streamer"):
+    answers = [json.dumps(x) for x in (first, *rest)]
     llm.complete = lambda *a, **k: answers.pop(0)
     llm.see = lambda *a, **k: looks
     llm.hear = lambda *a, **k: ""
@@ -34,18 +34,26 @@ def fake(first, second, looks="He sits at a desk.\nMAIN: streamer"):
 
 r = fake(good, {"best": 1, "rating": 8, "hook_ok": True})
 assert r["titles"][0].startswith("Lacy Gets Accused") and r["hook"] == "Did He Steal It" and r["start"] == 5.88 and not r["stop"]
-assert fake(good, {"best": 1, "rating": 5, "hook_ok": True})["titles"] == [], "true but nobody understands it"
-r = fake(good, {"best": 0, "rating": 9, "hook_ok": False})
+poor, none = {"best": 1, "rating": 5, "hook_ok": True, "reason": "slang"}, {"titles": []}
+assert fake(good, poor, none)["titles"] == [], "true but nobody understands it"
+r = fake(good, poor, {"titles": ["Lacy Is Blamed For A Missing Car"]}, {"best": 1, "rating": 8, "hook_ok": True})
+assert r["titles"][0].startswith("Lacy Is Blamed"), "a second try after a no"
+r = fake(good, {"best": 0, "rating": 9, "hook_ok": False}, none)
 assert r["titles"] == [] and r["hook"] == ""
 assert fake({**good, "others": True}, {})["stop"] and fake({**good, "sensitive": True}, {})["stop"]
-assert fake(good, {}, "A page.\nMAIN: other")["stop"] and fake(good, {}, "Text.\n**MAIN:** waiting")["stop"]
+assert fake(good, looks="Text.\n**MAIN:** waiting")["stop"]
 
 
 def broken(*a, **k):
     raise RuntimeError("used up")
 
 
+from clipper import nsfw
+
+assert not nsfw.false_alarm(Path("x"), [{"t": 1.0, "score": 0.9}]), "a strong hit is never argued with"
+assert not nsfw.false_alarm(Path("x"), [{"t": float(i), "score": 0.4} for i in range(4)]), "many hits neither"
 llm.see = broken
+assert not nsfw.false_alarm(Path("x"), [{"t": 1.0, "score": 0.4}]), "no second look: stays blocked"
 try:
     watch.review(Path("x"), words, 40, {"name": "Lacy", "title": "", "game_name": ""}, lambda *_: None)
     raise SystemExit("must stop when no AI can see")

@@ -34,7 +34,7 @@ screen names them. Mention big text on the screen if it matters.
 Then a last line, exactly one of:
 MAIN: streamer (a camera shot of the streamer or of people around them)
 MAIN: game (somebody playing a game)
-MAIN: other (the streamer is watching another person's video, stream, show or web page)
+MAIN: other (another person's video, stream, show or trailer fills the picture)
 MAIN: waiting (a waiting, starting soon or break screen)"""
 
 SYSTEM = ("You edit streamer clips for YouTube Shorts watched by people who have never seen this streamer. "
@@ -62,7 +62,8 @@ several people can be talking:
    Describe the situation in your own words. Do NOT copy a random line that was said: a quote is only fine
    when the line is funny or surprising on its own. 30 to 60 characters. No hashtags, no dashes, not all
    caps, no swear words, no empty bait like "you won't believe" or "insane moment".
-   Never write "reacts to" plus a random phrase.
+   Never write "reacts to", "says", "declares" or "shouts" plus a random phrase. Write {name} exactly like
+   that. Avoid "he", "she", "his" and "her" unless you are sure.
 
 Good titles:
 - Kai Cenat Gets Forced To Take Care Of A Baby On Stream
@@ -75,7 +76,8 @@ Bad titles (nobody knows what they mean):
 - flowtives Bang Baby Epax Down
 
 6. "others": true if the main thing in this clip is somebody else's work: the streamer watches another
-   person's video, stream, show or trailer, or a known song is sung or played. Playing a game is not.
+   person's video, stream, show or trailer, or a known song is sung or played. Not when they
+   play any game (browser games too), read chat, talk about something, or are outside with other people.
 7. "sensitive": true if the clip is about suicide or wanting to die, sex or body parts, somebody's
    sexuality, race or religion, a real tragedy, or makes fun of a child.
 
@@ -101,6 +103,24 @@ English, or it says something the clip does not show.
 "hook_ok": true only if the opening line is true and makes sense.
 
 JSON: {{"best": 0, "rating": 1-10, "hook_ok": true, "reason": "one sentence"}}"""
+
+
+RETRY = """Streamer: {name}
+Game or category: {game}
+What happens in this clip: {what}
+What the frames show: {looks}
+What was said (speech recognition, can be wrong):
+{lines}
+{second}
+These YouTube titles were turned down:
+{old}
+Because: {why}
+
+Write 6 better ones. Start with {name}, written exactly like that, then a verb, then what happens in plain
+everyday words. No slang, no names nobody knows, no random quotes. Explain an unusual thing in simple words
+instead of using its name. Only what the clip shows. 30 to 60 characters, no hashtags, no dashes, no swear words.
+
+JSON: {{"titles": ["..."]}}"""
 
 
 def frames_sheet(src: Path, n: int = 6, width: int = 512) -> bytes | None:
@@ -190,13 +210,18 @@ def review(src: Path, words: list[dict], duration: float, clip: dict, log=print)
     try:
         d = ask(ASK, title=clip.get("title", ""), dur=duration, lo=int(LO), hi=int(HI))
         score = int(round(float(d["score"])))
-        titles = []
-        for t in d.get("titles") or []:
-            t = finish(str(t))
-            bad = problems(t, name)
-            log(f"title idea {t!r}" + (f" rejected ({', '.join(bad)})" if bad else ""))
-            if not bad:
-                titles.append(t)
+
+        def usable(ideas) -> list[str]:
+            good = []
+            for t in ideas or []:
+                t = finish(str(t))
+                bad = problems(t, name)
+                log(f"title idea {t!r}" + (f" rejected ({', '.join(bad)})" if bad else ""))
+                if not bad:
+                    good.append(t)
+            return good
+
+        titles = usable(d.get("titles"))
         hook = clean_hook(str(d.get("hook", "")))
         out = {"what": str(d.get("what", ""))[:300], "score": score, "stop": "", "titles": [], "hook": "", "start": None, "end": None}
         try:
@@ -207,15 +232,23 @@ def review(src: Path, words: list[dict], duration: float, clip: dict, log=print)
             out["stop"] = "sensitive topic"
         elif re.search(r"MAIN:\W*waiting", looks, re.I):
             out["stop"] = "waiting screen"
-        elif d.get("others") is True or re.search(r"MAIN:\W*other", looks, re.I):
+        elif d.get("others") is True:
             out["stop"] = "somebody else's video or song"
-        if titles and score >= MIN_SCORE and not out["stop"]:
+        why = "no title followed the rules"
+        for again in (False, True):
+            if out["titles"] or score < MIN_SCORE or out["stop"]:
+                break
+            if again:  # a good clip deserves a second try, now the writer knows what was wrong
+                titles = usable(ask(RETRY, what=out["what"], old="\n".join(titles), why=why).get("titles"))
+            if not titles:
+                continue
             c = ask(CHECK, titles="\n".join(f"{i}. {t}" for i, t in enumerate(titles, 1)), hook=hook)
             best = int(c.get("best") or 0)
             rating = float(c.get("rating") or 0)
             log(f"title check: {best} of {len(titles)}, {rating:g}/10, hook ok {c.get('hook_ok')}: {str(c.get('reason', ''))[:160]}")
             if 1 <= best <= len(titles) and rating >= MIN_TITLE:
                 out["titles"] = [titles[best - 1]]
+            why = str(c.get("reason", ""))[:300]
             if c.get("hook_ok") is True:
                 out["hook"] = hook
         log(f"AI watched it, {score}/10, {out['start']} to {out['end']}: {out['what']}")

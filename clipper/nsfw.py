@@ -8,11 +8,13 @@ We sample 3 frames per second of the finished video and refuse it if any frame s
 breasts, genitals, buttocks or anus. Strict on purpose: a skipped clip costs nothing, an 18+
 label hurts the whole channel.
 """
+import re
 import subprocess
 import tempfile
 from pathlib import Path
 
 import cv2
+import numpy as np
 
 from .analyze import SkipClip
 
@@ -44,6 +46,32 @@ def chest_time(areas: list[float]) -> float:
     return sum(a >= CHEST_AREA for a in areas) / len(areas) if areas else 0.0
 
 
+def false_alarm(video: Path, hits: list[dict]) -> bool:
+    """The small model often sees nudity in a cat, a monster or a hoodie. When it is only a few weak hits,
+    a second model looks at exactly those frames. Anything but a clear NO keeps the Short blocked."""
+    times = sorted({h["t"] for h in hits})
+    if len(times) > 3 or max(h["score"] for h in hits) > 0.7:
+        return False
+    try:
+        from . import llm
+
+        pics = []
+        for t in times:
+            jpg = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", str(video), "-frames:v", "1", "-vf",
+                                  "scale=720:-2", "-f", "mjpeg", "-q:v", "3", "-"], capture_output=True, check=True).stdout
+            pics.append(cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR))
+        ok, buf = cv2.imencode(".jpg", np.hstack(pics))
+        said = llm.see("Safety check for a family friendly channel. Does any of these frames show a naked or nearly "
+                       "naked person or character, real or drawn or in a game: bare breasts, genitals or buttocks, "
+                       "underwear, lingerie, a bikini, or a close up of a cleavage? Look at the whole picture. "
+                       "Answer YES or NO first, then one short sentence.", buf.tobytes())
+        print(f"nudity second look: {' '.join(said.split())[:200]}")
+        return bool(re.match(r"\W*NO\W*([.,:;*\n]|$)", said, re.I))
+    except Exception as e:
+        print(f"nudity second look not possible, blocked: {str(e)[:160]}")
+        return False
+
+
 def scan(video: Path, fps: float = 3.0) -> tuple[list[dict], float]:
     """Every blocked detection, [{"t": seconds, "class": ..., "score": ...}], and the chest_time."""
     hits, areas = [], []
@@ -72,7 +100,7 @@ def scan(video: Path, fps: float = 3.0) -> tuple[list[dict], float]:
 def check(video: Path) -> None:
     """Raise SkipClip if the video shows nudity anywhere, or is mostly a close up of a chest."""
     hits, chest = scan(video)
-    if hits:
+    if hits and not false_alarm(video, hits):
         worst = max(hits, key=lambda h: h["score"])
         raise SkipClip(f"nudity on screen ({len(hits)} hits, e.g. {worst['class']} {worst['score']} "
                        f"at {worst['t']}s)")
