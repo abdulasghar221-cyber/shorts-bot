@@ -1,0 +1,114 @@
+[
+ {
+  "yt": "_3YLEwEJ6zs",
+  "old": "flowtives Bang Baby Epax Down 💀",
+  "twitch": "BANG BABY EPAX DOWN",
+  "new": "flowtives lands epic kill in Minecraft 😭",
+  "hook": "I KILLED HIM!",
+  "score": 5,
+  "what": "The streamer kills a mob, grabs armor, and a teammate shows up.",
+  "from": 3.216666666666667,
+  "len": 25.0,
+  "layout": "stack",
+  "sec": 192,
+  "log": [
+   "AI sees: Here are the descriptions of each frame: **2s**: The streamer is on screen, playing Minecraft. They are in a grassy area with a body of water and a hill. There are several characters and items on the screen. A big text on the screen shows a website. **8s**: The streamer is still on screen, and the game view has changed to show a different part of the grassy area with a tree and a road. **12s**: The streamer is still present, and the game view shows a close-up of the grassy area with a yellow creature. **18s**: The streamer is still on screen, and the game view shows a character flying in the air. **22s**: The streamer is still present, and the game view shows a character in blue armor standing in the grassy area, with a username \"Only_A_Squid\" displayed. **28s**: The streamer is still on screen, and the game view shows the character in blue armor from a distance, with a purple structure on the right. MAIN: game",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea 'flowtives defeats yellow mob in epic showdown 😭'",
+   "title idea 'flowtives grabs shiny armor in surprise drop 😭'",
+   "title idea 'flowtives takes on blue armor in new challenge 😭'",
+   "title idea 'flowtives surprises teammate with loot haul 😭'",
+   "title idea 'flowtives lands epic kill in Minecraft 😭'",
+   "title idea 'flowtives unleashes new adventure in world 😭'",
+   "title check: 5 of 6, 9/10, hook ok True: Title 5 accurately captures the clearly shown kill and matches the opening line 'I KILLED HIM!'",
+   "AI watched it, 5/10, 3.22 to 29.25: The streamer kills a mob, grabs armor, and a teammate shows up.",
+   "bot: LLM model: @cf/meta/llama-4-scout-17b-16e-instruct",
+   "bot: LLM model: openai/gpt-oss-20b"
+  ]
+ },
+ {
+  "yt": "l_m58jf-GGk",
+  "old": "Liam Says Guys By The Way The Only Thing You're Allowed To 😱",
+  "twitch": "sfam... fake?",
+  "skip": "weak clip, 3/10: Liam asks teammates where their friends are and claims he'll bait the whole team because he's better.",
+  "log": [
+   "AI sees: Here are the descriptions of the frames: **2s**: Liam is on screen, and he is playing a game. He is in a first-person shooter game with a character in a warehouse setting. There is a chat on the screen with other users. **5s**: The game continues with Liam's character and other players in the game. The player's character is moving around, and there is a big text on the screen showing the score. **9s**: The game continues with Liam's character and other players in the game. The player's character is moving around, and there is a chat on the screen with other users. **12s**: The game continues with Liam's character and other players in the game. The player's character is moving around a corner, and there is a first-person view of the gun. **16s**: The game continues with Liam's character and other players in the game. The player's character is moving around a warehouse setting. **19s**: The game screen is mostly black, with some game information visible at the bottom. MAIN: game",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea 'Liam Questions Team Loyalty in CS2 😭'",
+   "title idea \"Liam Claims He's Better Than Everyone in CS2 😭\"",
+   "title idea 'Liam Tries to Bait the Whole Team in CS2 😭'",
+   "title idea 'Liam Demands Friends in a CS2 Warehouse 😭'",
+   "title idea 'Liam Brags About Baiting the Opponents in CS2 😭'",
+   "title idea \"Liam's Unexpected Chat Throw in CS2 😭\"",
+   "AI watched it, 3/10, 1.66 to 17.23: Liam asks teammates where their friends are and claims he'll bait the whole team because he's better."
+  ]
+ },
+ {
+  "yt": "HIc8l9hdgl4",
+  "old": "qoqsik Could Not Stop Laughing At This 😂",
+  "twitch": "eww",
+  "skip": "weak clip, 3/10: Streamer asks viewers to comment while a woman eats in the kitchen.",
+  "log": [
+   "AI sees: 2s: A man wearing a Santa hat and a woman are in a kitchen. The man is standing and the woman is sitting. The woman is eating something. 6s: Same as 2s. 10s: Same as 2s, with text \"commenting? Do it!\" at the bottom. 14s: Same as 2s. 18s: Same as 2s. 21s: Same as 2s. MAIN: streamer",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea 'qoqsik asks viewers to comment during kitchen chat 😭'",
+   "title idea 'qoqsik requests comments while woman eats 😭'",
+   "title idea 'qoqsik prompts comments with kitchen snack 😭'",
+   "title idea 'qoqsik urges chat to comment during snack 😭'",
+   "title idea 'qoqsik asks viewers to leave comments now 😭'",
+   "title idea 'qoqsik encourages chat to comment while eating 💀'",
+   "AI watched it, 3/10, 0.0 to 23.0: Streamer asks viewers to comment while a woman eats in the kitchen."
+  ]
+ },
+ {
+  "yt": "CAGNZkLRPJk",
+  "old": "chibidoki: \"Can You Hear Me?\" 😭",
+  "twitch": "Lmao",
+  "skip": "weak clip, 4/10: The streamer complains about internet issues while a cartoon character switches from pink hair to bald.",
+  "log": [
+   "AI sees: The frames show a cartoon character with pink hair and purple eyes. From frame to frame, the character's face changes slightly, and at 22 seconds, the character's face changes to a bald character. The background appears to be a virtual room or game environment with text overlays, including \"DAILY SUBS\" and chat messages. MAIN: game",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea 'chibidoki encounters glitchy internet 😭'",
+   "title idea 'chibidoki loses connection, character flips 💀'",
+   "title idea \"chibidoki's internet fails, character changes 💀\"",
+   "title idea \"chibidoki's stream goes haywire 😭\"",
+   "title idea 'chibidoki deals with internet chaos 😭'",
+   "title idea \"chibidoki's cartoon goes bald due to lag 😭\"",
+   "AI watched it, 4/10, 1.33 to 16.07: The streamer complains about internet issues while a cartoon character switches from pink hair to bald."
+  ]
+ },
+ {
+  "yt": "wxAZzq9ysho",
+  "old": "infume complains about sentimental grass destruction 😳",
+  "twitch": "epax ban",
+  "skip": "weak clip, 3/10: unclear",
+  "log": [
+   "AI sees: Here are the descriptions of each frame: **5s**: The game menu is open on screen with options like \"Back to Game\" and \"Disconnect\". There is no player visible. A big text on the screen says \"Game Menu\". **15s**: A player in a teal armor is on screen, standing in a grassy area. The streamer is visible in a small inset on the right. **25s**: The player's view is shown as they move forward, with a blocky landscape and chat text on the screen. The player and streamer are not clearly visible. **35s**: The player in teal armor is still on screen, and the streamer is visible in an inset. A white entity is on screen, likely a mob. **45s**: The player's view shows a white entity, likely a mob, and chat text on the screen. The player is not clearly visible. **55s**: The player's view shows a dark environment, and a \"Connection Lost\" error message appears on screen. The streamer is visible in an inset, smiling. The last line for each frame is: MAIN: game (for all frames)",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea 'infume faces unexpected white monster in Minecraft 😳'",
+   "title idea 'infume encounters strange white entity mid-game 😭'",
+   "title idea \"infume's adventure interrupted by eerie white mob 😭\"",
+   "title idea 'infume discovers mysterious white creature 😭'",
+   "title idea \"infume's stream cut short by white monster 😳\"",
+   "title idea 'infume stumbles upon unknown white entity 😭'",
+   "AI watched it, 3/10, 34.44 to 50.15: unclear"
+  ]
+ },
+ {
+  "yt": "Xij_8K0YfWA",
+  "old": "jakeydavies admits his outfit is really bad 😂",
+  "twitch": "jakeys christmas eve outfit",
+  "skip": "weak clip, 3/10: The streamer talks about a missing belt with a woman in red dress",
+  "log": [
+   "AI sees: Here are the descriptions of each frame: **2s**: The streamer, JakeyDavies, is sitting in a room with a person in a red dress standing behind him. The room is decorated with string lights and has a blue LED light on the ceiling. The streamer appears to be talking to someone. MAIN: streamer **7s**: The scene is similar to 2s, but the streamer is now looking to his right, and the person in red is still standing behind him. MAIN: streamer **12s**: The streamer is now looking down, and the person in red is walking towards him. The streamer seems to be saying \"the belt on\". MAIN: streamer **17s**: The person in red is now standing closer to the streamer, who is looking up at them. The streamer says \"bad\". MAIN: streamer **22s**: The person in red walks in front of the streamer, who looks up at them. The streamer says \"is ****** why\". MAIN: streamer **27s**: The person in red is standing in front of the streamer, who is looking at them. The person in red appears to be talking or reacting. MAIN: streamer",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea 'jakeydavies shows belt mystery in red dress 😭'",
+   "title idea 'jakeydavies asks why belt is missing 😭'",
+   "title idea 'jakeydavies debates red dress belt drama 😭'",
+   "title idea 'jakeydavies reacts to belt confusion 😭'",
+   "title idea 'jakeydavies discovers missing belt on red dress 😭'",
+   "title idea 'jakeydavies reveals belt problem on stream 👀'",
+   "AI watched it, 3/10, 11.9 to 27.46: The streamer talks about a missing belt with a woman in red dress"
+  ]
+ }
+]
