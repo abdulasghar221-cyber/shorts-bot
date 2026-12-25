@@ -78,6 +78,7 @@ def render_short(
     pick: dict | None = None,
     exact: dict | None = None,
     game: str = "",
+    clip: dict | None = None,
 ) -> dict:
     """Render the Short. Raises SkipClip if the clip should never be posted.
     Returns facts about the edit (used for titles and the preview report).
@@ -117,6 +118,20 @@ def render_short(
         if rate < 0.5 and steady > 0.8:
             raise SkipClip(f"streamer barely talks ({len(words)} words in {info['duration']:.0f}s), "
                            "likely watching a video or music")
+
+    seen = None
+    if clip and not exact and not pick and layout != "podcast":
+        # the AI watches the clip first: what happens, where to start, is it any good, a true title
+        from . import watch
+        seen = watch.review(src, words, info["duration"], clip, log)
+        if seen and seen["others"]:
+            raise SkipClip(f"somebody else's video or song: {seen['what']}")
+        if seen and seen["score"] < watch.MIN_SCORE:
+            raise SkipClip(f"weak clip, {seen['score']}/10: {seen['what']}")
+        if seen and not seen["titles"]:
+            raise SkipClip(f"no title that is true and clear: {seen['what']}")
+        if seen and seen["start"] is not None:
+            pick = {"start": seen["start"], "end": seen["end"], "score": seen["score"], "hook": ""}
 
     ai = {"hook": exact.get("hook", "")} if exact else pick  # already chosen (campaign episodes are scanned whole), times relative to src
     if ai is None and layout == "podcast" and words:
@@ -213,6 +228,10 @@ def render_short(
                     captions.add_label(ass, label, width, int(lay["label_y"]))
                 else:
                     captions.add_label(ass, label, width, int(lay["hook_y"]), big=True)
+        if seen and seen["hook"]:
+            # a line for strangers in the first seconds, also on clips without our captions
+            ass = ass or captions.empty_ass(tdir / "caps.ass", width, height)
+            captions.add_opening(ass, seen["hook"], width, int(height * lay["open_y"]))
         sel = analyze.select_expr(frames)
         graph = (
             f"[0:v]fps={fps:g}:start_time=0,select='{sel}',settb=1/{fps:g},setpts=N[base];"
@@ -262,9 +281,11 @@ def render_short(
         "duration": round(final, 1),
         "layout": lay["mode"],
         "burned_captions": bool(burned),
-        "captioned": bool(ass),
+        "captioned": bool(out_words and not burned and ass),
         "punch_ins": punches,
-        "hook": (ai or {}).get("hook", ""),
+        "hook": seen["hook"] if seen else (ai or {}).get("hook", ""),
+        "titles": seen["titles"] if seen else [],
+        "what": seen["what"] if seen else "",
         "ai_score": (ai or {}).get("score"),
         "segments": segs,
         "peak_line": _peak_line(out_words, analyze.map_time(plan["peak"], segs) if plan["peak"] else None),

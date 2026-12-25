@@ -110,8 +110,10 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
                 label=(clip.get("program") or {}).get("label") or pretty_name(clip) if podcast else "",
                 pick=clip.get("pick"), exact=clip.get("exact"),
                 game=clip.get("game_name") or "",
+                clip=None if podcast else {**clip, "name": pretty_name(clip)},
             )
-            meta = make_metadata(clip, cfg["tags"], info["transcript"], info["peak_line"])
+            meta = make_metadata(clip, cfg["tags"], info["transcript"], info["peak_line"],
+                                 titles=info.get("titles"))
             return info["path"], meta, False, clip, info
         except SkipClip as e:
             print(f"[{lane_name}] skipped {clip['id']} for good: {e}")
@@ -388,7 +390,7 @@ def run(args, cfg) -> int:
                     "clip": clip["url"] if clip else None, "clip_title": clip["title"] if clip else None,
                     "views": clip["views"] if clip else None,
                     **{k: info.get(k) for k in ("duration", "layout", "captioned", "burned_captions",
-                                                "punch_ins", "segments", "transcript")},
+                                                "punch_ins", "segments", "transcript", "hook", "what", "ai_score")},
                 })
                 # count it so the next pick rotates lanes in the dry run too
                 st.record_upload(state, f"dry_{done}", lane_name, meta["short_title"], streamer, features)

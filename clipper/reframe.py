@@ -493,7 +493,8 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
             f"[g]crop={gw_}:{gh_}:{gx_}:{gy_},{CLEAN},{_up(out_w, bot_h, 0.6)},{clock(fps)}[bot];"
             f"[top][bot]vstack=inputs=2[v0]"
         )
-        return {"graph": g, "caption_y": top_h / out_h, "mode": "stack" if box else "stack_tight"}
+        return {"graph": g, "caption_y": top_h / out_h, "open_y": top_h / out_h + 0.12,
+                "mode": "stack" if box else "stack_tight"}
 
     if mode == "face" and not span and burned and burned.get("box"):
         crop_w = H * out_w / out_h
@@ -523,7 +524,7 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
                 f"[bg][fg]overlay=0:(H-h)/2[w0];"
                 + zoom_filter("w0", "v0", out_w, out_h, fps, 0.5, 0.5, punches)
             )
-            return {"graph": g, "caption_y": 0.62, "mode": "wide"}
+            return {"graph": g, "caption_y": 0.62, "open_y": 0.15, "mode": "wide"}
 
     cw = H * out_w / out_h
     center = a.get("face_x", W / 2)
@@ -533,4 +534,4 @@ def build(a: dict, out_w: int, out_h: int, fps: float, punches: list[float], bur
         f"[base]crop={w_}:{h_}:{x_}:{y_},{CLEAN},{_up(out_w, out_h, 0.8)}[f0];"
         + zoom_filter("f0", "v0", out_w, out_h, fps, 0.5, fy, punches)
     )
-    return {"graph": g, "caption_y": 0.60, "mode": mode}
+    return {"graph": g, "caption_y": 0.60, "open_y": 0.17, "mode": mode}
