@@ -1,0 +1,124 @@
+[
+ {
+  "yt": "ScRP2g2vXOc",
+  "old": "cloudey Reacts To \"My Clove?\" And Goes Journey Short 😂",
+  "twitch": "Cloud、Meiyのサンタコスに脳を焼かれ思考停止する。(s0mにも見られていた模様)",
+  "new": "cloudey shows a bizarre staircase ability that sparks chat 😭",
+  "hook": "That Might Be in a Game",
+  "score": 7,
+  "what": "Naia reacts wildly to a strange Valorant moment while the game shows a character on a staircase.",
+  "from": 0.0,
+  "len": 23.7,
+  "layout": "wide",
+  "sec": 117,
+  "log": [
+   "AI sees: The clip alternates between gameplay on a Valorant map and a large inset window showing a blonde female streamer, identified as Naia, in her room. In the frames dominated by the game (5s, 25s, 35s), a first-person character is seen holding an ability on a staircase, with big text overlays commenting on the action like \"That might be in a game.\" When the view switches to the streamer's feed (15s, 45s, 55s), she is shown reacting to her play while observers watch in a chat window; overlays at these moments read \"On god this\" and \"Stop it Don't.\" MAIN: game",
+   "title idea \"cloudey captures Naia's reaction to a weird Valorant play 😭\"",
+   "title idea 'cloudey shows a bizarre staircase ability that sparks chat 😭'",
+   "title idea 'cloudey records Naia freaking out over an odd ingame glitch 😭'",
+   "title idea 'cloudey highlights a funny overlay and panic in Valorant 😂'",
+   "title idea 'cloudey experiences chaos as chat reacts to the game 😭' rejected (says nothing)",
+   "title idea 'cloudey captures a streamer as weird ability triggers 😭'",
+   "title check: 2 of 5, 9/10, curious 8, safe True, hook ok True: Title 2 accurately describes the bizarre staircase ability and the chat reaction, making it clear and enticing.",
+   "AI on other people's videos: NO. The visible content appears to be a Twitch stream with no other video or player visible besides the streamer's own stream.",
+   "AI watched it, 7/10, 0.0 to 25.16: Naia reacts wildly to a strange Valorant moment while the game shows a character on a staircase.",
+   "bot: LLM model: qwen/qwen3.8-27b",
+   "bot: LLM model: openai/gpt-oss-120b",
+   "bot: LLM model: @cf/openai/gpt-oss-120b",
+   "bot: LLM model: @cf/meta/llama-4-scout-17b-16e-instruct"
+  ]
+ },
+ {
+  "yt": "8zw4rJwgQSg",
+  "old": "RealKatieB Reacts to Hourglass Clip 😂",
+  "twitch": "HOURGLASS😍",
+  "new": "RealKatieB pours bright liquid in Santa suit 👀",
+  "hook": "Santa Cooks Something Weird",
+  "score": 6,
+  "what": "RealKatieB, wearing a Santa suit, pours a yellow liquid into a bowl in her kitchen.",
+  "from": 13.066666666666666,
+  "len": 16.9,
+  "layout": "center",
+  "sec": 134,
+  "log": [
+   "AI sees: Here are the descriptions of each frame: **2s**: RealKatieB, wearing a Santa suit, is in a kitchen, standing near a counter. She appears to be holding something. The kitchen has green cabinets and a white countertop. **7s**: RealKatieB is still in the kitchen, now facing away from the camera, and seems to be reaching for something on the counter. **12s**: RealKatieB is standing in the same spot, now facing the camera, and appears to be holding a utensil. **17s**: RealKatieB is leaning over the counter, looking down at a bowl. **22s**: RealKatieB is standing up straight, smiling, and appears to be holding a cup. **27s**: RealKatieB is pouring a yellow liquid from a measuring cup into a bowl on the counter. The setting remains the same throughout, with no changes in location. The main change is RealKatieB's movements and actions in the kitchen. MAIN: streamer",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea 'RealKatieB mixes mysterious yellow butter 👀'",
+   "title idea 'RealKatieB pours bright liquid in Santa suit 👀'",
+   "title idea 'RealKatieB cooks while dressed as Santa 👀'",
+   "title idea 'RealKatieB shows off a festive kitchen experiment 👀'",
+   "title idea 'RealKatieB surprises viewers with a golden pour 👀'",
+   "title idea 'RealKatieB reacts to \"Santa got a BBL!\" moment 👀' rejected (says nothing)",
+   "title check: 2 of 5, 8/10, curious 7, safe True, hook ok True: Title 2 accurately shows the visible action of a Santa‑clad streamer pouring a bright yellow liquid, which is clear and intriguing.",
+   "AI on other people's videos: NO There is no recorded video, stream or show made by somebody else visible in the image.",
+   "AI watched it, 6/10, 13.06 to 30.02: RealKatieB, wearing a Santa suit, pours a yellow liquid into a bowl in her kitchen."
+  ]
+ },
+ {
+  "yt": "NQJbPiQ1020",
+  "old": "DrDonutttttt Tries PVP With Eyes Closed 😂",
+  "twitch": "PvP with my eyes closed",
+  "skip": "streamer is watching somebody's TikTok or Reel",
+  "log": []
+ },
+ {
+  "yt": "aMkMK10w3LA",
+  "old": "Chatterbox Reacts As Kai Sneezes On Him 😂",
+  "twitch": "what did he just say?",
+  "skip": "sensitive topic: Chatterbox repeatedly shouts a profanity about China while in a GTA 5 diner scene.",
+  "log": [
+   "AI sees: Here are the descriptions of the frames: **5s**: A clown and two people in red and white outfits are in a diner. The clown has their back to the camera. The two people are talking. **15s**: The scene is similar to 5s, but the person on the right has turned to face the clown. **25s**: A person in a red and white outfit is standing in the diner, with a counter and tables behind them. **35s**: The clown and the person in the red and white outfit are standing in the diner, facing each other. Another person in a red outfit is in the background. **45s**: A person in a red and white outfit is standing in the diner, with a counter and a road visible through a window behind them. **55s**: The clown and two people in red and white outfits are in the diner, with the clown facing away from the camera. And here is the last line for each frame: MAIN: game MAIN: game MAIN: game MAIN: game MAIN: game MAIN: game",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea 'Chatterbox drops a shocking line in GTA diner 😭'",
+   "title idea 'Chatterbox blurts an unexpected phrase in Los Santos 😭'",
+   "title idea 'Chatterbox says something controversial at a diner 😭'",
+   "title idea 'Chatterbox triggers GTA confusion with profanity 😭'",
+   "title idea 'Chatterbox repeats a political insult in a diner scene 😭'",
+   "title idea 'Chatterbox confuses fans with weird GTA chat 😭'",
+   "AI watched it, 6/10, 0.0 to 35.0: Chatterbox repeatedly shouts a profanity about China while in a GTA 5 diner scene."
+  ]
+ },
+ {
+  "yt": "4rZyL_arsEQ",
+  "old": "PatStaresAt Reacts To No On Open Highway 😳",
+  "twitch": "Crazy Talk claims another victim",
+  "new": "PatStaresAt crashes after a highspeed chase 😳",
+  "hook": "Can They Escape the Cops?",
+  "score": 7,
+  "what": "PatStaresAt is chased by police, crashes his car, and gets up while a rival stream plays in the corner.",
+  "from": 17.133333333333333,
+  "len": 17.3,
+  "layout": "wide",
+  "sec": 183,
+  "log": [
+   "AI sees: Here are the descriptions of the frames: **4s**: The streamer, PatStaresAt, is visible in a small camera shot on the bottom left. The game screen shows a car driving on a road with a \"Lose the cops\" text. The scene is set at dusk. **11s**: The game screen shows a car driving on a road with another car in front. A character's dialogue \"Mapo: Fuck, man... You think you can lose them?\" appears. The streamer's camera shot remains the same. **18s**: The game screen shows a different car driving away from the camera. The streamer's camera shot and the small video of another stream, \"FatBtarest\", remain the same. **25s**: The game screen shows the same car as in 18s, driving away from the camera. The characters from \"FatBtarest\" are visible in a small video. **32s**: The game screen shows a car crash. The streamer's camera shot and the small video of \"FatBtarest\" remain the same. **39s**: The game screen shows a character getting up from the ground, and a text \"Get in Yago's car\" appears. The characters from \"FatBtarest\" have a dialogue \"Oh no! Oh\" and \"gonna be Trivial\". MAIN: game",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea 'PatStaresAt evades a police chase in GTA 6 😳'",
+   "title idea 'PatStaresAt crashes after a highspeed chase 😳'",
+   "title idea 'PatStaresAt gets caught in a wild car crash 💀'",
+   "title idea 'PatStaresAt survives a tense GTA 6 pursuit 😭'",
+   "title idea 'PatStaresAt watches a rival stream during a crash 💀'",
+   "title idea 'PatStaresAt faces a chaotic police showdown 😭'",
+   "title check: 2 of 6, 9/10, curious 8, safe True, hook ok True: Title 2 accurately depicts the visible crash after the high‑speed police chase, making it clear and enticing for viewers unfamiliar with the streamer.",
+   "AI on other people's videos: NO, There is no recorded video, stream or show made by somebody else visible in the image.",
+   "AI watched it, 7/10, 17.13 to 34.41: PatStaresAt is chased by police, crashes his car, and gets up while a rival stream plays in the corner."
+  ]
+ },
+ {
+  "yt": "EC6sk3jnpLQ",
+  "old": "Nexzou Asks Chat \"Am I a Better Driver?\" 😱",
+  "twitch": "i am a really good driver",
+  "skip": "weak clip, 3/10: The streamer drives a car and asks chat if he’s a good driver, displaying the on‑screen text “driver be honest”.",
+  "log": [
+   "AI sees: Here are the descriptions of each frame: **1s**: A car is driving on a road with a green median. The streamer, Nexzou, is visible in a small inset. The car is in the middle of the road, and there are trees and buildings in the background. **4s**: The car is still driving on the road, and the streamer is still visible in the inset. The car appears to be in the same position as the previous frame, but the view has changed slightly. **7s**: The car is still driving on the road, and the streamer is still visible in the inset. The car has moved forward slightly, and the view of the road has changed. **10s**: The car is still driving on the road, and the streamer is still visible in the inset. A text \"driver be honest\" appears on the screen. The car has moved forward, and another car is visible in the background. **13s**: The car is still driving on the road, and the streamer is still visible in the inset. The car has moved forward, and the view of the road has changed. **16s**: The screen has changed to a menu or pause screen, with a blurry image of the game in the background. The streamer is still visible in the inset. MAIN: game",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea \"Nexzou asks if he's a good driver 😭\"",
+   "title idea 'Nexzou challenges chat on his driving skills 😭'",
+   "title idea 'Nexzou polls viewers: good driver or not? 😭'",
+   "title idea 'Nexzou asks for honesty about his driving 😭'",
+   "title idea \"Nexzou wonders if he's a better driver today 😭\"",
+   "title idea 'Nexzou seeks chat verdict on his driving 😭'",
+   "AI watched it, 3/10, 0.0 to 17.0: The streamer drives a car and asks chat if he’s a good driver, displaying the on‑screen text “driver be honest”."
+  ]
+ }
+]
