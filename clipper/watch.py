@@ -19,7 +19,7 @@ from .moments import _lines, clean_hook
 
 MIN_SCORE = 5        # out of 10, for the clip
 MIN_TITLE = 7        # out of 10, for the title
-LO, HI = 15.0, 35.0  # Shorts under 35 s get about twice the daily views of longer ones
+LO, HI = 17.0, 35.0  # Shorts under 35 s get about twice the daily views of longer ones
 
 
 
@@ -36,6 +36,12 @@ MAIN: streamer (a camera shot of the streamer or of people around them)
 MAIN: game (somebody playing a game)
 MAIN: other (another person's video, stream, show or trailer fills the picture)
 MAIN: waiting (a waiting, starting soon or break screen)"""
+
+OTHERS = """These are {n} frames from one Twitch clip of {name}. Is a recorded video, stream or show made by
+somebody else visible: a TikTok, YouTube or Instagram video or player, a clip with its own burned in caption,
+or another person's camera shown bigger than the streamer's own small camera? Another person sitting next to
+the streamer, a call with friends, and a game the streamer plays are not that.
+Answer YES or NO first, then one short sentence."""
 
 SYSTEM = ("You edit streamer clips for YouTube Shorts watched by people who have never seen this streamer. "
           "You only state what the pictures and the words clearly show. Answer with JSON only.")
@@ -97,8 +103,10 @@ Be strict. For each title: is every part of it clearly shown or said in the clip
 never seen this streamer understand it right away?
 "best": the number of the title that is true, clear and most makes you want to watch. 0 if none is both true
 and clear.
-"rating": 1 to 10 for that title. 9: true, and you want to see it. 7: true, clear, and it says what happens.
-5 or less: it only names an activity or a moment ("Plays A Game", "Raid Moment") and not what happens, a stranger
+"rating": 1 to 10 for that title. 9: true, and you want to see it. 7: true, clear, it says what happens, and that is
+surprising, funny or tense.
+5 or less: it only names an activity or a mood ("Plays A Game", "Pours Milk Into A Bowl", "Unleashes Chaos
+In Raid"), it reads like two titles glued together, a stranger
 asks "what does that mean?", it uses stream slang or an unknown name as if everybody knows it, it is bad
 English, or it says something the clip does not show.
 "hook_ok": true only if the opening line is true and makes sense.
@@ -127,7 +135,7 @@ JSON: {{"titles": ["..."]}}"""
 def empty_title(title: str) -> list[str]:
     """Titles that sound like something and say nothing: "'Go Go Go' Raid Moment"."""
     low = re.sub(r"[^a-z0-9' ]", " ", title.lower())
-    if re.search(r"\bmoments?\b", low) or re.search(r"\b(\w+) \1\b", low):
+    if re.search(r"\b(moments?|chaos|epic|insane|unleash\w*|hilarious)\b", low) or re.search(r"\b(\w+) \1\b", low):
         return ["says nothing"]
     return []
 
@@ -207,9 +215,9 @@ def review(src: Path, words: list[dict], duration: float, clip: dict, log=print)
         text = prompt.format(**base, **kw)
         for last in (False, True):
             try:
-                answer = llm.complete(text, SYSTEM, max_tokens=900)
+                answer = llm.strong(text, SYSTEM, max_tokens=900)
             except Exception as e:
-                raise NoAI(f"no AI writer now: {str(e)[:300]}")
+                raise NoAI(f"no good AI writer now: {str(e)[:600]}")
             try:
                 return _json(answer)
             except ValueError:
@@ -260,6 +268,14 @@ def review(src: Path, words: list[dict], duration: float, clip: dict, log=print)
             why = str(c.get("reason", ""))[:300]
             if c.get("hook_ok") is True:
                 out["hook"] = hook
+        if out["titles"]:  # one careful look only for this: posting somebody else's video gets a strike
+            try:
+                said = " ".join(llm.see(OTHERS.format(n=6, name=name), image).split())
+            except Exception as e:
+                raise NoAI(f"no AI can look at clips now: {str(e)[:600]}")
+            log(f"AI on other people's videos: {said[:200]}")
+            if not re.match(r"\W*NO\b", said, re.I):
+                out["stop"] = "somebody else's video or song"
         log(f"AI watched it, {score}/10, {out['start']} to {out['end']}: {out['what']}")
         return out
     except NoAI:

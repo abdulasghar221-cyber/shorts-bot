@@ -21,13 +21,14 @@ assert watch.window(5, 20, [], 40) is None and watch.window(20, 5, words, 40) is
 # the whole review with a fake AI
 good = {"what": "He is accused of stealing.", "others": False, "score": 8, "start": 6, "end": 24, "hook": "Did He Steal It",
         "titles": ["Lacy Gets Accused Of Stealing On Stream", "Someone Gets Accused Of Stealing", "Lacy: um"]}
+strong = llm.strong
 watch.frames_sheet = lambda src: b"jpg"
 
 
-def fake(first, *rest, looks="He sits at a desk.\nMAIN: streamer"):
+def fake(first, *rest, other="NO. Only a desk.", looks="He sits at a desk.\nMAIN: streamer"):
     answers = [json.dumps(x) for x in (first, *rest)]
-    llm.complete = lambda *a, **k: answers.pop(0)
-    llm.see = lambda *a, **k: looks
+    llm.strong = lambda *a, **k: answers.pop(0)
+    llm.see = lambda p, *a, **k: other if "Answer YES or NO" in p else looks
     llm.hear = lambda *a, **k: ""
     return watch.review(Path("none.mp4"), words, 40, {"name": "Lacy", "title": "{x}", "game_name": ""}, lambda *_: None)
 
@@ -42,6 +43,12 @@ r = fake(good, {"best": 0, "rating": 9, "hook_ok": False}, none)
 assert r["titles"] == [] and r["hook"] == ""
 assert fake({**good, "others": True}, {})["stop"] and fake({**good, "sensitive": True}, {})["stop"]
 assert fake(good, looks="Text.\n**MAIN:** waiting")["stop"]
+
+
+ok = {"best": 1, "rating": 8, "hook_ok": True}
+assert fake(good, ok, other="YES, a TikTok video.")["stop"] and fake(good, ok, other="Not sure")["stop"]
+assert not fake(good, ok, other="**NO**. Only a game.")["stop"]
+assert watch.empty_title("Pikabooirl Unleashes Chaos in Raid")
 
 
 def broken(*a, **k):
@@ -71,4 +78,26 @@ with tempfile.TemporaryDirectory() as t:
         captions.add_opening(f, text, 1440, 900)
         last = f.read_text(encoding="utf-8").strip().splitlines()[-1].replace("\\N", " ")
         assert last.endswith(text.upper()), last  # every word is on screen
+# a used up strong model is never replaced by a weaker one
+import os
+
+os.environ.update(GROQ_API_KEY="k")
+for k in ("GEMINI_API_KEY", "CF_ACCOUNT_ID", "CF_API_TOKEN"):
+    os.environ.pop(k, None)
+asked = []
+
+
+def used_up(base, key, model, *a):
+    asked.append(model)
+    raise llm.Spent("429")
+
+
+llm._openai_compat = used_up
+llm.strong = strong
+llm._listed[llm.OPENAI_COMPAT[0][1]] = ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "llama-3.3-70b-versatile", "qwen/qwen3.8-27b"]
+try:
+    llm.strong("x")
+    raise SystemExit("must fail")
+except RuntimeError:
+    assert asked == ["openai/gpt-oss-120b", "llama-3.3-70b-versatile"], asked
 print("watch OK")
