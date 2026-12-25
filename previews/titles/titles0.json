@@ -1,0 +1,143 @@
+[
+ {
+  "yt": "eVM-CVSm018",
+  "old": "Vinesauce Asks How to Parachute in GTA 6 😳",
+  "twitch": "Death by parachute",
+  "new": "Vinesauce tries a parachute tutorial and fails 💀",
+  "hook": "How to Parachute?",
+  "score": 8,
+  "what": "Vinesauce asks how to parachute, jumps off a rooftop, and dies.",
+  "from": 6.133333333333334,
+  "len": 20.6,
+  "layout": "stack",
+  "sec": 145,
+  "log": [
+   "AI sees: Two people are visible in the small window in the corner, watching the main screen which shows gameplay that appears to be from a GTA-style urban video game. The gameplay captures a character on a high rooftop at night, first preparing with a weapon, then navigating an inventory menu, and finally bailing off the ledge, falling towards the city below. The fall results in a big \"Wasted\" screen indicating the character died or was incapacitated from the fall. The video clip ends with a completely black screen. MAIN: game",
+   "title idea 'Vinesauce tries a parachute tutorial and fails 💀'",
+   "title idea 'Vinesauce asks about parachutes then dies 💀'",
+   "title idea 'Vinesauce jumps off a rooftop without a parachute 😳'",
+   "title idea 'Vinesauce learns parachuting the hard way 😭'",
+   "title idea 'Vinesauce wonders how to glide and meets Wasted 😭'",
+   "title idea \"Vinesauce's rooftop parachute experiment goes wrong 😭\"",
+   "title check: 1 of 6, 9/10, hook ok True: Title 1 precisely matches the visible actions (a parachute tutorial attempt that ends in failure) and is the most compelling for new viewers.",
+   "AI on other people's videos: NO. The streamer is playing a video game (GTA V) with their own small webcam overlaid, without any third-party video content shown larger than their camera.",
+   "AI watched it, 8/10, 6.14 to 29.0: Vinesauce asks how to parachute, jumps off a rooftop, and dies.",
+   "bot: LLM model: qwen/qwen3.8-27b",
+   "bot: LLM model: openai/gpt-oss-120b"
+  ]
+ },
+ {
+  "yt": "EFkLziPTgLc",
+  "old": "Zoil sings Every Breath You Take by The Police 😂",
+  "twitch": "Zoil riding wide",
+  "skip": "somebody else's video or song: Zoil plays a music quiz in a car, guessing song lyrics and answering a Katseye trivia question.",
+  "log": [
+   "AI sees: Here are the descriptions of each frame: **5s**: Zoil is in a car, with their feet visible. They are playing a game on a screen that says \"FINISH THE SONG\" with a song title and artist. The screen is pink. **15s**: Zoil is still in the car, but now they are visible from the chest up. The game screen has changed to orange and still says \"FINISH THE SONG\". **25s**: Zoil's feet are visible again, and the game screen is orange with a different song. **35s**: Zoil's feet are visible, and the game screen has changed to purple with a new song title \"WE COULD HAVE BEEN SO\". **45s**: Zoil's feet are visible, and the game screen has changed to purple with a new song title \"DANCE FOREVER\". **55s**: A hand is pointing at a screen that asks \"WHO IS THE YOUNGEST MEMBER OF KATSEYE?\" with options. The game screens change from \"FINISH THE SONG\" with different songs, and Zoil interacts with the game. MAIN: game",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea 'Zoil plays Finish the Song in a car 😭'",
+   "title idea 'Zoil guesses classic hits on music quiz 😭'",
+   "title idea 'Zoil tackles a tricky Katseye trivia question 😭'",
+   "title idea 'Zoil races to finish songs before time runs out 😭'",
+   "title idea 'Zoil spots the youngest member of Katseye 😭'",
+   "title idea 'Zoil sings along to Careless Whisper and more 😭'",
+   "AI watched it, 6/10, 30.33 to 55.97: Zoil plays a music quiz in a car, guessing song lyrics and answering a Katseye trivia question.",
+   "bot: LLM model: @cf/meta/llama-4-scout-17b-16e-instruct",
+   "bot: LLM model: @cf/openai/gpt-oss-120b"
+  ]
+ },
+ {
+  "yt": "QfsiggPtDlc",
+  "old": "IndoorScream Reacts With Heads Up As Magnus Hits Ground 😱",
+  "twitch": "heads up",
+  "new": "IndoorScream ambushes a fleeing NPC on snowy pier 😳",
+  "hook": "Gunfight on Snowy Pier",
+  "score": 7,
+  "what": "The streamer shoots at a fleeing NPC on a snowy pier, then walks away as a fight breaks out.",
+  "from": 2.5166666666666666,
+  "len": 17.0,
+  "layout": "wide",
+  "sec": 214,
+  "log": [
+   "AI sees: Here are the descriptions of each frame: **2s**: The player is on screen, wearing a black outfit and gray hair, aiming a gun at another character in a red jacket on a snowy pier at Del Perro Beach. The other character is running away. There is a trash can and a railing nearby. A text \"freaking Magnus on\" appears on the screen. **5s**: The player is still aiming a gun at the character in the red jacket, who is now standing still near a trash can. The player's character has not moved. **9s**: The player is still on screen, now turning their back to the camera, walking away from the other character. The other character is still running away in the distance. **12s**: The scene has changed; multiple characters are now on screen, including the player, who is walking towards the camera. There are other characters in the distance, some of whom appear to be fighting. **16s**: The player is walking alone on a snowy parking lot, away from the pier. There are cars and buildings in the background. **19s**: The player is walking away from the camera, towards a group of characters fighting on the pier. One character is lying on the ground. MAIN: game",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea 'IndoorScream ambushes a fleeing NPC on snowy pier 😳'",
+   "title idea 'IndoorScream shoots a target then walks into chaos 😳' rejected (says nothing)",
+   "title idea 'IndoorScream triggers a pier brawl after a gunshot 😳'",
+   "title idea 'IndoorScream aims, fires, and watches a fight erupt 😳'",
+   "title idea 'IndoorScream spots a fleeing enemy, then chaos follows 😳' rejected (says nothing)",
+   "title idea \"IndoorScream's quick shot leads to an epic pier showdown 😳\" rejected (says nothing)",
+   "title check: 1 of 3, 8/10, hook ok True: Title 1 accurately describes the visible ambush of a fleeing NPC on the snowy pier, and a newcomer can immediately understand the scene.",
+   "AI on other people's videos: NO. There is no recorded video, stream or show made by somebody else visible in these frames.",
+   "AI watched it, 7/10, 2.52 to 19.52: The streamer shoots at a fleeing NPC on a snowy pier, then walks away as a fight breaks out."
+  ]
+ },
+ {
+  "yt": "VgdyWxPjijU",
+  "old": "Pikabooirl Reacts to \"Daughter Impersonation\" Line 😳",
+  "twitch": "12000 dmg pvp sapper",
+  "new": "Pikabooirl rushes through Oonxia's Lair 😭",
+  "hook": "Kill This Guy",
+  "score": 5,
+  "what": "The streamer fights through a World of Warcraft encounter, triggering explosions and urging to kill the boss.",
+  "from": 0.0,
+  "len": 17.2,
+  "layout": "stack",
+  "sec": 279,
+  "log": [
+   "AI sees: Here are the descriptions of each frame: **2s**: The streamer is on screen, and a game is being played in the background. The streamer is in a small window on the left side of the screen. The game appears to be World of Warcraft, with various menus and icons visible. There is a \"Sub Goal\" text on the screen. **7s**: The streamer is still on screen, and the game continues to be played. The streamer's window is now on the bottom right side of the screen. The game scene has changed, with different characters and abilities visible. **11s**: The streamer is still present, and the game scene has changed to show a character in a different location, possibly \"Oonxia's Lair\". There is a \"Go go go\" text on the screen. **16s**: The streamer is still on screen, and the game scene shows a character in a different location, with a large explosion or effect visible. There is a \"Quick quick\" text on the screen. **20s**: The streamer is still present, and the game scene has changed to show a character in a different location, with a green background. There is a \"Sub Goal\" text on the screen. **25s**: The streamer is still on screen, and the game scene shows a character in a different location, with a large fire or explosion effect visible. There is a \"kill this guy\" text on the screen. MAIN: game",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea 'Pikabooirl battles explosive WoW boss 😭'",
+   "title idea \"Pikabooirl rushes through Oonxia's Lair 😭\"",
+   "title idea 'Pikabooirl triggers massive fire in PvP 😭'",
+   "title idea \"Pikabooirl shouts 'kill this guy' during raid 😭\"",
+   "title idea 'Pikabooirl races against Sub Goal timer 😭'",
+   "title idea 'Pikabooirl fights chaotic WoW encounter 😭'",
+   "title check: 2 of 6, 7/10, hook ok True: Title 2 directly references the shown Oonxia's Lair scene and the streamer’s movement, making it clear and appealing to new viewers.",
+   "AI on other people's videos: NO. There is no recorded video, stream or show made by somebody else visible in the given frames.",
+   "AI watched it, 5/10, 0.0 to 17.17: The streamer fights through a World of Warcraft encounter, triggering explosions and urging to kill the boss."
+  ]
+ },
+ {
+  "yt": "MfWMk2WMK1o",
+  "old": "sunnys asks \"what is wrong with you\" after candy 😂",
+  "twitch": "kandi",
+  "new": "sunnys recounts a wild rave candy tale 😭",
+  "hook": "Weird Rave Candy Story",
+  "score": 6,
+  "what": "Sunnys tells a bizarre story about a rave, a girl, and a weird candy exchange.",
+  "from": 0.31666666666666665,
+  "len": 35.8,
+  "layout": "face",
+  "sec": 290,
+  "log": [
+   "AI sees: Here are the descriptions of each frame: **3s**: Sunnys is on screen, sitting in a white chair in her room. She has long blonde hair and is wearing a black shirt. Her hands are clasped together in front of her. There is a chat window on the left side of the screen. **10s**: Sunnys is still on screen, with a similar pose and expression as the previous frame. Her mouth is slightly open. **17s**: Sunnys is still sitting in her chair, holding an object in her hands. Her expression has changed slightly. **24s**: Sunnys is still on screen, with the same background and pose as the previous frames. The chat window is still visible. **30s**: Sunnys is still sitting in her chair, with a similar expression and pose as the previous frames. Her mouth is open as if she is speaking. **37s**: Sunnys is still on screen, with her hand raised to her shoulder or ear. Her expression has changed slightly. The main content of the frames is Sunnys, the streamer, and there is no game or other person's video visible. Therefore, the last line is: MAIN: streamer",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea 'sunnys recounts a wild rave candy tale 😭'",
+   "title idea 'sunnys shares a bizarre story about a rave 😭'",
+   "title idea 'sunnys explains the weird candy encounter at a party 😭'",
+   "title idea 'sunnys describes a crazy rave moment with a girl 😭' rejected (says nothing)",
+   "title idea 'sunnys narrates an odd candy exchange at a rave 😭'",
+   "title idea 'sunnys spills the strange rave candy conversation 😭'",
+   "title check: 1 of 5, 8/10, hook ok True: Title 1 accurately describes the spoken rave‑candy story and is clear, concise, and enticing for new viewers",
+   "AI on other people's videos: NO. There is no recorded video, stream or show made by somebody else visible in these frames.",
+   "AI watched it, 6/10, 0.32 to 36.05: Sunnys tells a bizarre story about a rave, a girl, and a weird candy exchange."
+  ]
+ },
+ {
+  "yt": "zlmwt6cfmjg",
+  "old": "NattyNattLoL: \"His Name Was Tor\" 😂",
+  "twitch": "W TOR",
+  "skip": "weak clip, 4/10: NattyNattLoL thanks a viewer named Tor while showing a 0‑1 loss screen.",
+  "log": [
+   "AI sees: 3s: The streamer's game screen is visible, showing a chat log with many messages. The streamer is not visible. There is no big text on the screen. 10s: The streamer's game screen is still visible, but now the streamer's face appears in a small box at the top right. 17s: The streamer's face is now visible in a larger box at the bottom left of the game screen. 24s: The streamer's face is still visible in a box, and their mouth is open as if they are speaking. 30s: The game screen is black, and the streamer's face is visible in a box at the bottom. 37s: The game screen shows a League of Legends match in progress, with the streamer's face in a box at the bottom right and another person's face in a box at the bottom left. Big text on the screen says \"W/L 0-1\". MAIN: game",
+   "Second speech check not available: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/audio/transcriptions",
+   "title idea 'NattyNattLoL thanks Tor after a loss 😂'",
+   "title idea 'NattyNattLoL gives a shoutout to a fan 😂'",
+   "title idea 'NattyNattLoL reacts to a sad defeat 😂'",
+   "title idea \"NattyNattLoL shares a viewer's story 😂\"",
+   "title idea 'NattyNattLoL shows a 01 loss screen 😂'",
+   "title idea \"NattyNattLoL talks about Tor's support 😂\"",
+   "AI watched it, 4/10, 18.6 to 38.35: NattyNattLoL thanks a viewer named Tor while showing a 0‑1 loss screen."
+  ]
+ }
+]
