@@ -50,6 +50,8 @@ def broken(*a, **k):
 
 from clipper import nsfw
 
+assert watch.empty_title("Pikabooirl's 'Go Go Go' Raid Moment") and not watch.empty_title("Lacy Is Blamed For A Missing Car")
+
 assert not nsfw.false_alarm(Path("x"), [{"t": 1.0, "score": 0.9}]), "a strong hit is never argued with"
 assert not nsfw.false_alarm(Path("x"), [{"t": float(i), "score": 0.4} for i in range(4)]), "many hits neither"
 llm.see = broken

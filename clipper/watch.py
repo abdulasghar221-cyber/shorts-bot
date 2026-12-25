@@ -76,8 +76,8 @@ Bad titles (nobody knows what they mean):
 - flowtives Bang Baby Epax Down
 
 6. "others": true if the main thing in this clip is somebody else's work: the streamer watches another
-   person's video, stream, show or trailer, or a known song is sung or played. Not when they
-   play any game (browser games too), read chat, talk about something, or are outside with other people.
+   person's video, stream, show or trailer, or a known song is sung or played, also inside a
+   music quiz or karaoke game. Not when they play any other game (browser games too), read chat, talk about something, or are outside with other people.
 7. "sensitive": true if the clip is about suicide or wanting to die, sex or body parts, somebody's
    sexuality, race or religion, a real tragedy, or makes fun of a child.
 
@@ -97,7 +97,8 @@ Be strict. For each title: is every part of it clearly shown or said in the clip
 never seen this streamer understand it right away?
 "best": the number of the title that is true, clear and most makes you want to watch. 0 if none is both true
 and clear.
-"rating": 1 to 10 for that title. 9: true, and you want to see it. 7: true and clear. 5 or less: a stranger
+"rating": 1 to 10 for that title. 9: true, and you want to see it. 7: true, clear, and it says what happens.
+5 or less: it only names an activity or a moment ("Plays A Game", "Raid Moment") and not what happens, a stranger
 asks "what does that mean?", it uses stream slang or an unknown name as if everybody knows it, it is bad
 English, or it says something the clip does not show.
 "hook_ok": true only if the opening line is true and makes sense.
@@ -121,6 +122,14 @@ everyday words. No slang, no names nobody knows, no random quotes. Explain an un
 instead of using its name. Only what the clip shows. 30 to 60 characters, no hashtags, no dashes, no swear words.
 
 JSON: {{"titles": ["..."]}}"""
+
+
+def empty_title(title: str) -> list[str]:
+    """Titles that sound like something and say nothing: "'Go Go Go' Raid Moment"."""
+    low = re.sub(r"[^a-z0-9' ]", " ", title.lower())
+    if re.search(r"\bmoments?\b", low) or re.search(r"\b(\w+) \1\b", low):
+        return ["says nothing"]
+    return []
 
 
 def frames_sheet(src: Path, n: int = 6, width: int = 512) -> bytes | None:
@@ -215,7 +224,7 @@ def review(src: Path, words: list[dict], duration: float, clip: dict, log=print)
             good = []
             for t in ideas or []:
                 t = finish(str(t))
-                bad = problems(t, name)
+                bad = problems(t, name) + empty_title(t)
                 log(f"title idea {t!r}" + (f" rejected ({', '.join(bad)})" if bad else ""))
                 if not bad:
                     good.append(t)
