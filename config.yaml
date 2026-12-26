@@ -35,7 +35,7 @@ lanes:
   # ---- Real footage lanes (Twitch clips, credited in every description) ----
   gta6:
     type: clips
-    enabled: true
+    enabled: false         # off 26 Dec 2026: middle Short got 2 views (113 Shorts)
     mode: game             # top clips in the category, any streamer
     game_names:
       - Grand Theft Auto VI
@@ -48,7 +48,7 @@ lanes:
 
   streamers:
     type: clips
-    enabled: true
+    enabled: false         # off 26 Dec 2026: middle Short got 1 view (108 Shorts). The ranking lane still uses this list
     mode: allowlist        # only these streamers, any game they play
     any_game: true
     streamers:
@@ -68,22 +68,27 @@ lanes:
     max_clip_seconds: 60
     language: en
 
+  minecraft:
+    type: clips            # our 3 most viewed Shorts are all Minecraft (26 Dec 2026)
+    enabled: true
+    min_share: 0.5         # at least half of the uploads while there are fresh clips
+    mode: game
+    game_names:
+      - Minecraft
+    lookback_hours: 48
+    min_views: 50          # only about 1 clip a day passes 200, and Twitch views did not predict ours
+    min_score: 3           # the AI called our second best clip boring (3 of 10), so it is less strict here
+    min_clip_seconds: 15
+    max_clip_seconds: 60
+    language: en
+
   trending:
-    type: clips            # top English clips of the day in the biggest categories: the volume for 50 a day
+    type: clips            # top English clips of the day with real people in them
     enabled: true
     mode: game             # any streamer, best scoring clips first
-    game_names:
+    game_names:            # other games got about half the views of these (22 Shorts, 26 Dec 2026)
       - Just Chatting
       - IRL
-      - League of Legends
-      - Fortnite
-      - Minecraft
-      - Chess
-      - World of Warcraft
-      - Grand Theft Auto V
-      - "Call of Duty: Warzone"
-      - VALORANT
-      - Counter-Strike
       - Special Events
     lookback_hours: 24
     min_views: 200
@@ -220,7 +225,7 @@ lanes:
   # ---- AI lanes (script, voice and visuals are generated; labeled as synthetic) ----
   choice:
     type: choice           # "You Decide": POV story, comments vote A or B, the next part plays the winner
-    enabled: true          # needs a writer key and PIXABAY_API_KEY, like ai_story
+    enabled: false         # off 26 Dec 2026: 1 view on 9 Shorts, and the bot cannot read the votes
     parts: 3               # part 1 and 2 end on a choice, part 3 ends the story
     vote_hours: 20         # count the comments this long after a part goes up, then post the next part
     max_open: 2            # series waiting on votes at once
@@ -235,7 +240,7 @@ lanes:
 
   ai_story:
     type: story
-    enabled: true          # needs a free writer key (GROQ_API_KEY or GEMINI_API_KEY) and PIXABAY_API_KEY
+    enabled: false         # off 26 Dec 2026: middle Short got 0 views, and it eats the free AI the clips need
     source: auto           # Higgsfield AI video if its keys are set, else free Pixabay stock footage
     model: bytedance/seedance-2.5/text-to-video   # Higgsfield model path
     clip_seconds: 5

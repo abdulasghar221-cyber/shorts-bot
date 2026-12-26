@@ -236,6 +236,7 @@ def review(src: Path, words: list[dict], duration: float, clip: dict, log=print)
     try:
         d = ask(ASK, title=clip.get("title", ""), dur=duration, lo=int(LO), hi=int(HI))
         score = int(round(float(d["score"])))
+        enough = clip.get("min_score") or MIN_SCORE
 
         def usable(ideas) -> list[str]:
             good = []
@@ -262,7 +263,7 @@ def review(src: Path, words: list[dict], duration: float, clip: dict, log=print)
             out["stop"] = "somebody else's video or song"
         why = "no title followed the rules"
         for again in (False, True):
-            if out["titles"] or score < MIN_SCORE or out["stop"]:
+            if out["titles"] or score < enough or out["stop"]:
                 break
             if again:  # a good clip deserves a second try, now the writer knows what was wrong
                 titles = usable(ask(RETRY, what=out["what"], old="\n".join(titles), why=why).get("titles"))

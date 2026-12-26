@@ -128,7 +128,7 @@ def render_short(
         seen = watch.review(src, words, info["duration"], clip, log)
         if seen["stop"]:
             raise SkipClip(f"{seen['stop']}: {seen['what']}")
-        if seen["score"] < watch.MIN_SCORE:
+        if seen["score"] < (clip.get("min_score") or watch.MIN_SCORE):
             raise SkipClip(f"weak clip, {seen['score']}/10: {seen['what']}")
         if not seen["titles"]:
             raise SkipClip(f"no title that is true and clear: {seen['what']}")
