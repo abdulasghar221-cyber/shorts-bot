@@ -23,3 +23,20 @@ for i in range(0, len(tws), 100):
 out = Path("previews"); out.mkdir(exist_ok=True)
 json.dump({"now": time.time(), "videos": list(vids.values())}, open(out / "study.json", "w", encoding="utf-8"), ensure_ascii=False)
 print(len(vids), "videos", sum("views" in v for v in vids.values()), "with numbers")
+
+# supply: how many fresh English clips a day each category has
+import datetime as dt, collections
+cfg = {"type": "clips", "mode": "game", "lookback_hours": 24, "min_views": 50, "min_clip_seconds": 15, "max_clip_seconds": 60, "language": "en"}
+sup = {}
+for g in ["Minecraft", "Just Chatting", "IRL", "ROBLOX", "Special Events"]:
+    try:
+        c = tw.find_clips({**cfg, "game_names": [g]}, [])
+        sup[g] = {str(m): sum(x["views"] >= m for x in c) for m in (50, 100, 200, 400)} | {"streamers": len({x.get("streamer_login") for x in c}),
+                  "top": [(x["views"], x["streamer_login"], x["title"]) for x in c[:25]]}
+    except Exception as e:
+        sup[g] = repr(e)[:200]
+st_ = {}
+priv = [v["id"] for v in vids.values() if v.get("privacy") == "private"]
+for x in yt.videos().list(part="status,contentDetails,snippet", id=",".join(priv)).execute()["items"]:
+    st_[x["id"]] = {**x["status"], "restr": x["contentDetails"].get("regionRestriction"), "t": x["snippet"]["title"], "p": x["snippet"]["publishedAt"]}
+json.dump({"supply": sup, "private": st_}, open(out / "supply.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
