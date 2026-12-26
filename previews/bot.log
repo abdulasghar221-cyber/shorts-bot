@@ -1,0 +1,219 @@
+[0;93m2026-12-26 10:01:42.533677998 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+::add-mask::gg9mzrxb58e9w0l2zpsl4at16l550k
+::add-mask::gg9mzrxb58e9w0l2zpsl4at16l550k
+::add-mask::301079453403-c6elbv81718slp37f5sgb6lap80ku4te.apps.googleusercontent.com
+::add-mask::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
+::add-mask::1//04htfEjxB03h7CgYIARAAGAQSSQF-L9IrQpt9Tu2MuBoAww_yeoykxMJ6DwzAwFOTI28QqdF9zMjQAYtsrMx-j0gUlEcjdYx7O_vIB9eWRzSMKCiPnddhd4Z6K5A
+key check TWITCH_CLIENT_ID: ok (length 30)
+key check TWITCH_CLIENT_SECRET: ok (length 30)
+key check YT_CLIENT_ID: ok (length 72)
+key check YT_CLIENT_SECRET: ok (length 35)
+key check YT_REFRESH_TOKEN: ok (length 127)
+Lane order: ['minecraft']
+[minecraft] 120 candidate clips, 115 new
+[minecraft] trying BombasticFreezingHedgehogPanicVis-2dqNuDzlI1rrVcqO conexion 298 views 30s: '????'
+VOD sync checked against the clip: -15 ms
+Using VOD source quality (1080p, strength 0.99, real start -30.0s from Twitch's offset)
+Speech 0.30 words/s, steady sound 26%
+LLM model: qwen/qwen3.8-27b
+AI sees: This clip features a streamer playing the Minecraft MMORPG "Mynehem," visible in a small web cam window in the corner. In the first two frames, the player is stationary on a wooden platform, facing a game menu that displays tournament information. After the menu disappears, the streamer takes control, jumping down onto the grass below and running through the main hub area. Towards the end of the clip, the player pulls out an item that looks like a full-screen smartphone displaying a game called 'FROST'. MAIN: game
+LLM model: openai/gpt-oss-120b
+title idea 'conexion jumps into Mynehem hub and runs 😳'
+title idea 'conexion discovers hidden FROST phone app 😭'
+title idea 'conexion drops from platform into bustling hub 😭'
+title idea 'conexion explores Mynehem tournament area live 😭'
+title idea 'conexion pulls out mysterious smartphone in game 😭'
+title idea 'conexion races through hub and finds FROST game 😭'
+title check: 6 of 6, 9/10, curious 8, safe True, hook ok True: Title 6 clearly shows the streamer racing through the hub and discovering the FROST smartphone, which is both accurate and compelling for new viewers.
+AI on other people's videos: YES. The streamer is holding up a smartphone in the frame at 22 seconds, which is clearly displaying a recorded video of the Minecraft game.
+AI watched it, 5/10, 2.42 to 20.0: The streamer jumps from a wooden platform, runs through the Mynehem hub, and opens a smartphone app called FROST.
+[minecraft] skipped BombasticFreezingHedgehogPanicVis-2dqNuDzlI1rrVcqO for good: somebody else's video or song: The streamer jumps from a wooden platform, runs through the Mynehem hub, and opens a smartphone app called FROST.
+[minecraft] trying CooperativeFamousEyeballSoonerLater-fyfbShPZcWtlmoXL Couriway 275 views 21s: 'christmas miracle damage cancel | 10150'
+VOD sound and picture sync cannot be checked, using the clip file
+Speech 1.18 words/s, steady sound 67%
+AI sees: A frame shows the Minecraft character 'Couriway' crafting a Totem of Undying in an Ender Chest, with a window displaying his face. The main view then shifts to the End dimension, where the player looks out from the central obsidian pillar at a floating island. A pause menu briefly appears on the screen, allowing access to game options. When play resumes, the player's perspective moves to show the exterior of a built shelter and a complex machine structure next to the End dragon's spawn area. MAIN: game
+title idea 'Couriway Crafts a Totem and Reveals End Base 👀'
+title idea 'Couriway Builds a Machine Near the End Dragon 😭'
+title idea 'Couriway Uses Damage Cancel Trick in the End 😭'
+title idea 'Couriway Shows His End Shelter and Complex Contraption 😭'
+title idea 'Couriway Demonstrates a Christmas Miracle Damage Cancel 😭'
+title idea 'Couriway Explores the End While Crafting a Totem 😭'
+title check: 1 of 6, 0/10, curious 0, safe True, hook ok False: Opening line mentions damage cancel, which isn’t demonstrated in the footage.
+title idea 'Couriway creates a protective charm and shows his base 😭'
+title idea 'Couriway builds a large machine next to the End dragon 😭'
+title idea 'Couriway shows his End shelter with a complex contraption 😭'
+title idea 'Couriway crafts a safety totem before exploring the End 😭'
+title idea 'Couriway reveals a floating island from an obsidian pillar 👀'
+title idea 'Couriway opens the pause menu then shows his End machine 😭'
+title check: 5 of 6, 9/10, curious 8, safe True, hook ok True: Title 5 accurately describes the floating island seen from the obsidian pillar, is clearly shown, and is the most intriguing hook for new viewers.
+AI on other people's videos: NO. The stream consists only of the streamer's own Minecraft gameplay, F3 debug overlay, and a single self-contained webcam feed with no external media or other channels visible.
+AI watched it, 7/10, 3.29 to 19.87: Couriway crafts a Totem of Undying and shows his End base with a machine near the dragon.
+Layout stack, keep 1 part(s) 16.6s of 21.1s, punch ins at [np.float64(1.37), np.float64(8.87)], burned captions: False
+Sync check passed, sound within 0 ms
+[dry run] [minecraft] Couriway reveals a floating island from an obsidian pillar 👀 -> out/minecraft_CooperativeFamousEyeballSoonerLater-fyfbShPZcWtlmoXL.mp4
+Lane order: ['minecraft']
+[minecraft] trying NeighborlySpeedyMochaLitFam-OH3du_kv_2Z6WauN RaiN_DyNasty 284 views 30s: 'YOOOOO'
+VOD sync checked against the clip: -15 ms
+Using VOD source quality (1080p, strength 0.96, real start -30.0s from Twitch's offset)
+Speech 2.03 words/s, steady sound 21%
+AI sees: The video shows Minecraft gameplay from the perspective of a player named ParkerGameBrain, who is surrounded by other players including Chloes_Dutlechs and ykklaurx. Although the viewer's character appears as an invincible diamond-armor-wearing entity, the player takes damage and falls from a hill, displaying red "Baka_meta is not following!" text on the screen. During the chaotic movement, the game interface briefly shifts to a inventory menu where the "Splash Potion of Swiftness" is highlighted. Throughout the clip, the streamer is visible via facecam in the top-left corner watching the action. MAIN: game
+title idea 'RaiN_DyNasty sees diamond armor fail 💀'
+title idea 'RaiN_DyNasty watches Parker tumble off hill 😭'
+title idea 'RaiN_DyNasty catches unexpected Minecraft fall 😭'
+title idea 'RaiN_DyNasty reacts to Baka_meta warning 😭'
+title idea 'RaiN_DyNasty spots splash potion glitch 😭'
+title idea 'RaiN_DyNasty streams chaotic player drop 😭'
+title check: 1 of 6, 9/10, curious 8, safe True, hook ok True: Title 1 clearly shows diamond armor failing, a surprising event that a new viewer can instantly grasp and wants to watch.
+AI on other people's videos: NO, the footage only displays the streamer's Minecraft gameplay alongside their own webcam feed without any external video players or logos from other platforms.
+AI watched it, 6/10, 0.0 to 16.8: The Minecraft player wearing diamond armor falls off a hill, takes damage, and a red "Baka_meta is not following!" warning appears while the inventory briefly shows a splash potion of swiftness.
+Layout wide, keep 1 part(s) 16.8s of 30.0s, punch ins at [np.float64(0.85), np.float64(5.75), np.float64(16.05)], burned captions: True
+Sync check passed, sound within 0 ms
+[dry run] [minecraft] RaiN_DyNasty sees diamond armor fail 💀 -> out/minecraft_NeighborlySpeedyMochaLitFam-OH3du_kv_2Z6WauN.mp4
+Lane order: ['minecraft']
+[minecraft] trying CrypticIncredulousLegDoggo-iq8Cc7wg4mlZTVto BasicallySnail 158 views 30s: 'snail meowing'
+VOD sound and picture sync cannot be checked, using the clip file
+Transcription failed: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 1
+Speech 0.00 words/s, steady sound 34%
+AI sees: In a dark Minecraft cave, the player gets stuck standing under a minecart on a track. A large, purple "Error" message appears on the screen, which is quickly followed by the in-game subtitle "make that work". The player then panics and moves, with captions reading "meow **** dude" and "catch a meow" appearing. The frames are extremely noisy and low-contrast, indicating fast movement in a very dark environment. MAIN: game
+title idea 'BasicallySnail Gets Trapped Under a Minecart 😭'
+title idea 'BasicallySnail Triggers Glitchy Error in Cave 😭'
+title idea 'BasicallySnail Panics Over Purple Error Message 😭'
+title idea 'BasicallySnail Stumbles Into Minecart Mishap 😭'
+title idea 'BasicallySnail Faces Dark Cave Glitch 😭'
+title idea 'BasicallySnail Battles a Minecart Trap 😭'
+title check: 2 of 6, 8/10, curious 8, safe True, hook ok True: The clip clearly shows a purple error appearing while the player is stuck under a minecart, making the glitchy error title accurate and intriguing.
+AI on other people's videos: NO, the frames only show the streamer's own Minecraft gameplay with subtitles and a bit of chat overlay.
+AI watched it, 6/10, None to None: The streamer gets trapped under a minecart in a dark Minecraft cave, sees a large purple error message, and frantically tries to move while goofy captions appear.
+[minecraft] skipped CrypticIncredulousLegDoggo-iq8Cc7wg4mlZTVto for good: static or black screen (change 8.49, dark 0.69)
+[minecraft] trying ArbitraryClumsyGrouseBibleThump-YZcGC5h0QYi_E9jX infume 280 views 59s: 'infume’s friends have seen “SHOOT ME!”'
+VOD sync checked against the clip: -32 ms
+Using VOD source quality (1080p, strength 1.00, real start -57.9s from Twitch's offset)
+Speech 2.24 words/s, steady sound 35%
+AI sees: The clip is a Twitch stream of Minecraft gameplay featuring two people visible in webcam overlays. At 5s and 15s, the screen is black except for the chat and a single person in a red hood. From 24s to 54s, the Minecraft game is visible alongside a smaller overlay showing a second person in a white hood. The gameplay involves being in a wooden indoor area, opening an inventory to craft or move items, and interacting with the Shulker Box. MAIN: streamer
+title idea 'infume hears friends scream "Shoot me!" in Minecraft 😳'
+title idea 'infume opens a shulker box while "Shoot me!" repeats 😭'
+title idea 'infume\'s stream erupts with "Shoot me!" chants 😭'
+title idea 'infume gets bombarded by "Shoot me!" memes in chat 😭'
+title idea 'infume deals with endless "Shoot me!" DMs while crafting 😭'
+title idea 'infume watches friends yell "Shoot me!" during Minecraft play 😭'
+title check: 2 of 6, 8/10, curious 6, safe True, hook ok False: Title 2 correctly reflects the visible shulker‑box interaction and the repeated “Shoot me!” line, while the other titles contain inaccurate or unclear claims.
+AI on other people's videos: NO, there is no other person's video, stream, or show visible in the frames.
+AI watched it, 5/10, 39.14 to 57.12: Infume and a friend repeatedly shout “Shoot me!” while opening a shulker box in Minecraft.
+[minecraft] skipped ArbitraryClumsyGrouseBibleThump-YZcGC5h0QYi_E9jX for good: gameplay is a frozen screen 47% of the time
+[minecraft] trying EncouragingDifferentPheasantPeteZaroll-C2D0laTQjyOZN32k Legundo 174 views 34s: 'YEET'
+VOD sync checked against the clip: -23 ms
+Using VOD source quality (1080p, strength 0.98, real start -33.5s from Twitch's offset)
+Speech 2.75 words/s, steady sound 44%
+AI sees: A small facecam in the upper left corner shows the streamer's room with a man sitting in a black chair who reacts, turns his head, and occasionally raises his hand near his face. The main view is a Minecraft nightmare-mode survival area during the evening, featuring a huge stone plaza, burning campfires, and numerous other player characters like "Rydex0v" moving about in the background. The streamer's first-person camera slowly pans and drifts slightly to the right, shifting his view of the distant crowd while the server chat and scoreboards remain visible on the sides. Chat messages like "rudeee" and "[CONO CREO]" begin to appear on the right side of the screen during the later frames. MAIN: game
+title idea 'Legundo Tries to Throw a Wall in Minecraft 😭'
+title idea 'Legundo Shares a TwitchCon RopeDrop Story 😭'
+title idea 'Legundo Explains the Night Plaza Mystery 😭'
+title idea 'Legundo Narrates a Crazy WallThrow Tale 😭'
+title idea 'Legundo Walks Through a Haunted Minecraft Plaza 😭'
+title idea 'Legundo Describes a Weird TwitchCon Moment 😭' rejected (says nothing)
+title check: 2 of 5, 8/10, curious 7, safe True, hook ok True: Only title 2 accurately reflects spoken content and visible elements, making it the clear, understandable choice.
+AI on other people's videos: NO, the stream only displays the streamer's own go-to camera and the game they are playing.
+AI watched it, 4/10, 0.0 to 22.03: Legundo talks about a TwitchCon rope‑drop story while the camera drifts over a night‑time Minecraft plaza with other players.
+Layout stack_tight, keep 1 part(s) 22.0s of 33.5s, punch ins at [np.float64(6.7), np.float64(10.75), np.float64(18.8)], burned captions: False
+Sync check passed, sound within 0 ms
+nudity second look: NO, the image shows a fully clothed man and small, pixelated game characters with no nudity.
+nudity second look: NO, the images show a man wearing clothes and a video game scene with no exposed skin or nudity.
+[dry run] [minecraft] Legundo Shares a TwitchCon RopeDrop Story 😭 -> out/minecraft_EncouragingDifferentPheasantPeteZaroll-C2D0laTQjyOZN32k.mp4
+Lane order: ['minecraft']
+[minecraft] trying CalmColorfulShallotPeoplesChamp-DLW3mMcgk3ATN9EZ Legundo 219 views 52s: "Girl.. You're Getting Proposed To"
+VOD sync checked against the clip: -20 ms
+Using VOD source quality (1080p, strength 0.98, real start -52.0s from Twitch's offset)
+Speech 1.71 words/s, steady sound 48%
+AI sees: The clip primarily displays a full-screen web browser overlaid on a Minecraft game. The main content is a social media post from the user "Legundo" showing a photo of him kissing his partner, with the caption "The heart Christmas present was so excited for me to marry the love of my life." A smaller video feed in the bottom left corner shows the streamer sitting in his room. In the background, the Minecraft world is visible but static. The only action or change visible across the frames is the scrolling text in the chat box on the far left, where viewer messages update over time. MAIN: game
+title idea 'Legundo reveals his surprise marriage post 👀'
+title idea 'Legundo talks about a proposal while showing a kiss 😭'
+title idea "Legundo shares his partner's proposal surprise live 😭"
+title idea "Legundo jokes 'Girl you're getting proposed' on stream 😂"
+title idea "Legundo's chat reacts to his unexpected marriage reveal 👀"
+title idea 'Legundo shows a kiss post and talks about a proposal 😭'
+title check: 4 of 6, 9/10, curious 8, safe True, hook ok True: Title 4 precisely matches the spoken joke and on‑screen line, is fully shown, clear to newcomers, and makes the clip enticing.
+AI on other people's videos: YES. Legundo's Discord camera feed displays an embedded video of another person (the man and woman kissing) separate from his own small webcam.
+AI watched it, 6/10, 17.69 to 35.83: Legundo shows a social media post of himself kissing his partner while commenting that she’s about to get proposed to.
+[minecraft] skipped CalmColorfulShallotPeoplesChamp-DLW3mMcgk3ATN9EZ for good: somebody else's video or song: Legundo shows a social media post of himself kissing his partner while commenting that she’s about to get proposed to.
+[minecraft] trying HeadstrongTameTeaOptimizePrime-ZUL-sZz1XUT7yc5H sweatgod 198 views 42s: '???'
+VOD sync checked against the clip: -12 ms
+Using VOD source quality (1080p, strength 0.99, real start -34.5s from Twitch's offset)
+Speech 0.64 words/s, steady sound 18%
+AI sees: The screen is filled with a Minecraft SMP game world, featuring snowy, red-and-white festive structures. A small webcam view in the top-left corner shows the streamer's face as he reacts to events in the game. In the first frame, the player is standing on a large snow and ice platform, but the subsequent frames all show the player having paused the game and opened the main menu. The streamer can be seen talking to the camera while this pause menu is displayed. MAIN: streamer
+title idea 'sweatgod discovers massive gifted subs 😭'
+title idea 'sweatgod reacts to high tier gifts 😭'
+title idea 'sweatgod thanks mysterious donor live 😭'
+title idea 'sweatgod pauses Minecraft for surprise gifts 😭'
+title idea 'sweatgod talks about 20 gifted subs 😭'
+title idea 'sweatgod gets confused by tier 1 donor 😭'
+AI watched it, 2/10, 0.02 to 18.0: The streamer pauses the Minecraft game, opens the main menu and talks to the camera about receiving gifted subs while festive snowy scenery is visible in the background.
+[minecraft] skipped HeadstrongTameTeaOptimizePrime-ZUL-sZz1XUT7yc5H for good: weak clip, 2/10: The streamer pauses the Minecraft game, opens the main menu and talks to the camera about receiving gifted subs while festive snowy scenery is visible in the background.
+[minecraft] trying ArborealFilthyNigiriFunRun-NBm-W1_DVqiJIYmy Proper 188 views 30s: 'Luh stream || !newvid !discord !socials !lunar'
+VOD sync checked against the clip: -15 ms
+Using VOD source quality (1080p, strength 0.96, real start -29.2s from Twitch's offset)
+Speech 1.37 words/s, steady sound 26%
+AI sees: The clip features a streamer in a webcam overlay while playing Minecraft. The game screen initially shows the player standing on a cobblestone platform with adjacent TNT blocks. At the 12-second mark, the text "VICTORY" appears in the center, followed by the message "InProper won TNT Tag!". In the subsequent frames, the main game area is obscured by large green screens, although team names like "HTS" and "LT4" remain visible on the side. MAIN: game
+title idea 'Proper wins TNT Tag in Minecraft 😭'
+title idea 'Proper dominates TNT Tag with explosive victory 😭'
+title idea 'Proper claims victory as TNT erupts 😭'
+title idea 'Proper triumphs in chaotic TNT Tag match 😭'
+title idea 'Proper secures win as green screen covers arena 😭'
+title idea 'Proper celebrates TNT Tag win with flashing banner 💀'
+title check: 5 of 6, 8/10, curious 7, safe True, hook ok True: Title 5 accurately describes the win and the green‑screen covering the arena, which is clearly shown.
+AI on other people's videos: NO, the frames only show the streamer's own camera and Minecraft gameplay with no external videos, logos, or other stream pages visible.
+AI watched it, 8/10, 1.78 to 18.78: Proper wins a TNT Tag match, with a victory banner flashing on screen.
+Layout wide, keep 1 part(s) 17.0s of 30.0s, punch ins at [np.float64(3.87), np.float64(9.07)], burned captions: True
+Sync check passed, sound within 0 ms
+nudity second look: NO, the visible person is fully clothed with appropriate attire for a family friendly channel.
+nudity second look: no the in-game camera view shows a wide-angle perspective of a city that includes bare breasts and buttocks.
+[dry run] [minecraft] Proper secures win as green screen covers arena 😭 -> out/minecraft_ArborealFilthyNigiriFunRun-NBm-W1_DVqiJIYmy.mp4
+Lane order: ['minecraft']
+[minecraft] trying ConsiderateSecretiveNewtBuddhaBar-Ty9mwxej9zTsUeeE Svambzz 153 views 16s: 'f'
+Speech 0.62 words/s, steady sound 31%
+AI sees: A male streamer is visible in a small overlay window while playing Minecraft in a futuristic base. The game screen shows intense combat with particles, lasers, and damage numbers, causing the player's health to drop from 20 to 12. Large subtitles in the center of the screen display phrases like "Mark boys mark" and "godt spillet mand" to translate his commentary. The video ends with the camera view shifting to a large black block inside the base. MAIN: game
+title idea 'Svambzz battles lasers in a futuristic Minecraft base 😭'
+title idea 'Svambzz dodges damage as health drops in intense fight 😭'
+title idea "Svambzz shouts 'Mark boys' during chaotic Minecraft combat 😭"
+title idea "Svambzz's health plummets while lasers blaze the base 😭"
+title idea 'Svambzz reveals a mysterious black block after fierce battle 👀'
+title idea 'Svambzz comments on a wild Minecraft fight 😭'
+title check: 5 of 6, 9/10, curious 9, safe True, hook ok True: Title 5 accurately depicts the revealed black block and creates strong curiosity, making it the most compelling and clear option.
+AI on other people's videos: NO. The video displays a standard Twitch stream layout featuring the game Minecraft and a webcam of the streamer, without any evidence of other recorded videos or social media players.
+AI watched it, 8/10, 0.0 to 16.25: Svambzz fights a laser‑filled battle in his futuristic Minecraft base as his health drops and he shouts "Mark boys mark".
+Layout stack, keep 1 part(s) 16.2s of 16.2s, punch ins at [np.float64(9.75)], burned captions: False
+Sync check passed, sound within 0 ms
+[dry run] [minecraft] Svambzz reveals a mysterious black block after fierce battle 👀 -> out/minecraft_ConsiderateSecretiveNewtBuddhaBar-Ty9mwxej9zTsUeeE.mp4
+Lane order: ['minecraft']
+[minecraft] trying CogentWealthyMomTwitchRaid-RIa3JVxg6IvyWjzh Legundo 195 views 45s: 'Sherpa Crimes'
+VOD sync checked against the clip: -30 ms
+Using VOD source quality (1080p, strength 1.00, real start -44.2s from Twitch's offset)
+Speech 1.83 words/s, steady sound 43%
+AI sees: A bald man with glasses is the central figure, sitting indoors with a lit shelf behind him and a small dog resting on the floor. He is shown in a series of close-up frames where he makes various facial expressions and gestures, such as smiling, touching his chin, and covering his mouth with his hand. His posture and hand movements change from frame to frame, reacting to something off-screen or in chat. The game "LEBUNDO" is mentioned as the context in the overlay text, but no actual gameplay is visible; the focus is entirely on his face and reactions. A large Twitch chat window is visible on the right side of the screen throughout. MAIN: streamer
+title idea 'Legundo blames Sherpa blanket for alpaca deaths 😭'
+title idea 'Legundo explains weird Sherpa murder rumor 😭'
+title idea 'Legundo talks texture myth about Sherpa 😭'
+title idea 'Legundo jokes about alpaca massacre claim 😂'
+title idea 'Legundo debates if Sherpa is a war crime 😭'
+title idea 'Legundo reacts to bizarre Sherpa conspiracy 😭'
+title check: 2 of 6, 8/10, curious 8, safe True, hook ok True: Title 2 accurately matches the spoken remarks about a weird Sherpa murder rumor, is clear, and piques interest.
+AI on other people's videos: YES, the frames show gameplay from a game (League of Legends) on the screen behind the streamer.
+AI watched it, 5/10, 0.0 to 27.03: The streamer makes exaggerated facial reactions while talking about a Sherpa blanket supposedly murdering alpacas.
+[minecraft] skipped CogentWealthyMomTwitchRaid-RIa3JVxg6IvyWjzh for good: somebody else's video or song: The streamer makes exaggerated facial reactions while talking about a Sherpa blanket supposedly murdering alpacas.
+[minecraft] trying RelentlessTentativeDolphinSwiftRage-Fss-C0URs-r4rB-n Legundo 191 views 28s: 'Hello Future Legundo'
+VOD sync checked against the clip: -5 ms
+Using VOD source quality (1080p, strength 1.00, real start -27.6s from Twitch's offset)
+Speech 1.81 words/s, steady sound 58%
+AI sees: The clip constantly shows a man in glasses speaking in a small inset box on the left while a sky-based Minecraft world is displayed. In the game, the player character holds a blue magic item and looks out over a cliffside base toward a distant island. Throughout the frames, the text of gift and chat messages appears and fades in the play area, but the player's position and the game scene remain almost completely static. MAIN: game
+title idea 'Legundo reflects on a future message 😭'
+title idea 'Legundo questions his past self in Minecraft 😭'
+title idea 'Legundo shares a mysterious cliffside view 😭'
+title idea 'Legundo ponders a blue magic item 😭'
+title idea 'Legundo looks toward a distant island 😭'
+title idea 'Legundo talks to his future self online 😭'
+title check: 1 of 6, 9/10, curious 8, safe True, hook ok True: Title 1 accurately reflects the spoken line and visible scene, so it’s clear, understandable and intriguing for viewers who haven’t seen the streamer.
+AI on other people's videos: NO. The stream shows the legitimate Twitch layout with the streamer's own facecam in the corner and multiple game screens.
+AI watched it, 3/10, 0.6 to 23.02: The streamer looks over a cliffside base while holding a blue magic item and talks to his future self about a mysterious event.
+Layout stack, keep 2 part(s) 21.3s of 27.7s, punch ins at [np.float64(0.85), np.float64(14.3), np.float64(18.3)], burned captions: False
+Sync check passed, sound within 0 ms
+[dry run] [minecraft] Legundo reflects on a future message 😭 -> out/minecraft_RelentlessTentativeDolphinSwiftRage-Fss-C0URs-r4rB-n.mp4
+Done. 6 processed.
