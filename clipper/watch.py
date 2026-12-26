@@ -14,7 +14,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from . import llm
+from . import llm, safety
 from .moments import _lines, clean_hook
 
 MIN_SCORE = 5        # out of 10, for the clip
@@ -65,7 +65,7 @@ several people can be talking:
    the claim, the problem, the moment before it goes wrong. No greetings, no "so", no "um", no half sentence.
    End right after the payoff. Between {lo} and {hi} seconds long when the clip allows it.
 4. "hook": 3 to 6 words shown big on screen in the first seconds, so a stranger wants to see what happens.
-   Plain words, true, does not give away the ending.
+   Plain words, true, does not give away the ending, no swear words.
 5. "titles": 6 different YouTube titles.
    Say what happens so a stranger gets it at once and wants to see it. Start with {name}, then a verb.
    Describe the situation in your own words. Do NOT copy a random line that was said: a quote is only fine
@@ -91,7 +91,9 @@ Bad titles (nobody knows what they mean):
 7. "sensitive": true if the clip is about suicide or wanting to die, sex or body parts, somebody's
    sexuality, an insult about a race, country or religion, a real tragedy, or makes fun of a child.
 
-JSON: {{"what": "...", "others": false, "sensitive": false, "score": 1-10, "start": seconds, "end": seconds, "hook": "...", "titles": ["..."]}}"""
+8. "english": false if the people in the clip mostly speak another language, or its own captions are in one.
+
+JSON: {{"what": "...", "others": false, "sensitive": false, "english": true, "score": 1-10, "start": seconds, "end": seconds, "hook": "...", "titles": ["..."]}}"""
 
 CHECK = """Streamer: {name}
 Game or category: {game}
@@ -236,6 +238,7 @@ def review(src: Path, words: list[dict], duration: float, clip: dict, log=print)
     try:
         d = ask(ASK, title=clip.get("title", ""), dur=duration, lo=int(LO), hi=int(HI))
         score = int(round(float(d["score"])))
+        enough = clip.get("min_score") or MIN_SCORE
 
         def usable(ideas) -> list[str]:
             good = []
@@ -249,6 +252,8 @@ def review(src: Path, words: list[dict], duration: float, clip: dict, log=print)
 
         titles = usable(d.get("titles"))
         hook = clean_hook(str(d.get("hook", "")))
+        if safety.has_swear(hook):
+            hook = ""  # captions may repeat a swear word, the big opening line never does
         out = {"what": str(d.get("what", ""))[:300], "score": score, "stop": "", "titles": [], "hook": "", "start": None, "end": None}
         try:
             out["start"], out["end"] = window(float(d["start"]), float(d["end"]), words, duration) or (None, None)
@@ -258,11 +263,13 @@ def review(src: Path, words: list[dict], duration: float, clip: dict, log=print)
             out["stop"] = "sensitive topic"
         elif re.search(r"MAIN:\W*waiting", looks, re.I):
             out["stop"] = "waiting screen"
+        elif d.get("english") is False:
+            out["stop"] = "not in English"
         elif d.get("others") is True:
             out["stop"] = "somebody else's video or song"
         why = "no title followed the rules"
         for again in (False, True):
-            if out["titles"] or score < MIN_SCORE or out["stop"]:
+            if out["titles"] or score < enough or out["stop"]:
                 break
             if again:  # a good clip deserves a second try, now the writer knows what was wrong
                 titles = usable(ask(RETRY, what=out["what"], old="\n".join(titles), why=why).get("titles"))

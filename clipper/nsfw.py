@@ -46,6 +46,19 @@ def chest_time(areas: list[float]) -> float:
     return sum(a >= CHEST_AREA for a in areas) / len(areas) if areas else 0.0
 
 
+def says_no(answer: str) -> bool:
+    """A clear NO that does not go on to describe nudity anyway ("no the view includes bare breasts")."""
+    m = re.match(r"\W*NO\W*([.,:;*\n]|$)", answer, re.I)
+    if not m:
+        return False
+    rest = answer[m.end():]
+    for part in re.split(r"[.!?;\n]|\bbut\b|\bhowever\b|\balthough\b", rest, flags=re.I):
+        if re.search(r"breast|buttock|genital|naked|nude|lingerie|underwear|bikini|cleavage|nipple", part, re.I) \
+                and not re.search(r"\b(no|not|without|none|nor|never|neither)\b|n't\b", part, re.I):
+            return False
+    return True
+
+
 def false_alarm(video: Path, hits: list[dict]) -> bool:
     """The small model often sees nudity in a cat, a monster or a hoodie. When it is only a few weak hits,
     a second model looks at exactly those frames. Anything but a clear NO keeps the Short blocked."""
@@ -66,7 +79,7 @@ def false_alarm(video: Path, hits: list[dict]) -> bool:
                        "underwear, lingerie, a bikini, or a close up of a cleavage? Look at the whole picture. "
                        "Answer YES or NO first, then one short sentence.", buf.tobytes())
         print(f"nudity second look: {' '.join(said.split())[:200]}")
-        return bool(re.match(r"\W*NO\W*([.,:;*\n]|$)", said, re.I))
+        return says_no(said)
     except Exception as e:
         print(f"nudity second look not possible, blocked: {str(e)[:160]}")
         return False

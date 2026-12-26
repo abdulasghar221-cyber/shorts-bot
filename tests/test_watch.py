@@ -25,12 +25,12 @@ strong = llm.strong
 watch.frames_sheet = lambda src, *a: b"jpg"
 
 
-def fake(first, *rest, other="NO. Only a desk.", looks="He sits at a desk.\nMAIN: streamer"):
+def fake(first, *rest, other="NO. Only a desk.", min_score=None, looks="He sits at a desk.\nMAIN: streamer"):
     answers = [json.dumps(x) for x in (first, *rest)]
     llm.strong = lambda *a, **k: answers.pop(0)
     llm.see = lambda p, *a, **k: other if "Answer YES or NO" in p else looks
     llm.hear = lambda *a, **k: ""
-    return watch.review(Path("none.mp4"), words, 40, {"name": "Lacy", "title": "{x}", "game_name": ""}, lambda *_: None)
+    return watch.review(Path("none.mp4"), words, 40, {"name": "Lacy", "title": "{x}", "game_name": "", "min_score": min_score}, lambda *_: None)
 
 
 r = fake(good, {"best": 1, "rating": 8, "curious": 7, "safe": True, "hook_ok": True})
@@ -46,6 +46,8 @@ assert fake(good, looks="Text.\n**MAIN:** waiting")["stop"]
 
 
 ok = {"best": 1, "rating": 8, "curious": 7, "safe": True, "hook_ok": True}
+assert fake({**good, "score": 3}, ok)["titles"] == []
+assert fake({**good, "score": 3}, ok, min_score=3)["titles"], "a lane can be less strict"
 assert fake(good, ok, other="YES, a TikTok video.")["stop"] and fake(good, ok, other="Not sure")["stop"]
 assert not fake(good, ok, other="**NO**. Only a game.")["stop"]
 assert watch.empty_title("Pikabooirl Unleashes Chaos in Raid")
@@ -64,6 +66,12 @@ from clipper import nsfw
 
 assert watch.empty_title("Pikabooirl's 'Go Go Go' Raid Moment") and not watch.empty_title("Lacy Is Blamed For A Missing Car")
 
+assert fake({**good, "english": False}, ok)["stop"] == "not in English"
+assert fake({**good, "hook": "What The Fuck"}, ok)["hook"] == ""
+for said, fine in (("NO. A man at a desk.", True), ("**No**, there are no bare breasts.", True), ("NO, nobody is naked or nude here, not even close.", True),
+                   ("No\nthe view includes bare breasts and buttocks.", False), ("no the view includes bare breasts", False),
+                   ("NO, but one frame shows a bikini.", False), ("YES", False), ("Not sure", False)):
+    assert nsfw.says_no(said) is fine, said
 assert not nsfw.false_alarm(Path("x"), [{"t": 1.0, "score": 0.9}]), "a strong hit is never argued with"
 assert not nsfw.false_alarm(Path("x"), [{"t": float(i), "score": 0.4} for i in range(4)]), "many hits neither"
 llm.see = broken
