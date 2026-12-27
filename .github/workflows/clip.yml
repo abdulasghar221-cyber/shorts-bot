@@ -31,6 +31,10 @@ jobs:
     timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
+      - name: Hide the keys in the logs
+        env:
+          CLIPPER_KEYS: ${{ secrets.CLIPPER_KEYS }}
+        run: python3 clipper/keys.py
 
       - name: Is a post due?
         id: due
