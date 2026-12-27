@@ -24,7 +24,7 @@ def decode_audio(src: Path, max_seconds: float | None = None) -> np.ndarray:
     if max_seconds:
         cmd += ["-t", str(max_seconds)]
     cmd += ["-vn", "-af", "aresample=async=1:first_pts=0", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"]
-    raw = subprocess.run(cmd, capture_output=True, check=True).stdout
+    raw = subprocess.run(cmd, capture_output=True, check=True, timeout=300).stdout
     return np.frombuffer(raw, dtype=np.float32).copy()
 
 

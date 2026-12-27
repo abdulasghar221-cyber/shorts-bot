@@ -6,14 +6,17 @@ small webcam is blown up for the top panel. So we cut the same seconds out of th
 and only fall back to the clip file when the VOD is not available (sub only, deleted, not
 processed yet).
 """
+import os
+import signal
 import subprocess
+import sys
 from pathlib import Path
-
-import yt_dlp
 
 VOD_FORMAT = "1080p60/1080p/1080p30/best[height<=1080][height>=720]"
 CLIP_FORMAT = "1080/best[height<=1080][ext=mp4]/best[ext=mp4]/best"
 MARGIN = 90
+CLIP_LIMIT = 180  # seconds. A normal download takes well under a minute
+VOD_LIMIT = 240   # one stuck VOD held a whole run up for 76 minutes (27 Dec 2026)
 
 
 def _probe(path: Path) -> tuple[float, int]:
@@ -27,16 +30,32 @@ def _probe(path: Path) -> tuple[float, int]:
     return dur, height
 
 
-def _ydl(opts: dict, url: str) -> Path:
-    base = {"quiet": True, "no_warnings": True, "noprogress": True}
-    with yt_dlp.YoutubeDL({**base, **opts}) as ydl:
-        info = ydl.extract_info(url, download=True)
-        path = Path(ydl.prepare_filename(info))
-    if not path.exists():
-        alt = path.with_suffix(".mp4")
-        if alt.exists():
-            return alt
-        raise FileNotFoundError(f"yt-dlp did not produce {path}")
+def run_limited(cmd: list, limit: float) -> str:
+    """Run a command and return what it prints. After limit seconds it is stopped together with
+    everything it started (yt-dlp leaves ffmpeg running otherwise) and TimeoutError is raised."""
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8",
+                         errors="replace", start_new_session=True)
+    try:
+        out, err = p.communicate(timeout=limit)
+    except subprocess.TimeoutExpired:
+        if hasattr(os, "killpg"):
+            os.killpg(p.pid, signal.SIGKILL)
+        else:
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True)
+        p.communicate()
+        raise TimeoutError(f"stuck, stopped after {limit:.0f}s")
+    if p.returncode != 0:
+        raise RuntimeError(err.strip()[-300:] or f"exit code {p.returncode}")
+    return out
+
+
+def _fetch(url: str, out: str, fmt: str, limit: float, extra: tuple = ()) -> Path:
+    lines = run_limited([sys.executable, "-m", "yt_dlp", "--ignore-config", "--quiet", "--no-warnings",
+                         "--no-progress", "--socket-timeout", "30", "-f", fmt, "-o", out, *extra,
+                         "--no-simulate", "--print", "after_move:filepath", url], limit).split("\n")
+    path = next((Path(x.strip()) for x in reversed(lines) if x.strip()), None)
+    if not path or not path.exists():
+        raise FileNotFoundError(f"yt-dlp did not produce {out}")
     return path
 
 
@@ -78,12 +97,9 @@ def download_vod_section(clip: dict, clip_path: Path, out_dir: Path) -> Path | N
     # Twitch's vod_offset is not exact (seen off by more than 8 s), so search 90 s either side
     start, end = max(0, int(off) - MARGIN), int(off) + dur + MARGIN
     try:
-        raw = _ydl({
-            "outtmpl": str(out_dir / f"{clip['id']}_vodraw.%(ext)s"),
-            "format": VOD_FORMAT,
-            "download_ranges": yt_dlp.utils.download_range_func(None, [(start, end)]),
-            "merge_output_format": "mp4",
-        }, f"https://www.twitch.tv/videos/{vid}")
+        raw = _fetch(f"https://www.twitch.tv/videos/{vid}", str(out_dir / f"{clip['id']}_vodraw.%(ext)s"),
+                     VOD_FORMAT, VOD_LIMIT,
+                     ("--download-sections", f"*{start}-{end}", "--merge-output-format", "mp4"))
     except Exception as e:
         print(f"VOD source not available ({str(e)[:120]}), using the clip file")
         return None
@@ -98,7 +114,7 @@ def download_vod_section(clip: dict, clip_path: Path, out_dir: Path) -> Path | N
         ["ffmpeg", "-y", "-v", "error", "-ss", f"{lag:.3f}", "-i", str(raw), "-t", f"{dur:.3f}",
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "10",
          "-af", "aresample=async=1:first_pts=0", "-c:a", "aac", "-b:a", "256k", str(out)],
-        capture_output=True, text=True,
+        capture_output=True, text=True, timeout=600,
     )
     if r.returncode != 0 or not out.exists():
         print(f"VOD trim failed, using the clip file: {r.stderr[-200:]}")
@@ -117,7 +133,7 @@ def download_vod_section(clip: dict, clip_path: Path, out_dir: Path) -> Path | N
 
 def download_clip(url: str, out_dir: Path, clip_id: str, clip: dict | None = None) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
-    clip_path = _ydl({"outtmpl": str(out_dir / f"{clip_id}.%(ext)s"), "format": CLIP_FORMAT}, url)
+    clip_path = _fetch(url, str(out_dir / f"{clip_id}.%(ext)s"), CLIP_FORMAT, CLIP_LIMIT)
     if clip:
         try:
             vod = download_vod_section(clip, clip_path, out_dir)

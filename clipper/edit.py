@@ -60,6 +60,19 @@ def probe(path: Path) -> dict:
     }
 
 
+def reject_still(vis: dict) -> None:
+    if vis.get("static"):
+        raise SkipClip(f"static or black screen (change {vis.get('change')}, dark {vis.get('dark')})")
+    if vis.get("game_static", 0) > 0.4:
+        raise SkipClip(f"gameplay is a frozen screen {vis['game_static']:.0%} of the time")
+
+
+def reject_page(src: Path) -> None:
+    page = burned_mod.watching_page(src)
+    if page:
+        raise SkipClip(f"streamer has someone else's stream or video open ({', '.join(sorted(page))})")
+
+
 def render_short(
     src: Path,
     dst: Path,
@@ -119,12 +132,16 @@ def render_short(
             raise SkipClip(f"streamer barely talks ({len(words)} words in {info['duration']:.0f}s), "
                            "likely watching a video or music")
 
-    seen = None
+    seen = vis = None
     if clip and not exact and not pick and layout != "podcast":
         # the AI watches the clip first: what happens, where to start, is it any good, a true title
         from . import watch
-        if burned_mod.watching_phone_video(src):  # before the AI, whose free answers are limited
+        # everything we can check ourselves comes before the AI, whose free answers run out every day
+        if burned_mod.watching_phone_video(src):
             raise SkipClip("streamer is watching somebody's TikTok or Reel")
+        reject_page(src)
+        vis = reframe.analyze(src, game)
+        reject_still(vis)
         seen = watch.review(src, words, info["duration"], clip, log)
         if seen["stop"]:
             raise SkipClip(f"{seen['stop']}: {seen['what']}")
@@ -169,11 +186,10 @@ def render_short(
     if exact and out_len > max_seconds:
         raise SkipClip(f"the chosen parts run {out_len:.1f}s, over {max_seconds}s")
 
-    if not exact and layout != "podcast":
-        page = burned_mod.watching_page(src)
-        if page:
-            raise SkipClip(f"streamer has someone else's stream or video open ({', '.join(sorted(page))})")
-    vis = reframe.analyze(src, game)
+    if vis is None:
+        if not exact and layout != "podcast":
+            reject_page(src)
+        vis = reframe.analyze(src, game)
     if layout:
         vis["force"] = layout  # e.g. "podcast": framed shot instead of a face crop
     if layout == "podcast":
@@ -190,10 +206,7 @@ def render_short(
             t += b - a
         if not vis["screens"]:
             raise SkipClip("the answer screen is not in the chosen parts")
-    if vis.get("static"):
-        raise SkipClip(f"static or black screen (change {vis.get('change')}, dark {vis.get('dark')})")
-    if vis.get("game_static", 0) > 0.4:
-        raise SkipClip(f"gameplay is a frozen screen {vis['game_static']:.0%} of the time")
+    reject_still(vis)
 
     punches = []
     if env is not None:
@@ -261,7 +274,7 @@ def render_short(
         cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "17", "-profile:v", "high", "-level:v", "5.1",
                 "-pix_fmt", "yuv420p", "-r", f"{fps:g}",
                 "-movflags", "+faststart", str(dst)]
-        r = subprocess.run(cmd, capture_output=True, text=True)
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
         if r.returncode != 0:
             raise RuntimeError(f"ffmpeg failed: {r.stderr[-1500:]}")
 
