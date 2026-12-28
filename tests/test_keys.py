@@ -25,4 +25,7 @@ def said(f):
 assert not any(v in said(keys.load_env) for v in fake.values())
 assert os.environ["YT_REFRESH_TOKEN"] == fake["YT_REFRESH_TOKEN"]
 assert all(f"::add-mask::{v}" in said(keys.mask) for v in fake.values())
+os.environ["TWITCH_CLIENT_SECRET"] = "fake-secret-98765\n"  # pasted with a line break
+said(keys.load_env)
+assert os.environ["TWITCH_CLIENT_SECRET"] == "fake-secret-98765"
 print("keys OK")

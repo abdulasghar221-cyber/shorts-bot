@@ -7,6 +7,10 @@ import os
 
 
 def load_env() -> None:
+    # a secret pasted into GitHub can end in a line break, and Twitch then refuses the sign in
+    for k in ("TWITCH_CLIENT_ID", "TWITCH_CLIENT_SECRET", "YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"):
+        if k in os.environ:
+            os.environ[k] = os.environ[k].strip()
     raw = os.environ.get("CLIPPER_KEYS", "").strip()
     if not raw:
         return
