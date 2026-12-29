@@ -41,6 +41,14 @@ def _moment_seen(clip: dict, state: dict) -> bool:
     return any(k in state["seen"] for k in moment_keys(clip))
 
 
+def _streamer_full(clip: dict, cfg: dict, state: dict, ctx: dict) -> bool:
+    """Has this run already made its share of Shorts from this streamer?"""
+    cap = cfg["upload"].get("max_per_streamer")
+    name = pretty_name(clip).lower()
+    return bool(cap) and sum(1 for v in state["videos"] if v["ts"] >= ctx["started"]
+                             and v.get("streamer", "").lower() == name) >= cap
+
+
 # one produce function per lane type. Each returns (short_path, meta, synthetic, clip or None, info) or None.
 def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
     from clipper.download import download_clip
@@ -88,6 +96,8 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
     v = cfg["video"]
     while queue:
         clip = queue.pop(0)
+        if _streamer_full(clip, cfg, state, ctx):
+            continue  # not marked as seen: the next run may still use it
         print(f"[{lane_name}] trying {clip['id']} {pretty_name(clip)} {clip['views']} views "
               f"{clip['duration']:.0f}s: {clip['title']!r}")
         try:
@@ -326,7 +336,8 @@ def run(args, cfg) -> int:
         print("Daily upload cap reached. Nothing to do.")
         return 0
 
-    ctx = {"out": Path(args.out_dir), "work": Path(tempfile.mkdtemp(prefix="shorts_")), "dry_run": args.dry_run}
+    ctx = {"out": Path(args.out_dir), "work": Path(tempfile.mkdtemp(prefix="shorts_")), "dry_run": args.dry_run,
+           "started": time.time()}
     _tw = {}
 
     def twitch():
