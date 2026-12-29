@@ -49,30 +49,25 @@ Answer YES or NO first, then one short sentence."""
 SYSTEM = ("You edit streamer clips for YouTube Shorts watched by people who have never seen this streamer. "
           "You only state what the pictures and the words clearly show. Answer with JSON only.")
 
-ASK = """Streamer: {name}
-Game or category: {game}
-Name a viewer gave this clip on Twitch (often a joke or useless): {title!r}
-Clip length: {dur:.0f} seconds
-What the frames show: {looks}
-What was said, as [start seconds] text. It comes from speech recognition, so words can be wrong and
-several people can be talking:
-{lines}
-{second}
+# The rules never change, so they go first (in the system message) and the clip comes last: Groq does
+# not count a repeated beginning against the daily limit. Never put anything about the clip in here.
+ASK_RULES = """You get one clip: the streamer, what the frames show and what was said. NAME below is the
+streamer's name. Answer with these eight things.
 1. "what": one plain sentence, what happens in this clip. If you cannot tell, say "unclear".
 2. "score": 1 to 10, how likely a stranger keeps watching. A clear funny, shocking or skilful moment is 7
    or more. Small talk, thanking for subs, a waiting screen, or something nobody can follow is 3 or less.
 3. "start" and "end" in seconds. Start on the line or action that grabs a stranger right away: the question,
    the claim, the problem, the moment before it goes wrong. No greetings, no "so", no "um", no half sentence.
-   End right after the payoff. Between {lo} and {hi} seconds long when the clip allows it.
+   End right after the payoff. Between %d and %d seconds long when the clip allows it.
 4. "hook": 3 to 6 words shown big on screen in the first seconds, so a stranger wants to see what happens.
    Plain words, true, does not give away the ending, no swear words.
 5. "titles": 6 different YouTube titles.
-   Say what happens so a stranger gets it at once and wants to see it. Start with {name}, then a verb.
+   Say what happens so a stranger gets it at once and wants to see it. Start with NAME, then a verb.
    Describe the situation in your own words. Do NOT copy a random line that was said: a quote is only fine
    when the line is funny or surprising on its own. 30 to 60 characters. No hashtags, no dashes, not all
    caps, no swear words, no empty bait like "you won't believe" or "insane moment".
-   Never write "reacts to", "says", "declares" or "shouts" plus a random phrase. Write {name} exactly like
-   that. Avoid "he", "she", "his" and "her" unless you are sure.
+   Never write "reacts to", "says", "declares" or "shouts" plus a random phrase. Write NAME exactly
+   as it is given. Avoid "he", "she", "his" and "her" unless you are sure.
 
 Good titles:
 - Kai Cenat Gets Forced To Take Care Of A Baby On Stream
@@ -93,18 +88,19 @@ Bad titles (nobody knows what they mean):
 
 8. "english": false if the people in the clip mostly speak another language, or its own captions are in one.
 
-JSON: {{"what": "...", "others": false, "sensitive": false, "english": true, "score": 1-10, "start": seconds, "end": seconds, "hook": "...", "titles": ["..."]}}"""
+JSON: {"what": "...", "others": false, "sensitive": false, "english": true, "score": 1-10, "start": seconds, "end": seconds, "hook": "...", "titles": ["..."]}""" % (LO, HI)
 
-CHECK = """Streamer: {name}
+ASK = """Streamer: {name}
 Game or category: {game}
+Name a viewer gave this clip on Twitch (often a joke or useless): {title!r}
+Clip length: {dur:.0f} seconds
 What the frames show: {looks}
-What was said (speech recognition, can be wrong):
+What was said, as [start seconds] text. It comes from speech recognition, so words can be wrong and
+several people can be talking:
 {lines}
-{second}
-Another editor wrote these for a YouTube Short of this clip:
-{titles}
-Opening line on screen: {hook!r}
+{second}"""
 
+CHECK_RULES = """You get one clip and the titles another editor wrote for a YouTube Short of it.
 Be strict. For each title: is every part of it clearly shown or said in the clip, and does somebody who has
 never seen this streamer understand it right away?
 "best": the number of the title that is true, clear and most makes you want to watch. 0 if none is both true
@@ -122,7 +118,17 @@ English, or it says something the clip does not show.
 sexuality, sex, or suicide.
 "hook_ok": true only if the opening line is true and makes sense.
 
-JSON: {{"best": 0, "rating": 1-10, "curious": 1-10, "safe": true, "hook_ok": true, "reason": "one sentence"}}"""
+JSON: {"best": 0, "rating": 1-10, "curious": 1-10, "safe": true, "hook_ok": true, "reason": "one sentence"}"""
+
+CHECK = """Streamer: {name}
+Game or category: {game}
+What the frames show: {looks}
+What was said (speech recognition, can be wrong):
+{lines}
+{second}
+Another editor wrote these for a YouTube Short of this clip:
+{titles}
+Opening line on screen: {hook!r}"""
 
 
 RETRY = """Streamer: {name}
@@ -222,11 +228,11 @@ def review(src: Path, words: list[dict], duration: float, clip: dict, log=print)
     base = {"name": name, "game": game, "lines": lines, "looks": looks,
             "second": f"A second, better speech recognition heard: {heard!r}\n" if heard else ""}
 
-    def ask(prompt: str, **kw) -> dict:
+    def ask(prompt: str, rules: str = "", **kw) -> dict:
         text = prompt.format(**base, **kw)
         for last in (False, True):
             try:
-                answer = llm.strong(text, SYSTEM, max_tokens=900)
+                answer = llm.strong(text, f"{SYSTEM}\n\n{rules}".strip(), max_tokens=900, effort="low")
             except Exception as e:
                 raise NoAI(f"no good AI writer now: {str(e)[:600]}")
             try:
@@ -236,7 +242,7 @@ def review(src: Path, words: list[dict], duration: float, clip: dict, log=print)
                     raise
 
     try:
-        d = ask(ASK, title=clip.get("title", ""), dur=duration, lo=int(LO), hi=int(HI))
+        d = ask(ASK, ASK_RULES, title=clip.get("title", ""), dur=duration)
         score = int(round(float(d["score"])))
         enough = clip.get("min_score") or MIN_SCORE
 
@@ -275,7 +281,7 @@ def review(src: Path, words: list[dict], duration: float, clip: dict, log=print)
                 titles = usable(ask(RETRY, what=out["what"], old="\n".join(titles), why=why).get("titles"))
             if not titles:
                 continue
-            c = ask(CHECK, titles="\n".join(f"{i}. {t}" for i, t in enumerate(titles, 1)), hook=hook)
+            c = ask(CHECK, CHECK_RULES, titles="\n".join(f"{i}. {t}" for i, t in enumerate(titles, 1)), hook=hook)
             best = int(c.get("best") or 0)
             rating = float(c.get("rating") or 0)
             curious = float(c.get("curious") or 0)

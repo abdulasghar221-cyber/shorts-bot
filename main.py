@@ -454,7 +454,8 @@ def run(args, cfg) -> int:
                 st.save(fresh)
         else:
             st.save(state)
-    print(f"Done. {done} processed.")
+    from clipper import llm
+    print("\n".join([*llm.usage_lines(), f"Done. {done} processed."]))
     return 0
 
 

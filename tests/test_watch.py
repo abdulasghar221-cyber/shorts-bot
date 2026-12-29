@@ -113,6 +113,24 @@ try:
     raise SystemExit("must fail")
 except RuntimeError:
     assert asked == ["openai/gpt-oss-120b", "llama-3.3-70b-versatile"], asked
+# the fixed rules come first and are the same for every clip: Groq does not count a repeated beginning
+sent = []
+
+
+def note(prompt, system="", max_tokens=0, effort=""):
+    sent.append((system, prompt))
+    return json.dumps(ok if "Another editor" in prompt else {**good, "titles": [f"{prompt.splitlines()[0][10:]} Gets Accused Of Stealing"]})
+
+
+for who in ("Lacy", "Bonnie"):
+    llm.strong, llm.see, llm.hear = note, lambda p, *a, **k: "NO." if "Answer YES or NO" in p else "A desk.\nMAIN: streamer", lambda *a, **k: ""
+    watch.review(Path("none.mp4"), words, 40, {"name": who, "title": "{x} 50%", "game_name": ""}, lambda *_: None)
+rules = [s for s, p in sent if "Another editor" not in p]
+assert len(set(rules)) == 1 and "Between 17 and 35 seconds" in rules[0] and '{"what"' in rules[0]
+assert len({s for s, _ in sent}) == 2 and all("Lacy" not in s.replace("Lacy Thinks Tyla", "") for s, _ in sent)
+llm._count("m", {"prompt_tokens": 9, "completion_tokens": 2, "prompt_tokens_details": {"cached_tokens": 4}})
+llm._count("m", {"prompt_tokens": 1, "prompt_tokens_details": None})
+assert llm.tally["m"] == [2, 10, 4, 2]
 # a TikTok on a black screen, and pictures that only look a bit like it
 import numpy as np
 from clipper import burned

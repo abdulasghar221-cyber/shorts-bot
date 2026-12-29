@@ -36,6 +36,18 @@ _spent: set = set()  # models whose free limit for today is used up (each model 
 
 
 _used: set = set()
+tally: dict = {}  # model: [calls, tokens in, of those repeated (free of the limit), tokens out]
+
+
+def _count(model: str, usage: dict) -> None:
+    t = tally.setdefault(model, [0, 0, 0, 0])
+    again = (usage.get("prompt_tokens_details") or {}).get("cached_tokens") or 0
+    for i, n in enumerate((1, usage.get("prompt_tokens") or 0, again, usage.get("completion_tokens") or 0)):
+        t[i] += n
+
+
+def usage_lines() -> list[str]:
+    return [f"AI use {m}: {c} calls, {i} tokens in ({a} repeated), {o} out" for m, (c, i, a, o) in tally.items()]
 
 
 class Spent(RuntimeError):
@@ -66,11 +78,14 @@ def _messages(prompt: str, system: str) -> list:
     return m + [{"role": "user", "content": prompt}]
 
 
-def _openai_compat(base: str, key: str, model: str, prompt: str, system: str, max_tokens: int) -> str:
+def _openai_compat(base: str, key: str, model: str, prompt: str, system: str, max_tokens: int, effort: str = "") -> str:
+    body = {"model": model, "messages": _messages(prompt, system),
+            "max_tokens": max(max_tokens, 4000)}  # reasoning models spend tokens thinking
+    if effort and "gpt-oss" in model:  # the others do not know this setting
+        body["reasoning_effort"] = effort
     for wait in (True, True, False):
         r = requests.post(f"{base}/chat/completions", headers={"Authorization": f"Bearer {key}"}, timeout=120,
-                          json={"model": model, "messages": _messages(prompt, system),
-                                "max_tokens": max(max_tokens, 4000)})  # reasoning models spend tokens thinking
+                          json=body)
         if r.status_code != 429 or not wait:
             break
         # free tiers count tokens per minute: wait for the next minute, but never for a daily limit
@@ -85,7 +100,9 @@ def _openai_compat(base: str, key: str, model: str, prompt: str, system: str, ma
         raise Spent(f"HTTP 429 {r.text[:160]}")
     if r.status_code >= 400:
         raise RuntimeError(f"HTTP {r.status_code} {r.text[:200]}")
-    return r.json()["choices"][0]["message"]["content"]
+    d = r.json()
+    _count(model, d.get("usage") or {})
+    return d["choices"][0]["message"]["content"]
 
 
 def _anthropic(prompt: str, system: str, max_tokens: int) -> str:
@@ -98,11 +115,12 @@ def _anthropic(prompt: str, system: str, max_tokens: int) -> str:
     return msg.content[0].text
 
 
-def _first_answer(base: str, key: str, models: list, prompt, system: str, max_tokens: int) -> str:
+def _first_answer(base: str, key: str, models: list, prompt, system: str, max_tokens: int,
+                  effort: str = "") -> str:
     errors = []
     for model in models:
         try:
-            out = _openai_compat(base, key, model, prompt, system, max_tokens)
+            out = _openai_compat(base, key, model, prompt, system, max_tokens, effort)
             out = re.sub(r"(?s)<think>.*?</think>", "", out or "").strip()
             if out:
                 if model not in _used:
@@ -183,7 +201,7 @@ def available() -> bool:
     return any(os.environ.get(k) for k, *_ in OPENAI_COMPAT) or bool(os.environ.get("ANTHROPIC_API_KEY"))
 
 
-def strong(prompt: str, system: str = "", max_tokens: int = 900) -> str:
+def strong(prompt: str, system: str = "", max_tokens: int = 900, effort: str = "") -> str:
     """Like complete(), but only from the best models. Raises when all of them are used up: no
     weaker model takes over."""
     errors = []
@@ -191,13 +209,13 @@ def strong(prompt: str, system: str = "", max_tokens: int = 900) -> str:
         key = os.environ.get(env)
         if key:
             try:
-                return _first_answer(base, key, _models(base, key, STRONG[env], strict=True), prompt, system, max_tokens)
+                return _first_answer(base, key, _models(base, key, STRONG[env], strict=True), prompt, system, max_tokens, effort)
             except Exception as e:
                 errors.append(f"{env.split('_')[0].title()}: {str(e)[:300]}")
     cf = _cloudflare()
     if cf:
         try:
-            return _first_answer(*cf, [m for m in CF_STRONG if (cf[0], m) not in _spent], prompt, system, max_tokens)
+            return _first_answer(*cf, [m for m in CF_STRONG if (cf[0], m) not in _spent], prompt, system, max_tokens, effort)
         except Exception as e:
             errors.append(f"Cloudflare: {str(e)[:300]}")
     raise RuntimeError("; ".join(errors) or "no key for a strong model")
