@@ -31,6 +31,7 @@ CHEST = ("FEMALE_BREAST_EXPOSED", "FEMALE_BREAST_COVERED")
 CHEST_AREA = 0.05   # share of the picture
 CHEST_TIME = 0.5    # share of the Short
 _det = {}
+_passed = set()  # finished files that were checked: the last gate in main.py does not pay for a second look
 
 
 def _detector():
@@ -48,7 +49,7 @@ def chest_time(areas: list[float]) -> float:
 
 def says_no(answer: str) -> bool:
     """A clear NO that does not go on to describe nudity anyway ("no the view includes bare breasts")."""
-    m = re.match(r"\W*NO\W*([.,:;*\n]|$)", answer, re.I)
+    m = re.match(r"\W*NO\W*([.,:;*\n]|\s[-\u2013\u2014]\s|$)", answer, re.I)
     if not m:
         return False
     rest = answer[m.end():]
@@ -112,6 +113,10 @@ def scan(video: Path, fps: float = 3.0) -> tuple[list[dict], float]:
 
 def check(video: Path) -> None:
     """Raise SkipClip if the video shows nudity anywhere, or is mostly a close up of a chest."""
+    st = Path(video).stat()
+    file = (str(Path(video).resolve()), st.st_size, st.st_mtime_ns)
+    if file in _passed:  # exactly this file, not changed since
+        return
     hits, chest = scan(video)
     if hits and not false_alarm(video, hits):
         worst = max(hits, key=lambda h: h["score"])
@@ -119,3 +124,4 @@ def check(video: Path) -> None:
                        f"at {worst['t']}s)")
     if chest >= CHEST_TIME:
         raise SkipClip(f"close up of a chest for {chest:.0%} of the Short")
+    _passed.add(file)

@@ -90,11 +90,15 @@ def _openai_compat(base: str, key: str, model: str, prompt: str, system: str, ma
     # the request down when it could be longer than 1,000 tokens.
     room = max(max_tokens, 4000) if isinstance(prompt, str) else max_tokens
     body = {"model": model, "messages": _messages(prompt, system), "max_tokens": room}
-    if effort and "gpt-oss" in model:  # the others do not know this setting
+    # Cloudflare charges for every token, so there the writer thinks less. Groq counts questions, so
+    # thinking less would save nothing. The other models do not know this setting.
+    if effort and "gpt-oss" in model and model.startswith("@cf/"):
         body["reasoning_effort"] = effort
     for wait in (True, True, True, False):
         r = requests.post(f"{base}/chat/completions", headers={"Authorization": f"Bearer {key}"}, timeout=120,
                           json=body)
+        if r.status_code == 400 and body.pop("reasoning_effort", None):
+            continue  # it does not know the setting after all: ask without it
         if r.status_code != 429 or not wait or _used_up(r.text):
             break
         # free tiers count tokens per minute: wait for the next minute

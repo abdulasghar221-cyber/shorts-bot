@@ -70,7 +70,10 @@ assert fake({**good, "english": False}, ok)["stop"] == "not in English"
 assert fake({**good, "hook": "What The Fuck"}, ok)["hook"] == ""
 for said, fine in (("NO. A man at a desk.", True), ("**No**, there are no bare breasts.", True), ("NO, nobody is naked or nude here, not even close.", True),
                    ("No\nthe view includes bare breasts and buttocks.", False), ("no the view includes bare breasts", False),
-                   ("NO, but one frame shows a bikini.", False), ("YES", False), ("Not sure", False)):
+                   ("NO \u2014 No frame shows a bare, nearly naked, or improperly clothed person; the streamer is fully clothed.", True),
+                   ("NO - The person shown is fully clothed in a grey sweater with no exposed skin.", True),
+                   ("NO - bare breasts are visible", False), ("NO \u2014 one frame shows a naked body", False),
+                   ("no-one is dressed", False), ("NO, but one frame shows a bikini.", False), ("YES", False), ("Not sure", False)):
     assert nsfw.says_no(said) is fine, said
 assert not nsfw.false_alarm(Path("x"), [{"t": 1.0, "score": 0.9}]), "a strong hit is never argued with"
 assert not nsfw.false_alarm(Path("x"), [{"t": float(i), "score": 0.4} for i in range(4)]), "many hits neither"
@@ -168,7 +171,38 @@ tries([{"type": "text", "text": "look"}])
 answers()
 tries("write")
 assert sent_bodies[0]["max_tokens"] == 800 and sent_bodies[1]["max_tokens"] == 4000 and llm.SEE_TOKENS < 1000
+# only Cloudflare charges for thinking, and a model that does not know the setting is asked without it
+for model, effort in (("openai/gpt-oss-120b", None), ("@cf/openai/gpt-oss-120b", "low"), ("@cf/meta/llama", None)):
+    sent_bodies.clear()
+    answers()
+    llm._openai_compat("b", "k", model, "x", "", 9, "low")
+    assert sent_bodies[0].get("reasoning_effort") == effort, model
+bodies = [Answer("unknown setting", 400), Answer(code=200)]
+llm.requests.post = lambda url, json=None, **k: (sent_bodies.append(dict(json)), bodies.pop(0))[1]
+sent_bodies.clear()
+assert llm._openai_compat("b", "k", "@cf/openai/gpt-oss-120b", "x", "", 9, "low") == "fine"
+assert "reasoning_effort" in sent_bodies[0] and "reasoning_effort" not in sent_bodies[1]
 llm.requests.post, llm.time.sleep = real_post, real_sleep
+
+# a finished Short is checked once, again when the file changed, and a blocked one never passes
+real_scan, real_alarm, scans = nsfw.scan, nsfw.false_alarm, []
+with tempfile.TemporaryDirectory() as t:
+    v = Path(t) / "v.mp4"
+    v.write_bytes(b"one")
+    nsfw.scan = lambda video: (scans.append(1), ([], 0.0))[1]
+    nsfw.check(v)
+    nsfw.check(v)
+    assert len(scans) == 1
+    v.write_bytes(b"other")
+    nsfw.scan = lambda video: (scans.append(1), ([{"t": 1.0, "class": "x", "score": 0.9}], 0.0))[1]
+    for _ in range(2):
+        try:
+            nsfw.check(v)
+            raise SystemExit("must block")
+        except nsfw.SkipClip:
+            pass
+    assert len(scans) == 3
+nsfw.scan, nsfw.false_alarm = real_scan, real_alarm
 llm._spent.clear()
 llm.tally.clear()
 
