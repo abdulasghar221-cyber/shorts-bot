@@ -105,7 +105,7 @@ def used_up(base, key, model, *a):
     raise llm.Spent("429")
 
 
-llm._openai_compat = used_up
+real_ask, llm._openai_compat = llm._openai_compat, used_up
 llm.strong = strong
 llm._listed[llm.OPENAI_COMPAT[0][1]] = ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "llama-3.3-70b-versatile", "qwen/qwen3.8-27b"]
 try:
@@ -113,6 +113,65 @@ try:
     raise SystemExit("must fail")
 except RuntimeError:
     assert asked == ["openai/gpt-oss-120b", "llama-3.3-70b-versatile"], asked
+llm._openai_compat = real_ask
+# Groq says 429 for three things, only one of them means: used up for today
+
+
+class Answer:
+    headers = {"retry-after": "0"}
+
+    def __init__(self, text="", code=429):
+        self.text, self.status_code = text, code
+
+    def json(self):
+        return {"choices": [{"message": {"content": "fine"}}]}
+
+
+big = "Request too large on output tokens per minute (OTPM): Limit 1000, Requested 1122"
+minute, day = "on tokens per minute (TPM): Limit 8000", "in organization org_1a on requests per day (RPD): Limit 100"
+cloud = "you have used up your daily free allocation of 10,000 neurons"
+real_post, real_sleep, sleeps, sent_bodies = llm.requests.post, llm.time.sleep, [], []
+llm.time.sleep = sleeps.append
+
+
+def answers(*texts):
+    left = [Answer(t) for t in texts] + [Answer(code=200)]
+
+    def post(url, json=None, **k):
+        sent_bodies.append(json)
+        return left.pop(0)
+    llm.requests.post = post
+
+
+def tries(prompt="x"):
+    llm._spent.clear()
+    try:
+        return llm._first_answer("b", "k", ["m"], prompt, "", 800)
+    except RuntimeError as e:
+        return str(e)
+
+
+answers(big)
+assert tries() == "fine" and not llm._spent, "too large once is not used up"
+answers(minute, minute, minute)
+assert tries() == "fine" and not llm._spent, "a busy minute is waited out"
+answers(big, big, big, big)
+assert "Requested" in tries() and not llm._spent, "gives up on this question only"
+for text in (day, cloud):
+    n = len(sleeps)
+    answers(text)
+    said = tries()
+    assert "429" in said and "org_1a" not in said and llm._spent and len(sleeps) == n, "used up: stop asking at once"
+sent_bodies.clear()
+answers()
+tries([{"type": "text", "text": "look"}])
+answers()
+tries("write")
+assert sent_bodies[0]["max_tokens"] == 800 and sent_bodies[1]["max_tokens"] == 4000 and llm.SEE_TOKENS < 1000
+llm.requests.post, llm.time.sleep = real_post, real_sleep
+llm._spent.clear()
+llm.tally.clear()
+
 # the fixed rules come first and are the same for every clip: Groq does not count a repeated beginning
 sent = []
 

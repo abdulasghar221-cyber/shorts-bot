@@ -26,6 +26,7 @@ SKIP = ("whisper", "guard", "tts", "embed", "vision", "image", "audio", "compoun
 # models that can look at pictures, best first
 SEES = {"GROQ_API_KEY": ["qwen3.8", "llama-4", "-vl", "vision"],
         "GEMINI_API_KEY": ["gemini-flash-latest", "gemini-2.5-flash", "flash"]}
+SEE_TOKENS = 800  # room for an answer about a picture, must stay under 1,000 (Groq)
 CF_SEES = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct"]
 # the only models that may write a title: smaller ones called "Unleashes Chaos in Raid" a 9 out of 10
 STRONG = {"GROQ_API_KEY": ["gpt-oss-120b", "llama-4-maverick", "llama-3.3-70b"],
@@ -78,17 +79,25 @@ def _messages(prompt: str, system: str) -> list:
     return m + [{"role": "user", "content": prompt}]
 
 
+def _used_up(answer: str) -> bool:
+    """A 429 about the whole day. Groq also sends 429 for a busy minute and for one request that asks
+    for too much: those say nothing about the next request."""
+    return bool(re.search(r"per day|\b(RPD|TPD)\b|daily", answer, re.I))
+
+
 def _openai_compat(base: str, key: str, model: str, prompt: str, system: str, max_tokens: int, effort: str = "") -> str:
-    body = {"model": model, "messages": _messages(prompt, system),
-            "max_tokens": max(max_tokens, 4000)}  # reasoning models spend tokens thinking
+    # writers spend tokens thinking, so they get room. An answer about a picture is short, and Groq turns
+    # the request down when it could be longer than 1,000 tokens.
+    room = max(max_tokens, 4000) if isinstance(prompt, str) else max_tokens
+    body = {"model": model, "messages": _messages(prompt, system), "max_tokens": room}
     if effort and "gpt-oss" in model:  # the others do not know this setting
         body["reasoning_effort"] = effort
-    for wait in (True, True, False):
+    for wait in (True, True, True, False):
         r = requests.post(f"{base}/chat/completions", headers={"Authorization": f"Bearer {key}"}, timeout=120,
                           json=body)
-        if r.status_code != 429 or not wait:
+        if r.status_code != 429 or not wait or _used_up(r.text):
             break
-        # free tiers count tokens per minute: wait for the next minute, but never for a daily limit
+        # free tiers count tokens per minute: wait for the next minute
         try:
             pause = float(r.headers.get("retry-after") or 20)
         except ValueError:
@@ -96,10 +105,12 @@ def _openai_compat(base: str, key: str, model: str, prompt: str, system: str, ma
         if pause > 65:
             break
         time.sleep(pause + 1)
-    if r.status_code == 429:
-        raise Spent(f"HTTP 429 {r.text[:160]}")
     if r.status_code >= 400:
-        raise RuntimeError(f"HTTP {r.status_code} {r.text[:200]}")
+        said = re.sub(r"org_\w+", "org", r.text)  # the logs are public
+        print(f"{model} said no: HTTP {r.status_code} {' '.join(said.split())[:330]}")
+        if r.status_code == 429 and _used_up(said):
+            raise Spent(f"HTTP 429 {said[:160]}")
+        raise RuntimeError(f"HTTP {r.status_code} {said[:200]}")
     d = r.json()
     _count(model, d.get("usage") or {})
     return d["choices"][0]["message"]["content"]
@@ -151,13 +162,13 @@ def see(prompt: str, jpeg: bytes, system: str = "") -> str:
         key = os.environ.get(env)
         if key:
             try:
-                return _first_answer(base, key, _models(base, key, SEES[env], sees=True), parts, system, 1200)
+                return _first_answer(base, key, _models(base, key, SEES[env], sees=True), parts, system, SEE_TOKENS)
             except Exception as e:
                 errors.append(f"{env.split('_')[0].title()}: {str(e)[:300]}")
     cf = _cloudflare()
     if cf:
         try:
-            return _first_answer(*cf, [m for m in CF_SEES if (cf[0], m) not in _spent], parts, system, 1200)
+            return _first_answer(*cf, [m for m in CF_SEES if (cf[0], m) not in _spent], parts, system, SEE_TOKENS)
         except Exception as e:
             errors.append(f"Cloudflare: {str(e)[:300]}")
     raise RuntimeError("; ".join(errors) or "no key for a model that can see")
