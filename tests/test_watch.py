@@ -58,6 +58,18 @@ dull = {**ok, "curious": 4, "reason": "ordinary"}
 assert fake(good, dull, {"titles": []})["titles"] == [], "true and boring is not enough"
 
 
+_hear = "gooning together, a goon job"
+
+
+def jokes():
+    llm.strong, llm.see = (lambda *a, **k: 1 / 0), lambda *a, **k: "A game. MAIN: game"
+    llm.hear = lambda *a, **k: _hear
+    return watch.review(Path("none.mp4"), words, 40, {"name": "Lacy", "title": "", "game_name": ""}, lambda *_: None)
+
+
+assert jokes()["stop"] == "sensitive topic", "the better speech recognition is checked too, before the writer is asked"
+
+
 def broken(*a, **k):
     raise RuntimeError("used up")
 

@@ -45,6 +45,10 @@ from clipper import safety
 assert safety.thirsty_title("SPIDERMAN SUIT AT 5k VIEWER..!cam2 !gooner !s")
 for fine in ("jynxzi cooks at chess", "keira fighting", "Goonies movie night", "GO TO YOUR ROOM!", "This is actually insane"):
     assert not safety.thirsty_title(fine), fine
+# 31 Dec 2026: this one got through, the list did not know the slang
+assert safety.clip_problem("two henchmen gooning together. Just goon, double goon job. A goon job? Yeah.")
+for fine in ("the goons are on the edge of the map", "he is edging closer to the lava", "two goons, get them, push him off the edge"):
+    assert not safety.clip_problem(fine), fine
 print("title check OK")
 
 from clipper import nsfw

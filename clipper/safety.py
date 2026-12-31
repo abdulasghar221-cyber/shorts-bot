@@ -12,6 +12,7 @@ SEXUAL = re.compile(
     r"\b(dick\w*|cock\w*|puss(y|ies)|jerk(ing)? (off|my)|cum(ming)?|porn\w*|nude\w*|naked|tits|titties|boobs?|"
     r"horny|masturbat\w*|onlyfans|blowjob\w*|sex(ual|y)?|penis\w*|vagina\w*|naughty bits|dildo\w*|"
     r"vibrator\w*|butt ?plug\w*|anal|orgasm\w*|erection\w*|boner\w*|strip ?club\w*|stripper\w*|"
+    r"gooning|gooned|gooners?|goon(ing)? (job|cave|sesh)\w*|double goon|edging|jork\w*|jack(ing|ed)? off|"
     r"slam(med|ming)? her|her waist|her body|booty|thicc|gyat\w*|rizz(ed|ing)? her up)\b", re.I)
 # fine inside the clip, never in a title
 SWEARS = re.compile(r"(\*{2,}|\b(fuck\w*|f\w*\*+|shit\w*|bitch\w*|ass(hole)?s?|dumbass\w*|dick\w*|piss\w*|"

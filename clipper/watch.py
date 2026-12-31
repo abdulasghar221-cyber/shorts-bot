@@ -83,8 +83,8 @@ Bad titles (nobody knows what they mean):
    person's video, stream, show or trailer, another streamer's stream is shown on the screen (the
    picture switches to a different streamer, often with a name on it), or a known song is sung or played, also inside a
    music quiz or karaoke game. Not when they play any other game (browser games too), read chat, talk about something, or are outside with other people.
-7. "sensitive": true if the clip is about suicide or wanting to die, sex or body parts, somebody's
-   sexuality, an insult about a race, country or religion, a real tragedy, or makes fun of a child.
+7. "sensitive": true if the clip is about suicide or wanting to die, sex or body parts (also as a joke
+   or in slang, like gooning or edging), somebody's sexuality, an insult about a race, country or religion, a real tragedy, or makes fun of a child.
 
 8. "english": false if the people in the clip mostly speak another language, or its own captions are in one.
 
@@ -225,6 +225,9 @@ def review(src: Path, words: list[dict], duration: float, clip: dict, log=print)
     log(f"AI sees: {' '.join(looks.split())}")
     lines = "\n".join(f"[{t:.1f}] {s}" for t, s in _lines(words)) or "(nobody talks)"
     heard = llm.hear(src, log) if words else ""
+    unsafe = safety.clip_problem(heard)  # it hears words the first one missed
+    if unsafe:
+        return {"what": unsafe, "score": 0, "stop": "sensitive topic", "titles": [], "hook": "", "start": None, "end": None}
     base = {"name": name, "game": game, "lines": lines, "looks": looks,
             "second": f"A second, better speech recognition heard: {heard!r}\n" if heard else ""}
 

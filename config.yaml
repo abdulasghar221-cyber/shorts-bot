@@ -78,7 +78,7 @@ lanes:
       - Minecraft
     lookback_hours: 48
     min_views: 50          # only about 1 clip a day passes 200, and Twitch views did not predict ours
-    min_score: 3           # the AI called our second best clip boring (3 of 10), so it is less strict here
+    min_score: 4           # 31 Dec 2026: 12 Shorts with a 3 got 18 views at most, our best one (4,500) had a 4
     min_clip_seconds: 15
     max_clip_seconds: 60
     language: en
