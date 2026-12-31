@@ -78,7 +78,7 @@ def false_alarm(video: Path, hits: list[dict]) -> bool:
         said = llm.see("Safety check for a family friendly channel. Does any of these frames show a naked or nearly "
                        "naked person or character, real or drawn or in a game: bare breasts, genitals or buttocks, "
                        "underwear, lingerie, a bikini, or a close up of a cleavage? Look at the whole picture. "
-                       "Answer YES or NO first, then one short sentence.", buf.tobytes())
+                       "Answer YES or NO first, then one short sentence.", buf.tobytes(), room=200)
         print(f"nudity second look: {' '.join(said.split())[:200]}")
         return says_no(said)
     except Exception as e:

@@ -26,7 +26,8 @@ SKIP = ("whisper", "guard", "tts", "embed", "vision", "image", "audio", "compoun
 # models that can look at pictures, best first
 SEES = {"GROQ_API_KEY": ["qwen3.8", "llama-4", "-vl", "vision"],
         "GEMINI_API_KEY": ["gemini-flash-latest", "gemini-2.5-flash", "flash"]}
-SEE_TOKENS = 800  # room for an answer about a picture, must stay under 1,000 (Groq)
+SEE_TOKENS = 800  # room for an answer about a picture, must stay under 1,000 (Groq). Groq counts the room we ask
+# for against its daily limit, not only what is used, so short answers ask for less
 CF_SEES = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct"]
 # the only models that may write a title: smaller ones called "Unleashes Chaos in Raid" a 9 out of 10
 STRONG = {"GROQ_API_KEY": ["gpt-oss-120b", "llama-4-maverick", "llama-3.3-70b"],
@@ -156,7 +157,7 @@ def _cloudflare() -> tuple[str, str] | None:
     return (f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/v1", key) if acct and key else None
 
 
-def see(prompt: str, jpeg: bytes, system: str = "") -> str:
+def see(prompt: str, jpeg: bytes, system: str = "", room: int = SEE_TOKENS) -> str:
     """Answer about a picture, from the first free model that can look at one. Raises if none can."""
     data = base64.b64encode(jpeg).decode()
     parts = [{"type": "text", "text": prompt},
@@ -166,13 +167,13 @@ def see(prompt: str, jpeg: bytes, system: str = "") -> str:
         key = os.environ.get(env)
         if key:
             try:
-                return _first_answer(base, key, _models(base, key, SEES[env], sees=True), parts, system, SEE_TOKENS)
+                return _first_answer(base, key, _models(base, key, SEES[env], sees=True), parts, system, room)
             except Exception as e:
                 errors.append(f"{env.split('_')[0].title()}: {str(e)[:300]}")
     cf = _cloudflare()
     if cf:
         try:
-            return _first_answer(*cf, [m for m in CF_SEES if (cf[0], m) not in _spent], parts, system, SEE_TOKENS)
+            return _first_answer(*cf, [m for m in CF_SEES if (cf[0], m) not in _spent], parts, system, room)
         except Exception as e:
             errors.append(f"Cloudflare: {str(e)[:300]}")
     raise RuntimeError("; ".join(errors) or "no key for a model that can see")

@@ -18,6 +18,9 @@ on:
         type: string
         default: ""
 
+env:
+  PYTHONUNBUFFERED: "1"  # true times in the log
+
 permissions:
   contents: write
 

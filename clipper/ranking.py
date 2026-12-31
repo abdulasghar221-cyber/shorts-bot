@@ -78,7 +78,7 @@ def build(name: str, clips: list[dict], work: Path, out: Path, cfg: dict, downlo
           want: int = 4) -> dict:
     """Render the best `want` moments (skipping any that fail checks) and assemble the countdown."""
     v = cfg["video"]
-    good = []
+    good, bad = [], []
     for c in clips:
         if len(good) >= want:
             break
@@ -89,10 +89,13 @@ def build(name: str, clips: list[dict], work: Path, out: Path, cfg: dict, downlo
             good.append((c, info))
         except SkipClip as e:
             print(f"[ranking] skipped {c['id']}: {e}")
+            bad.append(c["id"])
         except Exception as e:
             print(f"[ranking] failed on {c['id']}: {e}")
     if len(good) < 3:
-        raise SkipClip(f"only {len(good)} usable moments for {name}")
+        e = SkipClip(f"only {len(good)} usable moments for {name}")
+        e.rejected = bad  # the caller remembers these, so the next run does not download them again
+        raise e
     # countdown: weakest first, the most viewed moment last
     good.sort(key=lambda ci: ci[0].get("score", ci[0]["views"]))
     total = assemble([info["path"] for _, info in good], out, v["width"], v["height"])

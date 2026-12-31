@@ -219,7 +219,7 @@ def review(src: Path, words: list[dict], duration: float, clip: dict, log=print)
         return {"what": "no readable picture", "score": 0, "stop": "", "titles": [], "hook": "", "start": None, "end": None}
     game = short_game(clip.get("game_name") or "") or "unknown"
     try:
-        looks = llm.see(LOOK.format(n=6, name=name, game=game), image)[:1500]
+        looks = llm.see(LOOK.format(n=6, name=name, game=game), image, room=500)[:1500]
     except Exception as e:
         raise NoAI(f"no AI can look at clips now: {str(e)[:600]}")
     log(f"AI sees: {' '.join(looks.split())}")
@@ -296,7 +296,8 @@ def review(src: Path, words: list[dict], duration: float, clip: dict, log=print)
                 out["hook"] = hook
         if out["titles"]:  # one careful look only for this: posting somebody else's video gets a strike
             try:
-                said = " ".join(llm.see(OTHERS.format(n=6, name=name), frames_sheet(src, 6, 800) or image).split())
+                said = " ".join(llm.see(OTHERS.format(n=6, name=name), frames_sheet(src, 6, 800) or image,
+                                                room=200).split())
             except Exception as e:
                 raise NoAI(f"no AI can look at clips now: {str(e)[:600]}")
             log(f"AI on other people's videos: {said[:200]}")

@@ -4,7 +4,7 @@
 
 upload:
   privacy: public          # public, unlisted or private
-  max_per_run: 34          # GitHub starts only 3 to 6 runs a day, so 100 a day needs about 34 per run
+  max_per_run: 50          # GitHub sometimes starts only 3 runs a day, and the AI can stop one of them early
   max_per_streamer: 2      # per run, all lanes together (28 Dec 2026: one streamer got 12 of 14)
   min_gap_hours: 0.8       # at least this long between runs that upload, so posts spread over the day
   max_per_day: 100         # YouTube allows 100 uploads a day per app (videos.insert has its own bucket, checked 29 Dec 2026)

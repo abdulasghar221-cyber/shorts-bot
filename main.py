@@ -194,6 +194,8 @@ def produce_ranking(lane_name, lane_cfg, cfg, state, ctx):
     if sum(1 for v in state["videos"] if v["lane"] == lane_name and _t.time() - v["ts"] < 86400) >= cap:
         print(f"[{lane_name}] daily cap {cap} reached")
         return None
+    if ctx.get("ranking_failed"):  # 30 Dec 2026: one run downloaded the same 5 bad clips 24 times
+        return None
     source = {**cfg["lanes"][lane_cfg.get("streamers_from", "streamers")], **lane_cfg.get("twitch", {})}
     try:
         found = ctx["twitch"]().find_clips(source, cfg.get("blocklist", []))
@@ -210,7 +212,10 @@ def produce_ranking(lane_name, lane_cfg, cfg, state, ctx):
         info = ranking.build(name, clips, ctx["work"], ctx["out"] / f"{lane_name}_{name.replace(' ', '')}.mp4", cfg,
                              download_clip, render_short, hint=f"{name}, {NAME_HINT}")
     except SkipClip as e:
-        print(f"[{lane_name}] {e}")
+        print(f"[{lane_name}] {e}, no ranking in this run")
+        ctx["ranking_failed"] = True
+        for clip_id in getattr(e, "rejected", []):
+            st.mark_seen(state, clip_id)
         return None
     meta = ranking.metadata(name, info["clips"], cfg["tags"], HASHTAG.get(name, "#Twitch"))
     return info["path"], meta, False, info["clips"][-1], info
