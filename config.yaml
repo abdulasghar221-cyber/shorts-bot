@@ -72,7 +72,31 @@ lanes:
   minecraft:
     type: clips            # our 3 most viewed Shorts are all Minecraft (26 Dec 2026)
     enabled: true
-    min_share: 0.5         # at least half of the uploads while there are fresh clips
+    min_share: 0.85        # 2 Jan 2027: 24 views a day per Short here, 5 in trending. At 0.5 the bot made 26 trending Shorts in a row
+    favorites:             # creators with their own story servers: our two biggest Shorts are from this group
+      - Smajor
+      - apokuna
+      - ZombieCleo
+      - Pyroscythe
+      - InTheLittleWood
+      - MythicalSausage
+      - GoodTimesWithScar
+      - Grian
+      - GeminiTay
+      - PearlescentMoon
+      - impulseSV
+      - Skizzleman
+      - BdoubleO100
+      - TangoTek
+      - falsesymmetry
+      - Smallishbeans
+      - LDShadowLady
+      - SolidarityGaming
+      - Shubble
+      - fWhip
+      - aimsey
+      - Philza
+    favorite_boost: 2      # a push, not a rule: the daily view numbers still count on top of it
     mode: game
     game_names:
       - Minecraft

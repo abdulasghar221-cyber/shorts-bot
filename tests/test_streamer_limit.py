@@ -55,4 +55,11 @@ assert len(state["seen"]) == 5, "clips held back by the limit stay available"
 for v in state["videos"]:
     v["ts"] -= 3600
 assert run(state).count("BigOne") == 2, "the next run may use the held back clips"
+# a favorite goes first when the clips are about equal, a much better clip still wins
+found[:] = [clip(0, "Huge", 300), clip(0, "Normal", 100), clip(0, "SmallFav", 60)]
+lane = {**real["lanes"]["minecraft"], "favorites": ["smallfav"], "favorite_boost": 2}
+ctx = {"dry_run": True, "twitch": lambda: Twitch(), "work": Path("."), "out": Path("."), "started": time.time()}
+fresh = {"seen": {}, "videos": [], "uploads": [], "fails": {}}
+order = [main.produce_clip("minecraft", lane, real, fresh, ctx)[3]["streamer"] for _ in range(3)]
+assert order == ["Huge", "SmallFav", "Normal"], order
 print("streamer limit OK")

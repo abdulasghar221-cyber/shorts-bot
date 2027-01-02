@@ -88,8 +88,11 @@ def produce_clip(lane_name, lane_cfg, cfg, state, ctx):
         recent = st.recent_streamers(state)
         boost = st.load_streamer_weights()  # from the daily report: streamers whose Shorts get views
         games = st.load_trend_weights().get("game", {})  # from the monthly trend check
+        favorites = {f.lower() for f in lane_cfg.get("favorites") or []}
+        push = lane_cfg.get("favorite_boost", 1)
         fresh.sort(key=lambda c: (pretty_name(c) in recent, -c.get("score", c["views"]) * boost.get(pretty_name(c), 1.0)
-                                  * games.get(c.get("game_name") or "", 1.0)))
+                                  * games.get(c.get("game_name") or "", 1.0)
+                                  * (push if pretty_name(c).lower() in favorites else 1)))
         ctx["clips"][lane_name] = fresh
         print(f"[{lane_name}] {len(found)} candidate clips, {len(fresh)} new")
     queue = ctx["clips"][lane_name]
