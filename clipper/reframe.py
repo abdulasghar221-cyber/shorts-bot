@@ -184,6 +184,10 @@ def analyze(src: Path, game: str = "") -> dict:
     static = (change < 1.2 and face is None) or dark > 0.6
     base["static"] = static
     if face is None:
+        if (game or "").strip().lower() == "minecraft":
+            # an open book or menu with somebody talking. Measured on 74 of our Shorts (2 Jan 2027): the 24
+            # with the most views stood still at most 18% of the time, the 4 above 40% got 29 views at most
+            base["game_static"] = _region_static(frames, None, 0.1, 0.72)
         return {**base, "mode": "center"}
     # a big webcam in the corner of a game (chess, Siege): a plain crop would cut the game off
     corner = (face["w"] <= W * 0.16 and not 0.25 * W < face["x"] < 0.75 * W
@@ -236,16 +240,17 @@ def _people_span(all_faces: list, face_w: float, W: int, H: int) -> tuple | None
     return (lo, hi) if hi - lo > H * 9 / 16 else None
 
 
-def _region_static(frames, cam_box) -> float:
+def _region_static(frames, cam_box, top: float = 0.0, bottom: float = 1.0) -> float:
     """Share of sampled moments where the gameplay part of the screen does not move.
-    The webcam always moves, so a frozen title card or menu behind it is easy to miss otherwise."""
+    The webcam always moves, so a frozen title card or menu behind it is easy to miss otherwise.
+    top, bottom: leave out the streamer's own captions, they change over a picture that stands still."""
     H, W = frames[0].shape[:2]
     x0, x1 = int(W * 0.3), int(W * 0.7)
     if cam_box and cam_box[0] < x1 and cam_box[2] > x0:
         x0, x1 = (int(cam_box[2]), W) if W - cam_box[2] > cam_box[0] else (0, int(cam_box[0]))
     if x1 - x0 < W * 0.15:
         return 0.0
-    small = [cv2.cvtColor(cv2.resize(f[:, x0:x1], (96, 108)), cv2.COLOR_BGR2GRAY).astype(np.float32) for f in frames]
+    small = [cv2.cvtColor(cv2.resize(f[int(H * top):int(H * bottom), x0:x1], (96, 108)), cv2.COLOR_BGR2GRAY).astype(np.float32) for f in frames]
     diffs = [float(np.abs(a - b).mean()) for a, b in zip(small, small[1:])]
     return round(sum(d < 1.5 for d in diffs) / max(1, len(diffs)), 2)
 
